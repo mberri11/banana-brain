@@ -5,7 +5,7 @@ Order rule: foundation → the pure domain with golden tests → the core play s
 
 | Phase | Builds | Screens | Days |
 |---|---|---|---|
-| P00 | (Simo) repo, Android Studio project, kit unzipped into it, emulator 360×800 dp | — | 0.5 |
+| P00 | (Simo) clone the repo, phone with USB debugging, python3-numpy; no Android Studio, no emulator | — | 0.5 |
 | P01 | Gradle, libraries, package skeleton, Hilt, Roborazzi + design_compare + JDK 21 tests working | — | 1 |
 | P02 | Design system: fonts, tokens → Kotlin, icons, launcher icon, every component + a components sheet test | components board | 2.5 |
 | P03 | Pure domain: SplitMix64, generator/engine, golden test, content loading + validation test | — | 2 |
@@ -31,6 +31,6 @@ About **25.5 working days** of build. Real calendar time depends on how fast eac
 
 ## Every phase ends the same way
 1. `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug` → report exit codes.
-2. `./gradlew :app:recordRoborazziDebug` + `python tools/design_compare.py <IDs>` → paste the REPORT.md table (numbers, no verdicts).
+2. `./gradlew :app:recordRoborazziDebug` + `python3 tools/design_compare.py <IDs>` → paste the REPORT.md table (numbers, no verdicts).
 3. The phase's grep checks → paste output.
 4. Commit on branch `phase/Pxx`, list the files changed, then STOP and wait for Simo.
