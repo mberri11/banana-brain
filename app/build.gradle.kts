@@ -124,6 +124,14 @@ android {
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
+
+    sourceSets {
+        // GoldenTest reads tools/ref/banana_golden.json straight from the reference model's folder:
+        // regenerating the golden needs no copy step.
+        getByName("test") {
+            resources.directories.add(rootProject.file("tools/ref").path)
+        }
+    }
 }
 
 kotlin {
