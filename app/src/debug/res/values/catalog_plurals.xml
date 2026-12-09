@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug-only sample copy for the components catalog. -->
+<resources>
+    <plurals name="catalog_peels_label">
+        <item quantity="one">%1$d peel</item>
+        <item quantity="other">%1$d peels</item>
+    </plurals>
+</resources>

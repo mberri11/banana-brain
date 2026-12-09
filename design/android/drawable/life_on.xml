@@ -11,8 +11,9 @@
             android:strokeWidth="3"
             android:strokeLineCap="round"
             android:strokeLineJoin="round"
-            android:pathData="M4 16C8 56 46 56 52 14 44 30 12 32 4 16Z"/>
+            android:pathData="M4 16C8 56 46 56 52 14C44 30 12 32 4 16Z"/>
         <path
+            android:fillColor="#FF000000"
             android:strokeColor="#FF6B3E1F"
             android:strokeWidth="5"
             android:strokeLineCap="round"

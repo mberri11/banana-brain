@@ -1,0 +1,271 @@
+package com.simobr.bananabrain.core.designsystem.theme
+
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/*
+ * Tokens from design/TOKENS.md (Tokens board) plus the exact component numbers of the
+ * Components board (design/source, BB System). UI code takes every dp, radius, duration and
+ * alpha from here; nothing is typed inline in a composable.
+ */
+
+/** Spacing scale (dp): 4 8 12 16 20 24 32 48. Screen padding 16–20. */
+@Immutable
+object BananaSpacing {
+    val s4: Dp = 4.dp
+    val s8: Dp = 8.dp
+    val s12: Dp = 12.dp
+    val s16: Dp = 16.dp
+    val s20: Dp = 20.dp
+    val s24: Dp = 24.dp
+    val s32: Dp = 32.dp
+    val s48: Dp = 48.dp
+
+    /** Safe zones: nothing tappable in the top 32 dp or the bottom 24 dp. */
+    val safeTop: Dp = 32.dp
+    val safeBottom: Dp = 24.dp
+
+    /** Minimum touch target. */
+    val touchMin: Dp = 48.dp
+}
+
+/** Corner radii (dp). Token names follow the Tokens board; the rest are Components-board values. */
+@Immutable
+object BananaRadii {
+    val snackbar: Dp = 8.dp
+    val chip: Dp = 12.dp
+    val smallButton: Dp = 16.dp
+    val card: Dp = 20.dp
+    val button: Dp = 22.dp
+    val peel: Dp = 24.dp
+    val sheet: Dp = 28.dp
+
+    // Components board
+    val pill: Dp = 10.dp           // outfit price / Wear pill, ad placeholder
+    val tileOutline: Dp = 14.dp    // missed tile dashed outline
+    val outfitCard: Dp = 18.dp
+    val handle: Dp = 2.dp          // sheet drag handle
+}
+
+/** Elevation is a solid ink offset, never a blur (TOKENS.md Elevation). */
+@Immutable
+object BananaElevation {
+    /** Disabled / inactive surfaces lose their offset ("box-shadow: 0 0px 0" on the board). */
+    val flat: Dp = 0.dp
+    /** chunky: solid ink offset y 5 dp (buttons, cards). */
+    val chunky: Dp = 5.dp
+    /** chunky pressed: y 1 dp + translateY 4 dp. */
+    val chunkyPressed: Dp = 1.dp
+    val chunkyPressedTranslate: Dp = 4.dp
+    /** small: y 4 dp (inner buttons). */
+    val small: Dp = 4.dp
+}
+
+/** Ink outlines: 2–3 dp on all surfaces; 4 dp marks the equipped outfit. */
+@Immutable
+object BananaBorders {
+    val thin: Dp = 2.dp
+    val thick: Dp = 3.dp
+    val heavy: Dp = 4.dp
+}
+
+/** Alphas used by the design (rgba() values and opacity on the boards). */
+@Immutable
+object BananaAlpha {
+    /** scrim: ink @ 55 % (sheets, dialogs). */
+    const val scrim = 0.55f
+    /** scrim over play: ink @ 70 %. */
+    const val scrimOverPlay = 0.70f
+    /** icon button on green: cream fill @ 12 %, cream border @ 50 %. */
+    const val onGreenFill = 0.12f
+    const val onGreenBorder = 0.5f
+    /** locked mode chip: cream @ 55 %. */
+    const val lockedChipFill = 0.55f
+    /** power-up used / disabled: cream @ 25 %, whole bar @ 75 %. */
+    const val powerUpInactiveFill = 0.25f
+    const val powerUpInactive = 0.75f
+    /** timer track: black @ 28 %. */
+    const val timerTrack = 0.28f
+    /** peeled tile: 60 %. */
+    const val peeledTile = 0.6f
+    /** missed life outline: cream @ 60 % (drawn in life_off). Can't-afford outfit card: 70 %. */
+    const val cantAffordCard = 0.7f
+    /** sheet drag handle: ink @ 45 %. */
+    const val sheetHandle = 0.45f
+    /** ad placeholder stripes: pink @ 12 % / 4 %. */
+    const val adStripeStrong = 0.12f
+    const val adStripeWeak = 0.04f
+}
+
+/** Motion tokens. "Remove animations" (system animator scale 0) makes every duration 0. */
+@Immutable
+data class BananaMotion(val reduced: Boolean = false) {
+    val press: Int get() = d(90)
+    val shortMin: Int get() = d(120)
+    val short: Int get() = d(150)
+    val mediumMin: Int get() = d(200)
+    val medium: Int get() = d(250)
+    val longMin: Int get() = d(300)
+    val long: Int get() = d(400)
+    val celebrateMin: Int get() = d(600)
+    val celebrate: Int get() = d(900)
+
+    /** Loading spinner: one full turn, linear ([spinner] easing). Simo, P02 review. */
+    val spinnerTurn: Int get() = d(900)
+
+    private fun d(ms: Int) = if (reduced) 0 else ms
+
+    companion object {
+        val standard: Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+        val emphasizedDecelerate: Easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+        val emphasizedAccelerate: Easing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
+        val overshoot: Easing = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
+        val timer: Easing = LinearEasing
+        val spinner: Easing = LinearEasing
+
+        /** Pressed tile scale (Components board: "pressed (scale .92)"). */
+        const val tilePressedScale = 0.92f
+    }
+}
+
+/** Component sizes and insets, exactly as on the Components board. */
+@Immutable
+object BananaSizes {
+    // Icons
+    val icon: Dp = 24.dp
+    val iconAd: Dp = 26.dp
+    val iconPowerUpAd: Dp = 22.dp
+    val iconSmall: Dp = 18.dp
+    val iconSwitch: Dp = 16.dp
+    val iconSegment: Dp = 14.dp
+
+    // Primary / secondary / text buttons
+    val primaryButtonMinHeight: Dp = 72.dp
+    val secondaryButtonMinHeight: Dp = 60.dp
+    val textButtonMinHeight: Dp = 48.dp
+    val buttonPaddingH: Dp = 16.dp
+    val buttonGap: Dp = 10.dp
+    val buttonLabelGap: Dp = 2.dp
+    val textButtonPaddingH: Dp = 12.dp
+    val spinner: Dp = 22.dp
+    val spinnerStroke: Dp = 3.dp
+    /** Luckiest Guy sits high: 2 dp optical offset down (TOKENS.md type note). */
+    val luckiestOpticalOffset: Dp = 2.dp
+
+    // Icon button + peels chip
+    val iconButton: Dp = 48.dp
+    val peelsChipPaddingStart: Dp = 8.dp
+    val peelsChipPaddingEnd: Dp = 14.dp
+    val peelsChipGap: Dp = 6.dp
+    val peelCoinChip: Dp = 28.dp
+    val peelCoinPill: Dp = 20.dp
+    val peelCoinOutfit: Dp = 18.dp
+
+    // Mode chip
+    val modeChipHeight: Dp = 40.dp
+    val modeChipPaddingStart: Dp = 10.dp
+    val modeChipPaddingEnd: Dp = 12.dp
+    val modeChipGap: Dp = 6.dp
+
+    // Banana tile (56 dp art, 28 dp sticker)
+    val tile: Dp = 56.dp
+    val stickerSize: Dp = 28.dp
+    val stickerX: Dp = 14.dp
+    val stickerY: Dp = 23.dp
+    val stickerCbY: Dp = 18.dp
+    val stickerCbHeight: Dp = 38.dp
+    val stickerTextTop: Dp = 3.dp
+    val stickerCbGap: Dp = 1.dp
+    val cbShapeWidth: Dp = 14.dp
+    val cbShapeHeight: Dp = 9.dp
+
+    // Lives
+    val lifeWidth: Dp = 30.dp
+    val lifeHeight: Dp = 24.dp
+    val livesGap: Dp = 2.dp
+
+    // Timer
+    val timerKikiWidth: Dp = 60.dp
+    val timerKikiHeight: Dp = 69.dp
+    val timerBarHeight: Dp = 30.dp
+    val timerFillEdge: Dp = 6.dp
+    val timerLabelMinWidth: Dp = 46.dp
+    val timerRowPaddingTop: Dp = 6.dp
+    val timerRowPaddingH: Dp = 16.dp
+    val timerRowGap: Dp = 8.dp
+
+    // Power-up bar
+    val powerUpMinHeight: Dp = 56.dp
+    val powerUpPaddingStart: Dp = 14.dp
+    val powerUpPaddingEnd: Dp = 10.dp
+    val powerUpGap: Dp = 10.dp
+    val costPillPaddingStart: Dp = 4.dp
+    val costPillPaddingEnd: Dp = 8.dp
+    val costPillPaddingV: Dp = 3.dp
+    val costPillGap: Dp = 4.dp
+
+    // Navigation bar (90 dp incl. 2 dp top border; 80 dp M3 bar + pill)
+    val navPaddingTop: Dp = 12.dp
+    val navPaddingBottom: Dp = 24.dp
+    val navPaddingH: Dp = 8.dp
+    val navItemWidth: Dp = 96.dp
+    val navItemGap: Dp = 4.dp
+    val navPillWidth: Dp = 64.dp
+    val navPillHeight: Dp = 32.dp
+
+    // Switch / list row / segmented
+    val switchWidth: Dp = 52.dp
+    val switchHeight: Dp = 32.dp
+    val switchThumbOn: Dp = 24.dp
+    val switchThumbOff: Dp = 16.dp
+    val switchPaddingOn: Dp = 4.dp
+    val switchPaddingOff: Dp = 6.dp
+    val listRowMinHeight: Dp = 72.dp
+    val listRowPaddingV: Dp = 8.dp
+    val listRowPaddingH: Dp = 16.dp
+    val listRowGap: Dp = 16.dp
+    val listRowTextGap: Dp = 2.dp
+    val segmentedMinHeight: Dp = 40.dp
+    val segmentGap: Dp = 2.dp
+
+    // Outfit card
+    val outfitCardWidth: Dp = 104.dp
+    val outfitCardPadding: Dp = 6.dp
+    val outfitCardGap: Dp = 4.dp
+    val outfitKikiWidth: Dp = 62.dp
+    val outfitKikiHeight: Dp = 71.dp
+    val outfitPillMinHeight: Dp = 28.dp
+    val outfitWearPaddingH: Dp = 10.dp
+    val outfitPricePaddingStart: Dp = 4.dp
+    val outfitPricePaddingEnd: Dp = 8.dp
+    val outfitPriceGap: Dp = 3.dp
+
+    // Feedback surfaces
+    val bubbleMaxWidth: Dp = 270.dp
+    val bubblePaddingV: Dp = 8.dp
+    val bubblePaddingH: Dp = 16.dp
+    val snackbarMinHeight: Dp = 48.dp
+    val snackbarPaddingStart: Dp = 16.dp
+    val snackbarPaddingEnd: Dp = 8.dp
+    val snackbarPaddingV: Dp = 6.dp
+    val snackbarGap: Dp = 8.dp
+    val snackbarActionPaddingV: Dp = 12.dp
+    val snackbarActionPaddingH: Dp = 8.dp
+    val adPlaceholderMinHeight: Dp = 70.dp
+    val adPlaceholderPadding: Dp = 8.dp
+    val adPlaceholderGap: Dp = 4.dp
+    val adStripe: Dp = 10.dp
+    /** CSS "dashed" has no fixed dash; the only explicit dash in the kit is life_off "5 4". */
+    val dashOn: Dp = 5.dp
+    val dashOff: Dp = 4.dp
+
+    // Sheet / dialog
+    val handleWidth: Dp = 32.dp
+    val handleHeight: Dp = 4.dp
+    val handleTop: Dp = 12.dp
+    val dialogMarginH: Dp = 24.dp
+}

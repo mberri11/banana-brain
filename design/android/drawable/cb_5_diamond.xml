@@ -3,7 +3,9 @@
     android:height="11dp"
     android:viewportWidth="16"
     android:viewportHeight="11">
-    <path
-        android:fillColor="#FF6B3E1F"
-        android:pathData="M8 0L12 4 8 8 4 4Z"/>
+    <group>
+        <path
+            android:fillColor="#FF6B3E1F"
+            android:pathData="M8 0L12 4L8 8L4 4Z"/>
+    </group>
 </vector>

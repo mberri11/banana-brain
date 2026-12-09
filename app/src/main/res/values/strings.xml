@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Banana Brain</string>
+
+    <!-- core/designsystem: text owned by components (exact copy from the Components board) -->
+    <string name="ds_loading_ad">Loading ad…</string>
+    <string name="ds_or">or</string>
+    <string name="ds_timer_paused">Paused</string>
+    <string name="ds_outfit_wearing">Wearing</string>
+    <string name="ds_outfit_wear">Wear</string>
+    <string name="ds_kiki">Kiki</string>
 </resources>

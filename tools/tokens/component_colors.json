@@ -1,0 +1,29 @@
+{
+  "_note": "Colours the Components board uses that are not in design/tokens.json. Each hex must appear verbatim in the design source (design/source/banana_design.html, BB System); tools/gen_tokens.py refuses to generate otherwise.",
+  "colors": [
+    {
+      "name": "pressed fill",
+      "hex": "#F3E4B5",
+      "use": "pressed icon button and pressed mode chip",
+      "source": "Components > Icon button 'pressed' and Mode chips 'pressed': background:#F3E4B5"
+    },
+    {
+      "name": "disabled border",
+      "hex": "#A08A6A",
+      "use": "border of disabled buttons, played chip, can't-afford price pill",
+      "source": "Components > Primary 'disabled', Secondary 'cooldown', Mode chip 'disabled (played)': border:3px/2px solid #A08A6A"
+    },
+    {
+      "name": "switch disabled border",
+      "hex": "#B9A88A",
+      "use": "border of the disabled switch",
+      "source": "Components > Switch 'disabled': border:2px solid #B9A88A"
+    },
+    {
+      "name": "white",
+      "hex": "#FFFFFF",
+      "use": "secondary button, speech bubble, outfit card, number sticker",
+      "source": "Components > Secondary button background:#fff; speech bubble background:#FFFFFF; Banana sticker background:#FFFFFF"
+    }
+  ]
+}

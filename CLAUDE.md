@@ -39,7 +39,7 @@ Source of truth lives in `design/`. Read it before touching any screen.
 2. Build it from design-system components only (`core/designsystem`). If a component is missing, add it there first.
 3. UI text goes to `res/values/strings.xml` (exact copy from the spec). Data text comes from `content/`.
 4. Add a Roborazzi screenshot test per frame; file name = the design frame name (e.g. `06_play-memorize-n-8-tap-1-to-start`), 360×800 dp, 3× density, that frame's state.
-5. Run `./gradlew :app:recordRoborazziDebug` then `python tools/design_compare.py <ID>` and read `build/design-compare/<frame>.png`.
+5. Run `./gradlew :app:recordRoborazziDebug` then `python3 tools/design_compare.py <ID>` and read `build/design-compare/<frame>.png`.
 6. Report the differences you can see, as a list. Fix what you can, then report the rest.
 7. NEVER say a screen "matches", "looks identical", "pixel-perfect" or "verified". Only Simo approves, on a device.
 
@@ -73,9 +73,10 @@ Source of truth lives in `design/`. Read it before touching any screen.
 - Build: `./gradlew :app:assembleDebug`
 - Unit tests (domain, golden, content validation): `./gradlew :app:testDebugUnitTest`
 - Screenshots: `./gradlew :app:recordRoborazziDebug` → `app/build/outputs/roborazzi/`
-- Compare to design: `python tools/design_compare.py [ID-prefix]` → `build/design-compare/`
-- Reference model: `python tools/ref/banana_ref.py` (prints golden JSON)
+- Compare to design: `python3 tools/design_compare.py [ID-prefix]` → `build/design-compare/`
+- Reference model: `python3 tools/ref/banana_ref.py` (prints golden JSON)
 - Release: `./gradlew :app:bundleRelease` (needs signing values in local.properties — ask Simo)
+- `ksp.incremental=false` (gradle.properties) stays: with KSP 2.3.15, `kspDebugUnitTestKotlin` fails after code changes ("Number of loaded files in snapshots differs"); inter-module off alone did not stop it. Revisit at the next DEPS pass.
 
 ## Build plan
 Phases live in `prompts/`. Order and days: `docs/BUILD_PLAN.md`.
