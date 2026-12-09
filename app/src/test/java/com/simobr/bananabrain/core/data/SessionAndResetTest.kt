@@ -4,7 +4,6 @@ import android.app.Application
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.simobr.bananabrain.core.domain.economy.Purchase
 import com.simobr.bananabrain.core.domain.economy.SpendOutcome
-import com.simobr.bananabrain.core.domain.model.AdState
 import com.simobr.bananabrain.core.domain.model.DailyState
 import com.simobr.bananabrain.core.domain.model.Mode
 import com.simobr.bananabrain.core.domain.model.RunResult
@@ -78,7 +77,7 @@ class SessionAndResetTest {
     // ---- reset progress ---------------------------------------------------------------------
 
     @Test
-    fun reset_wipesRoomAdStateUnlocks_keepsSettings_freshInstallState() = runBlocking {
+    fun reset_wipesRoomAndUnlocks_keepsSettingsAndAdState() = runBlocking {
         // play a while
         env.sessions.onForeground()
         repeat(20) { env.ledger.earnNewBest() }
@@ -87,7 +86,7 @@ class SessionAndResetTest {
         assertTrue(env.unlocks.equip("crown"))
         env.runs.save(RunResult(Mode.ENDLESS, 7, 60_000, 0, "2026-12-09"))
         env.daily.save(DailyState("2026-12-09", 4, 38_400, true))
-        env.adState.update { it.copy(gameOversSinceInterstitial = 2, rewardedTodayCount = 3, lastAppOpenMs = 5) }
+        val myAds = env.adState.update { it.copy(gameOversSinceInterstitial = 2, rewardedTodayCount = 3, lastAppOpenMs = 5) }
         val mySettings = Settings(sound = false, music = false, haptics = false, colourBlindAssist = true)
         env.settings.update { mySettings }
 
@@ -98,7 +97,7 @@ class SessionAndResetTest {
         assertEquals(emptyList<Any>(), env.runs.results.first())
         assertEquals(0, env.runs.best(Mode.ENDLESS))
         assertEquals(emptyList<Any>(), env.daily.all.first())
-        assertEquals(AdState(), env.adState.adState.first())
+        assertEquals(myAds, env.adState.adState.first()) // kept: ad pacing is not progress
         assertEquals("default", env.unlocks.unlocks.first().equippedOutfit)
         assertFalse(env.unlocks.equip("crown")) // outfit ownership went with the ledger
         assertEquals(mySettings, env.settings.settings.first()) // kept

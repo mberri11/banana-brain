@@ -68,7 +68,7 @@ class DataTestEnv(val dir: File, val clock: MutableClock) {
     val settings = SettingsRepository(settingsStore)
     val adState = AdStateRepository(adStateStore)
     val unlocks = UnlocksRepository(unlocksStore, ledger, economy, Logic.rules)
-    val reset = ProgressReset(db, adStateStore, unlocksStore)
+    val reset = ProgressReset(db, unlocksStore)
     val sessions = SessionTracker(pacing, adState, ledger, clock, appScope)
 
     fun close() {
