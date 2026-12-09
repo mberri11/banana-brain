@@ -15,7 +15,8 @@ data class BananaContent(
     val timer: TimerContent,
     val kikiLine: Int,
     val nervousFromN: Int,
-    val modes: List<ModeContent>,
+    /** The JSON "modes" array: per-mode rules (start N, lives, unlock price). */
+    @SerialName("modes") val modeRules: List<ModeContent>,
     val powerUps: List<PowerUpContent>,
     val ledger: LedgerContent,
     val outfits: List<OutfitContent>,

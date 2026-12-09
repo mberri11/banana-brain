@@ -117,7 +117,7 @@ class ContentValidationTest {
 
     @Test
     fun modes_areExactlyTheModeEnum_onceEach() {
-        assertEquals(Mode.entries.map { it.name }.sorted(), content.modes.map { it.id }.sorted())
+        assertEquals(Mode.entries.map { it.name }.sorted(), content.modeRules.map { it.id }.sorted())
     }
 
     @Test

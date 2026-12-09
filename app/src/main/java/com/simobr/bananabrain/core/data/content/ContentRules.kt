@@ -62,7 +62,7 @@ fun BananaContent.toGameRules(): GameRules {
 const val POWER_UP_STEAL = "steal"
 const val POWER_UP_SECOND_CHANCE = "second_chance"
 
-fun BananaContent.mode(mode: Mode): ModeContent = modes.single { it.id == mode.name }
+fun BananaContent.mode(mode: Mode): ModeContent = modeRules.single { it.id == mode.name }
 
 fun BananaContent.powerUp(id: String): PowerUpContent = powerUps.single { it.id == id }
 
