@@ -31,6 +31,13 @@ object LedgerReason {
         if (startsWith(prefix) && length > prefix.length) removePrefix(prefix) else null
 }
 
+sealed interface SpendOutcome {
+    data class Spent(val entry: LedgerEntry) : SpendOutcome
+    data object NotForSale : SpendOutcome
+    data object AlreadyOwned : SpendOutcome
+    data class ShortOfPeels(val balance: Int, val cost: Int) : SpendOutcome
+}
+
 /** Something peels can buy. */
 sealed interface Purchase {
     data object Steal : Purchase
@@ -92,26 +99,37 @@ class Economy(private val rules: EconomyRules, private val clock: Clock) {
         is Purchase.Outfit -> rules.outfitCost[purchase.id]?.takeIf { it > 0 }
     }
 
-    /**
-     * The entry to write for [purchase], or null when it is not allowed: not for sale, already
-     * owned, or the balance is short. P04 writes it in the same transaction as the purchase.
-     */
-    fun spend(ledger: List<LedgerEntry>, purchase: Purchase): LedgerEntry? {
-        val cost = cost(purchase) ?: return null
-        val alreadyOwned = when (purchase) {
-            is Purchase.UnlockMode -> purchase.mode in ownedModes(ledger)
-            is Purchase.Outfit -> purchase.id in ownedOutfits(ledger)
-            else -> false
-        }
-        if (alreadyOwned || !canAfford(ledger, cost)) return null
-        val reason = when (purchase) {
-            Purchase.Steal -> LedgerReason.STEAL
-            Purchase.SecondChance -> LedgerReason.SECOND_CHANCE
-            is Purchase.UnlockMode -> LedgerReason.unlock(purchase.mode)
-            is Purchase.Outfit -> LedgerReason.outfit(purchase.id)
-        }
-        return entry(-cost, reason)
+    /** Ledger reason written for [purchase]. */
+    fun reason(purchase: Purchase): String = when (purchase) {
+        Purchase.Steal -> LedgerReason.STEAL
+        Purchase.SecondChance -> LedgerReason.SECOND_CHANCE
+        is Purchase.UnlockMode -> LedgerReason.unlock(purchase.mode)
+        is Purchase.Outfit -> LedgerReason.outfit(purchase.id)
     }
+
+    /** Unlocks and outfits are bought once; Steal and Second chance every time. */
+    fun isOneTime(purchase: Purchase): Boolean = purchase is Purchase.UnlockMode || purchase is Purchase.Outfit
+
+    /**
+     * The one spend rule. [balance] = sum of the ledger; [rowExists] = a ledger row with
+     * [reason] (purchase) already exists. P04 calls this inside one Room transaction.
+     */
+    fun decideSpend(purchase: Purchase, balance: Int, rowExists: Boolean): SpendOutcome {
+        val cost = cost(purchase) ?: return SpendOutcome.NotForSale
+        if (isOneTime(purchase) && rowExists) return SpendOutcome.AlreadyOwned
+        if (balance < cost) return SpendOutcome.ShortOfPeels(balance = balance, cost = cost)
+        return SpendOutcome.Spent(entry(-cost, reason(purchase)))
+    }
+
+    /** The entry to write for [purchase] given the whole ledger, or null when not allowed. */
+    fun spend(ledger: List<LedgerEntry>, purchase: Purchase): LedgerEntry? {
+        val reason = reason(purchase)
+        val outcome = decideSpend(purchase, balance(ledger), ledger.any { it.reason == reason })
+        return (outcome as? SpendOutcome.Spent)?.entry
+    }
+
+    /** The default outfit, or one with an outfit_{id} row. */
+    fun canWear(ledger: List<LedgerEntry>, outfitId: String): Boolean = outfitId in ownedOutfits(ledger)
 
     private fun entry(amount: Int, reason: String) = LedgerEntry(amount, reason, clock.millis())
 

@@ -39,3 +39,17 @@ data class AdState(
     val lastRewardedMs: Long? = null,
     val lastAppOpenMs: Long? = null,
 )
+
+/** Settings (DataStore). Kept by Reset progress. */
+data class Settings(
+    val sound: Boolean = true,
+    val music: Boolean = true,
+    val haptics: Boolean = true,
+    val colourBlindAssist: Boolean = false,
+)
+
+/**
+ * Unlocks (DataStore): only the equipped outfit. Owned modes and outfits are derived from the
+ * unlock_* / outfit_* ledger rows (see Economy), never stored.
+ */
+data class Unlocks(val equippedOutfit: String)
