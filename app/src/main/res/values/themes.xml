@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Window theme only. Compose theming (BananaTheme) arrives in P02, the splash in P05. -->
-    <style name="Theme.BananaBrain" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Window theme after the splash. Compose draws everything else (BananaTheme). -->
+    <style name="Theme.BananaBrain" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bb_banana</item>
+    </style>
+
+    <!-- 00 Icon + splash: SplashScreen API. Background banana, adaptive launcher icon on jungle. -->
+    <style name="Theme.BananaBrain.Starting" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/bb_banana</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/bb_jungle</item>
+        <item name="postSplashScreenTheme">@style/Theme.BananaBrain</item>
+    </style>
 </resources>
