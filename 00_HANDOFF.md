@@ -30,10 +30,12 @@
 | `tools/sound/` | Synth + recipes for every sound |
 
 ## How to start (Simo)
-1. New GitHub repo `banana-brain`. Android Studio → Empty Activity (Compose), package `com.simobr.bananabrain`, minSdk 26.
-2. Unzip this kit into the repo root: `CLAUDE.md`, `docs/`, `prompts/`, `content/`, `design/`, `tools/` sit next to `app/`.
-3. Add to `local.properties` yourself (never in a prompt): signing values later; AdMob app id + unit ids before P12/P13.
-4. Open Claude Code in the repo and paste `prompts/P01_*.md`. One phase at a time; verify on a device; then the next.
+1. Clone the `banana-brain` repo next to the other studio repos. The kit (`CLAUDE.md`, `docs/`, `prompts/`, `content/`, `design/`, `tools/`) is already in it.
+2. Phone with USB debugging on: `adb devices` must list it. It is the device for every gate.
+3. `pip install pillow numpy` (for `tools/design_compare.py`).
+4. Open Claude Code in the repo and paste `prompts/P01_*.md`: Claude Code builds the Gradle project (wrapper + `app/` module) there. Roborazzi renders every screen at 360×800 dp, 3× in the JVM, so design compare needs no device.
+5. Add to `local.properties` yourself (never in a prompt): signing values (`bananabrain.storeFile/storePassword/keyAlias/keyPassword`) before release; AdMob app id + unit ids (`bananabrain.admobAppId/bannerId/interstitialId/rewardedId/appOpenId/testDeviceIds`) before P12/P13.
+6. One phase at a time; verify on the phone; then the next.
 
 ## Kit notes
 - Share card (13) and widget (22) are not 360×800 frames, so they are not in design/screens. Read them in design/boards/ and design/source/banana_design.html.
