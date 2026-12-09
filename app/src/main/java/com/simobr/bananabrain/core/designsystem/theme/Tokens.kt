@@ -114,6 +114,9 @@ data class BananaMotion(val reduced: Boolean = false) {
     val celebrateMin: Int get() = d(600)
     val celebrate: Int get() = d(900)
 
+    /** Loading spinner: one full turn, linear ([spinner] easing). Simo, P02 review. */
+    val spinnerTurn: Int get() = d(900)
+
     private fun d(ms: Int) = if (reduced) 0 else ms
 
     companion object {
@@ -122,6 +125,7 @@ data class BananaMotion(val reduced: Boolean = false) {
         val emphasizedAccelerate: Easing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
         val overshoot: Easing = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
         val timer: Easing = LinearEasing
+        val spinner: Easing = LinearEasing
 
         /** Pressed tile scale (Components board: "pressed (scale .92)"). */
         const val tilePressedScale = 0.92f

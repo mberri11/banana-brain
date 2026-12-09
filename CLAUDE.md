@@ -76,6 +76,7 @@ Source of truth lives in `design/`. Read it before touching any screen.
 - Compare to design: `python3 tools/design_compare.py [ID-prefix]` → `build/design-compare/`
 - Reference model: `python3 tools/ref/banana_ref.py` (prints golden JSON)
 - Release: `./gradlew :app:bundleRelease` (needs signing values in local.properties — ask Simo)
+- `ksp.incremental=false` (gradle.properties) stays: with KSP 2.3.15, `kspDebugUnitTestKotlin` fails after code changes ("Number of loaded files in snapshots differs"); inter-module off alone did not stop it. Revisit at the next DEPS pass.
 
 ## Build plan
 Phases live in `prompts/`. Order and days: `docs/BUILD_PLAN.md`.

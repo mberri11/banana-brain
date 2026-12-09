@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import com.simobr.bananabrain.R
 import com.simobr.bananabrain.core.designsystem.component.AdPlaceholder
 import com.simobr.bananabrain.core.designsystem.component.BananaIcon
@@ -166,7 +167,9 @@ fun ComponentsCatalog(modifier: Modifier = Modifier) {
                 R.string.catalog_st_missed to TileState.Missed,
             )
             tiles.forEach { (label, state) ->
-                Item(label) { OnGreen { BananaTile(Sample.TILE, state, rotationDegrees = Sample.TILE_ROT) } }
+                // Hidden is the state the player taps; the others are display only.
+                val onClick: (() -> Unit)? = if (state == TileState.Hidden) ({}) else null
+                Item(label) { OnGreen { BananaTile(Sample.TILE, state, rotationDegrees = Sample.TILE_ROT, onClick = onClick) } }
             }
             Item(R.string.catalog_st_cb) {
                 OnGreen { BananaTile(Sample.TILE, TileState.Showing, rotationDegrees = Sample.TILE_ROT, colourBlind = true) }
@@ -180,7 +183,9 @@ fun ComponentsCatalog(modifier: Modifier = Modifier) {
                 }
             }
             Item(R.string.catalog_st_tile_pressed) {
-                OnGreen { BananaTile(Sample.TILE, TileState.Hidden, rotationDegrees = Sample.TILE_ROT, forcePressed = true) }
+                OnGreen {
+                    BananaTile(Sample.TILE, TileState.Hidden, rotationDegrees = Sample.TILE_ROT, forcePressed = true, onClick = {})
+                }
             }
         }
 
@@ -238,6 +243,8 @@ fun ComponentsCatalog(modifier: Modifier = Modifier) {
                     icon = R.drawable.ic_haptics,
                     title = stringResource(R.string.catalog_haptics),
                     subtitle = stringResource(R.string.catalog_vibrate),
+                    onClick = {},
+                    role = Role.Switch,
                     trailing = { BananaSwitch(checked = true, onCheckedChange = null) },
                 )
             }

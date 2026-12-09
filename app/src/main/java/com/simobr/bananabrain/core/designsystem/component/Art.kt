@@ -1,7 +1,6 @@
 package com.simobr.bananabrain.core.designsystem.component
 
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -25,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import com.simobr.bananabrain.R
 import com.simobr.bananabrain.core.designsystem.theme.BananaColors
+import com.simobr.bananabrain.core.designsystem.theme.BananaMotion
 import com.simobr.bananabrain.core.designsystem.theme.BananaTheme
 
 /** A single-colour UI icon (ic_*), tinted by the component (ink on light, cream on green). */
@@ -93,8 +93,10 @@ fun BananaSpinner(
         val angle = transition.animateFloat(
             initialValue = 0f,
             targetValue = FULL_TURN,
-            // The board gives no spin speed: one turn per 'celebrate' duration until Simo says otherwise.
-            animationSpec = infiniteRepeatable(tween(motion.celebrate, easing = LinearEasing), RepeatMode.Restart),
+            animationSpec = infiniteRepeatable(
+                tween(motion.spinnerTurn, easing = BananaMotion.spinner),
+                RepeatMode.Restart,
+            ),
             label = "spinnerAngle",
         )
         angle.value

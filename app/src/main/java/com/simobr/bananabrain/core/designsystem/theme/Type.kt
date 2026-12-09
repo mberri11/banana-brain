@@ -124,7 +124,8 @@ data class BananaTypography(
     val timerLabel: TextStyle = bananaTextStyle(TypeFace.Fredoka, 16f, FontWeight.Bold, 16f),
     /** Nav label selected / unselected: 700 / 500 12px/1.33. */
     val navSelected: TextStyle = bananaTextStyle(TypeFace.Fredoka, 12f, FontWeight.Bold, 16f),
-    val navUnselected: TextStyle = bananaTextStyle(TypeFace.Fredoka, 12f, FontWeight.Medium, 16f),
+    /** Token navLabel weight (600). Selected is 700 (Simo, P02 review). */
+    val navUnselected: TextStyle = bananaTextStyle(TypeFace.Fredoka, 12f, FontWeight.SemiBold, 16f),
     /** List row: title 500 16px/1.4, subtitle 400 14px/1.4. */
     val listTitle: TextStyle = bananaTextStyle(TypeFace.Fredoka, 16f, FontWeight.Medium, 22.4f),
     val listSubtitle: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.Normal, 19.6f),
