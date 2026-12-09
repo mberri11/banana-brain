@@ -117,6 +117,10 @@ data class BananaMotion(val reduced: Boolean = false) {
     /** Loading spinner: one full turn, linear ([spinner] easing). Simo, P02 review. */
     val spinnerTurn: Int get() = d(900)
 
+    /** 00 splash exit: icon scale 1 → [splashExitScale] + alpha 1 → 0, emphasized accelerate. */
+    val splashExit: Int get() = d(220)
+    val splashExitScale: Float get() = 1.15f
+
     private fun d(ms: Int) = if (reduced) 0 else ms
 
     companion object {

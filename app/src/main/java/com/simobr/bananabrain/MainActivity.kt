@@ -1,18 +1,67 @@
 package com.simobr.bananabrain
 
+import android.animation.ValueAnimator
+import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.simobr.bananabrain.core.audio.Feedback
+import com.simobr.bananabrain.core.designsystem.theme.BananaMotion
+import com.simobr.bananabrain.core.haptics.Haptics
+import com.simobr.bananabrain.shell.ShellViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    @Inject
+    lateinit var feedback: Feedback
+
+    @Inject
+    lateinit var haptics: Haptics
+
+    private val shell: ShellViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
-        enableEdgeToEdge()
+        val splash = installSplashScreen()
+        // Transparent bars with dark icons: the app draws its own token background behind both.
+        val bars = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
         super.onCreate(savedInstanceState)
-        setContent { BananaBrainRoot() }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            // No system scrim on the 3-button navigation bar (the cream strip of P02).
+            window.isNavigationBarContrastEnforced = false
+        }
+
+        // 00: keep the splash until settings, unlocks and the ledger are read (no network wait).
+        splash.setKeepOnScreenCondition { !shell.ready.value }
+        splash.setOnExitAnimationListener { provider ->
+            val motion = BananaMotion(reduced = !ValueAnimator.areAnimatorsEnabled())
+            provider.iconView.animate()
+                .scaleX(motion.splashExitScale)
+                .scaleY(motion.splashExitScale)
+                .alpha(0f)
+                .setDuration(motion.splashExit.toLong())
+                .setInterpolator { BananaMotion.emphasizedAccelerate.transform(it) }
+                .withEndAction { provider.remove() }
+                .start()
+        }
+
+        haptics.attach(window.decorView)
+        val openScreen = if (BuildConfig.DEBUG) intent.getStringExtra(EXTRA_OPEN_SCREEN) else null
+        setContent {
+            BananaBrainRoot(feedback = feedback, leaveApp = { finish() }, openScreenKey = openScreen)
+        }
+    }
+
+    companion object {
+        /** Debug builds only: a ShellScreens key to open on top of Home. */
+        const val EXTRA_OPEN_SCREEN = "bananabrain.open_screen"
     }
 }

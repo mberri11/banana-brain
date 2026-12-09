@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- P05 shell: placeholder screens. Titles = design frame labels; button copy = design copy.
+     Each placeholder is replaced by its real screen in a later phase. -->
+<resources>
+    <string name="shell_placeholder_id">%1$s</string>
+    <string name="shell_placeholder_note">Placeholder · real screen in a later phase</string>
+    <string name="shell_goes_to">→ %1$s · %2$s</string>
+    <string name="shell_back_does">Back: %1$s</string>
+
+    <!-- Modes -->
+    <string name="mode_endless">Endless</string>
+    <string name="mode_daily">Daily Bunch</string>
+    <string name="mode_blitz">Blitz</string>
+    <string name="mode_reverse">Reverse</string>
+
+    <!-- Screen titles -->
+    <string name="screen_01">Onboarding</string>
+    <string name="screen_02a">Tutorial – tap 1</string>
+    <string name="screen_02b">Tutorial – now 2, then 3</string>
+    <string name="screen_03">Ads explainer</string>
+    <string name="screen_05">Home</string>
+    <string name="screen_06">Play – %1$s</string>
+    <string name="screen_10">Steal his banana</string>
+    <string name="screen_11">Game over – %1$s</string>
+    <string name="screen_12">Kiki drops his banana – %1$s</string>
+    <string name="screen_14">Daily Bunch – intro</string>
+    <string name="screen_14_play">Daily Bunch – in progress</string>
+    <string name="screen_14_leave">Leave the Daily Bunch?</string>
+    <string name="screen_15">Daily Bunch – result</string>
+    <string name="screen_16">Records</string>
+    <string name="screen_17">Closet</string>
+    <string name="screen_18">Your peels</string>
+    <string name="screen_19">Unlock %1$s</string>
+    <string name="screen_20a">Settings</string>
+    <string name="screen_20b">Reset all progress?</string>
+    <string name="screen_21">About</string>
+    <string name="screen_23b">Today\'s bunch is done</string>
+    <string name="screen_23d">Leave this run?</string>
+
+    <!-- Buttons (design copy) -->
+    <string name="btn_show_me">Show me</string>
+    <string name="btn_skip">Skip</string>
+    <string name="btn_tap_1">Tap 1</string>
+    <string name="btn_tap_3">Tap 3</string>
+    <string name="btn_continue">Continue</string>
+    <string name="btn_peel">Peel!</string>
+    <string name="btn_steal">Steal his banana</string>
+    <string name="btn_use_2_peels">Use 2 peels</string>
+    <string name="btn_watch_ad">Watch an ad</string>
+    <string name="btn_not_now">Not now</string>
+    <string name="btn_pause">Pause</string>
+    <string name="btn_leave">Leave</string>
+    <string name="btn_keep_playing">Keep playing</string>
+    <string name="btn_lives_out">0 lives</string>
+    <string name="btn_clear_9">Clear 9</string>
+    <string name="btn_second_chance">Second chance</string>
+    <string name="btn_play_again">Play again</string>
+    <string name="btn_home">Home</string>
+    <string name="btn_share">Share</string>
+    <string name="btn_keep_going">Keep going</string>
+    <string name="btn_start">Start</string>
+    <string name="btn_bunch_done">Board 5 done</string>
+    <string name="btn_share_result">Share result</string>
+    <string name="btn_play_endless">Play Endless</string>
+    <string name="btn_unlock">Unlock</string>
+    <string name="btn_get_peels">Get peels</string>
+    <string name="btn_replay_tutorial">Replay tutorial</string>
+    <string name="btn_about">About Banana Brain</string>
+    <string name="btn_reset_progress">Reset progress</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_reset">Reset</string>
+    <string name="btn_fresh_run">Fresh run: nothing to lose</string>
+
+    <!-- Navigation -->
+    <string name="nav_play">Play</string>
+    <string name="nav_records">Records</string>
+    <string name="nav_closet">Closet</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_back">Back</string>
+
+    <!-- Back behaviour, shown on each placeholder (LOGIC Back table) -->
+    <string name="back_leave_app">leaves the app</string>
+    <string name="back_to_01">→ 01</string>
+    <string name="back_to_02a">→ 02a</string>
+    <string name="back_to_home">→ Home</string>
+    <string name="back_to_settings">→ 20a Settings</string>
+    <string name="back_leave_run">Leave this run? (23d), unless nothing would be lost</string>
+    <string name="back_close">closes it</string>
+    <string name="back_close_sheet">closes the sheet, timer resumes</string>
+    <string name="back_save_home">saves the run → Home</string>
+    <string name="back_keep_going">= Keep going</string>
+    <string name="back_leave_daily">Leave the Daily Bunch? (counts as played)</string>
+</resources>

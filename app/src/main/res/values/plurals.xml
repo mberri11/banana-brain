@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Peels chip content description (P05 shell). -->
+    <plurals name="cd_peels">
+        <item quantity="one">%1$d peel. Open your peels.</item>
+        <item quantity="other">%1$d peels. Open your peels.</item>
+    </plurals>
+</resources>
