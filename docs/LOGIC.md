@@ -4,6 +4,7 @@
 - Share card (13) and widget (22) are not 360×800 frames, so they are not in design/screens. Read them in design/boards/ and design/source/banana_design.html.
 - Kiki art: every pose × outfit is a ready VectorDrawable: kiki_<pose>[_<outfit>].xml (9 poses × 7 looks = 63). Never recolour or redraw Kiki.
 - Colour-blind assist: shapes cb_1..cb_9 under numbers 1–9; 10+ = shape of (n−1) mod 9 + 1 with an underline (23i caption). Shapes #6B3E1F on the white sticker.
+- Unlocks (Data shapes): only equippedOutfit is stored (DataStore). Owned modes and outfits are derived from the unlock_* / outfit_* ledger rows, so a purchase is one ledger insert.
 
 ## The LOGIC board, verbatim from the design
 ```

@@ -47,9 +47,9 @@ Source of truth lives in `design/`. Read it before touching any screen.
 - Package by feature: `feature/<name>/{ui,state}` + shared `core/*` (`core/designsystem`, `core/domain`, `core/data`, `core/ads`, `core/audio`). A feature never imports another feature.
 - UI: stateless composables take `UiState` + lambdas. One `ViewModel` per screen, `StateFlow<UiState>`. No business logic in composables.
 - Domain logic is pure Kotlin in `core/domain`, unit-tested, no Android imports. Time comes from an injected `Clock`; randomness from an injected seed.
-- DI: Hilt. Persistence: DataStore (Settings, AdState, Unlocks) + Room (run_result, daily_state, ledger). Navigation: Navigation Compose with type-safe `@Serializable` routes. Predictive back enabled.
+- DI: Hilt. Persistence: DataStore (Settings, AdState, Unlocks = equippedOutfit only) + Room (run_result, daily_state, ledger). Owned modes and outfits are derived from unlock_* / outfit_* ledger rows, never stored. Navigation: Navigation Compose with type-safe `@Serializable` routes. Predictive back enabled.
 - No magic numbers in UI: every dp, sp, colour, radius, duration comes from `BananaTheme` tokens.
-- Currency (peels) is a ledger (amount, reason, timeMs). Balance = sum of the ledger, never stored separately. Write ledger + the thing bought in one transaction.
+- Currency (peels) is a ledger (amount, reason, timeMs). Balance = sum of the ledger, never stored separately. A purchase is one Room insert of its unlock_* / outfit_* row, in one transaction that checks the balance and that the row does not exist yet.
 - Every touch target ≥ 48 dp. Every icon-only button has a contentDescription. Layouts survive font scale 1.3× and a 320 dp-wide phone.
 - Strings: never hard-code UI text in Kotlin. Plurals via `plurals.xml`.
 - Small commits, one screen or one concern each. Message starts with the screen ID or area, e.g. `06: memorize state`.
