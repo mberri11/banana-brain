@@ -65,7 +65,7 @@ class DataTestEnv(val dir: File, val clock: MutableClock) {
     val ledger = LedgerRepository(db, economy)
     val runs = RunResultRepository(db)
     val daily = DailyStateRepository(db)
-    val settings = SettingsRepository(settingsStore)
+    val settings = SettingsRepository(settingsStore, appScope)
     val adState = AdStateRepository(adStateStore)
     val unlocks = UnlocksRepository(unlocksStore, ledger, economy, Logic.rules)
     val reset = ProgressReset(db, unlocksStore)
