@@ -1,0 +1,91 @@
+# 20a Settings
+# 360x800 dp frame; [x,y wxh] in dp relative to the frame
+[-10,-10 380x820] div bg=rgb(255, 248, 225) r=42px border=10px rgb(28, 23, 18)
+  [174,10 12x12] div bg=rgb(11, 11, 11) r=6px
+  [0,0 360x96] div
+    [4,40 48x48] div
+      [16,52 24x24] div
+        [16,52 24x24] div
+          [16,52 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [56,50 300x28] div font=Fredoka 22px w600 lh27.94px lsnormal color=rgb(42, 23, 8) text="Settings"
+  [0,96 360x704] div
+    [0,96 360x37] div font=Fredoka 14px w600 lh16.8px lsnormal color=rgb(20, 107, 69) text="Game"
+    [0,133 360x56] div
+      [16,149 24x24] div
+        [16,149 24x24] div
+          [16,149 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [56,150 220x22] div
+        [56,150 220x22] span font=Fredoka 16px w500 lh22.4px lsnormal color=rgb(42, 23, 8) text="Sound effects"
+      [292,145 52x32] div bg=rgb(20, 107, 69) r=16px
+        [316,149 24x24] div bg=rgb(255, 248, 225) r=12px
+          [320,153 16x16] div
+            [320,153 16x16] div
+              [320,153 16x16] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [0,189 360x56] div
+      [16,205 24x24] div
+        [16,205 24x24] div
+          [16,205 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [56,206 220x22] div
+        [56,206 220x22] span font=Fredoka 16px w500 lh22.4px lsnormal color=rgb(42, 23, 8) text="Music"
+      [292,201 52x32] div bg=rgb(233, 223, 196) r=16px border=2px rgb(107, 62, 31)
+        [300,209 16x16] div bg=rgb(107, 62, 31) r=12px
+    [0,245 360x72] div
+      [16,269 24x24] div
+        [16,269 24x24] div
+          [16,269 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [56,259 220x44] div
+        [56,259 220x22] span font=Fredoka 16px w500 lh22.4px lsnormal color=rgb(42, 23, 8) text="Haptics"
+        [56,283 220x20] span font=Fredoka 14px w400 lh19.6px lsnormal color=rgb(107, 62, 31) text="Vibrate on taps and mistakes"
+      [292,265 52x32] div bg=rgb(20, 107, 69) r=16px
+        [316,269 24x24] div bg=rgb(255, 248, 225) r=12px
+          [320,273 16x16] div
+            [320,273 16x16] div
+              [320,273 16x16] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [0,317 360x72] div
+      [16,341 24x24] div
+        [16,341 24x24] div
+          [16,341 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [56,331 220x44] div
+        [56,331 220x22] span font=Fredoka 16px w500 lh22.4px lsnormal color=rgb(42, 23, 8) text="Colour-blind assist"
+        [56,355 220x20] span font=Fredoka 14px w400 lh19.6px lsnormal color=rgb(107, 62, 31) text="Adds a shape under every number"
+      [292,337 52x32] div bg=rgb(233, 223, 196) r=16px border=2px rgb(107, 62, 31)
+        [300,345 16x16] div bg=rgb(107, 62, 31) r=12px
+    [0,389 360x37] div font=Fredoka 14px w600 lh16.8px lsnormal color=rgb(20, 107, 69) text="Help"
+    [0,426 360x56] div
+      [16,442 24x24] div
+        [16,442 24x24] div
+          [16,442 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [56,442 248x22] div
+        [56,442 248x22] span font=Fredoka 16px w500 lh22.4px lsnormal color=rgb(42, 23, 8) text="Replay tutorial"
+      [320,442 24x24] div
+        [320,442 24x24] div
+          [320,442 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [0,482 360x37] div font=Fredoka 14px w600 lh16.8px lsnormal color=rgb(20, 107, 69) text="Privacy"
+    [0,518 360x72] div
+      [16,542 24x24] div
+        [16,542 24x24] div
+          [16,542 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [56,532 248x44] div
+        [56,532 248x22] span font=Fredoka 16px w500 lh22.4px lsnormal color=rgb(42, 23, 8) text="Privacy & consent"
+        [56,557 248x20] span font=Fredoka 14px w400 lh19.6px lsnormal color=rgb(107, 62, 31) text="Change how ads may use your data"
+      [320,542 24x24] div
+        [320,542 24x24] div
+          [320,542 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [0,590 360x72] div
+      [16,614 24x24] div
+        [16,614 24x24] div
+          [16,614 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [56,604 248x44] div
+        [56,604 248x22] span font=Fredoka 16px w500 lh22.4px lsnormal color=rgb(42, 23, 8) text="About Banana Brain"
+        [56,629 248x20] span font=Fredoka 14px w400 lh19.6px lsnormal color=rgb(107, 62, 31) text="Version 1.0.0"
+      [320,614 24x24] div
+        [320,614 24x24] div
+          [320,614 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [16,670 328x1] div bg=rgb(227, 214, 180)
+    [0,679 360x72] div
+      [16,703 24x24] div
+        [16,703 24x24] div
+          [16,703 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [56,693 288x44] div
+        [56,693 288x22] span font=Fredoka 16px w500 lh22.4px lsnormal color=rgb(176, 18, 74) text="Reset progress"
+        [56,718 288x20] span font=Fredoka 14px w400 lh19.6px lsnormal color=rgb(107, 62, 31) text="Deletes scores, peels, outfits and streak"

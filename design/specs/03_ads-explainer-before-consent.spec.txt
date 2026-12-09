@@ -1,0 +1,28 @@
+# 03 Ads explainer – before consent
+# 360x800 dp frame; [x,y wxh] in dp relative to the frame
+[-10,-10 360x800] div bg=rgb(255, 248, 225) r=42px border=10px rgb(28, 23, 18)
+  [174,10 12x12] div bg=rgb(11, 11, 11) r=6px
+  [20,32 150x173] div
+    [20,32 150x173] div
+      [20,32 150x173] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+  [20,221 300x71] div font="Luckiest Guy" 34px w400 lh35.7px lsnormal color=rgb(42, 23, 8) text="Free to play. Paid for by ads."
+  [20,312 300x234] div
+    [20,312 300x45] div
+      [20,312 44x44] div bg=rgb(255, 210, 63) r=12px border=2px rgb(42, 23, 8)
+        [30,322 24x24] div
+          [30,322 24x24] div
+            [30,322 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [78,312 242x45] div font=Fredoka 16px w400 lh22.4px lsnormal color=rgb(42, 23, 8) text="Ads keep Banana Brain free. There is nothing to buy."
+    [20,373 300x67] div
+      [20,373 44x44] div bg=rgb(255, 210, 63) r=12px border=2px rgb(42, 23, 8)
+        [30,383 24x24] div
+          [30,383 24x24] div
+            [30,383 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [78,373 242x67] div font=Fredoka 16px w400 lh22.4px lsnormal color=rgb(42, 23, 8) text="Video ads for peels or power-ups only play when you tap to watch one."
+    [20,456 300x90] div
+      [20,456 44x44] div bg=rgb(255, 210, 63) r=12px border=2px rgb(42, 23, 8)
+        [30,466 24x24] div
+          [30,466 24x24] div
+            [30,466 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [78,456 242x90] div font=Fredoka 16px w400 lh22.4px lsnormal color=rgb(42, 23, 8) text="Never during a game. Next, Google asks how ads may use your data. You can change it any time in Settings."
+  [20,682 300x74] div bg=rgb(255, 93, 143) r=22px border=3px rgb(42, 23, 8) shadow=rgb(42, 23, 8) 0px 5px 0px 0px font="Luckiest Guy" 28px w400 lh28px lsnormal color=rgb(42, 23, 8) text="Continue"

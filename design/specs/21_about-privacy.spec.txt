@@ -1,0 +1,53 @@
+# 21 About / privacy
+# 360x800 dp frame; [x,y wxh] in dp relative to the frame
+[-10,-10 380x820] div bg=rgb(255, 248, 225) r=42px border=10px rgb(28, 23, 18)
+  [174,10 12x12] div bg=rgb(11, 11, 11) r=6px
+  [0,0 360x96] div
+    [4,40 48x48] div
+      [16,52 24x24] div
+        [16,52 24x24] div
+          [16,52 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [56,50 300x28] div font=Fredoka 22px w600 lh27.94px lsnormal color=rgb(42, 23, 8) text="About"
+  [0,96 360x704] div
+    [20,100 320x68] div
+      [20,100 68x68] div r=20px border=2px rgb(42, 23, 8)
+        [6,86 96x96] div
+          [6,86 96x96] div
+            [6,86 96x96] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [102,110 230x48] div
+        [102,110 230x30] div font="Luckiest Guy" 26px w400 lh26px lsnormal color=rgb(42, 23, 8) text="Banana Brain"
+        [102,140 230x18] div font=Fredoka 14px w500 lh18.2px lsnormal color=rgb(107, 62, 31) text="Chimp Memory Test · version 1.0.0 (1)"
+    [20,182 320x90] div font=Fredoka 15px w400 lh22.5px lsnormal color=rgb(42, 23, 8) text="Inspired by a well-known lab study in which young chimpanzees recalled briefly shown numbers. Kiki is a cartoon, not a real chimp, and this game is not a scient"
+    [20,286 320x154] div bg=rgb(255, 255, 255) r=18px
+      [34,298 292x19] div font=Fredoka 16px w700 lh19.2px lsnormal color=rgb(42, 23, 8) text="Your data"
+      [34,323 292x105] div font=Fredoka 14px w400 lh21px lsnormal color=rgb(42, 23, 8) text="Banana Brain works fully offline. Scores, peels and settings stay on this phone. The only network use is Google AdMob, which shows ads and may collect device da"
+    [0,454 360x256] div
+      [0,454 360x72] div
+        [16,478 24x24] div
+          [16,478 24x24] div
+            [16,478 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [56,468 288x44] div
+          [56,468 288x22] span font=Fredoka 16px w500 lh22.4px lsnormal color=rgb(42, 23, 8) text="Privacy policy"
+          [56,493 288x20] span font=Fredoka 14px w400 lh19.6px lsnormal color=rgb(107, 62, 31) text="Opens in your browser"
+      [0,526 360x56] div
+        [16,542 24x24] div
+          [16,542 24x24] div
+            [16,542 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [56,543 288x22] div
+          [56,543 288x22] span font=Fredoka 16px w500 lh22.4px lsnormal color=rgb(42, 23, 8) text="Privacy & consent options"
+      [0,582 360x56] div
+        [16,598 24x24] div
+          [16,598 24x24] div
+            [16,598 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [56,599 248x22] div
+          [56,599 248x22] span font=Fredoka 16px w500 lh22.4px lsnormal color=rgb(42, 23, 8) text="Open-source licences"
+        [320,598 24x24] div
+          [320,598 24x24] div
+            [320,598 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [0,638 360x72] div
+        [16,662 24x24] div
+          [16,662 24x24] div
+            [16,662 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [56,652 288x44] div
+          [56,652 288x22] span font=Fredoka 16px w500 lh22.4px lsnormal color=rgb(42, 23, 8) text="Contact support"
+          [56,677 288x20] span font=Fredoka 14px w400 lh19.6px lsnormal color=rgb(107, 62, 31) text="Opens your email app"

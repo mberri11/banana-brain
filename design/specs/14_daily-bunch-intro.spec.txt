@@ -1,0 +1,107 @@
+# 14 Daily Bunch – intro
+# 360x800 dp frame; [x,y wxh] in dp relative to the frame
+[-10,-10 380x820] div bg=rgb(255, 210, 63) r=42px border=10px rgb(28, 23, 18)
+  [174,10 12x12] div bg=rgb(11, 11, 11) r=6px
+  [0,0 360x96] div
+    [4,40 48x48] div
+      [16,52 24x24] div
+        [16,52 24x24] div
+          [16,52 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [56,50 300x28] div font=Fredoka 22px w600 lh27.94px lsnormal color=rgb(42, 23, 8) text="Daily Bunch"
+  [0,96 360x704] div
+    [20,104 320x71] div font="Luckiest Guy" 34px w400 lh35.7px lsnormal color=rgb(42, 23, 8) text="Sunday,29 November"
+    [20,191 320x114] div bg=rgb(255, 248, 225) r=20px border=3px rgb(42, 23, 8)
+      [37,206 286x26] div
+        [37,206 26x26] div
+          [37,206 26x26] div
+            [37,206 26x26] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [71,209 113x22] span font=Fredoka 18px w700 lh21.6px lsnormal color=rgb(42, 23, 8) text="Streak: 4 days"
+      [37,242 286x48] div
+        [37,242 36x48] div
+          [39,242 32x32] div bg=rgb(239, 230, 204) r=16px
+          [50,278 10x12] span font=Fredoka 12px w600 lh12px lsnormal color=rgb(42, 23, 8) text="M"
+        [79,242 36x48] div
+          [81,242 32x32] div bg=rgb(239, 230, 204) r=16px
+          [93,278 8x12] span font=Fredoka 12px w600 lh12px lsnormal color=rgb(42, 23, 8) text="T"
+        [120,242 36x48] div
+          [122,242 32x32] div bg=rgb(255, 93, 143) r=16px border=2px rgb(42, 23, 8)
+            [129,249 18x18] div
+              [129,249 18x18] div
+                [129,249 18x18] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+          [133,278 11x12] span font=Fredoka 12px w600 lh12px lsnormal color=rgb(42, 23, 8) text="W"
+        [162,242 36x48] div
+          [164,242 32x32] div bg=rgb(255, 93, 143) r=16px border=2px rgb(42, 23, 8)
+            [171,249 18x18] div
+              [171,249 18x18] div
+                [171,249 18x18] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+          [176,278 8x12] span font=Fredoka 12px w600 lh12px lsnormal color=rgb(42, 23, 8) text="T"
+        [204,242 36x48] div
+          [206,242 32x32] div bg=rgb(255, 93, 143) r=16px border=2px rgb(42, 23, 8)
+            [213,249 18x18] div
+              [213,249 18x18] div
+                [213,249 18x18] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+          [218,278 7x12] span font=Fredoka 12px w600 lh12px lsnormal color=rgb(42, 23, 8) text="F"
+        [246,242 36x48] div
+          [247,242 32x32] div bg=rgb(255, 93, 143) r=16px border=2px rgb(42, 23, 8)
+            [254,249 18x18] div
+              [254,249 18x18] div
+                [254,249 18x18] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+          [260,278 7x12] span font=Fredoka 12px w600 lh12px lsnormal color=rgb(42, 23, 8) text="S"
+        [287,242 36x48] div
+          [289,242 32x32] div r=16px border=2px rgb(42, 23, 8)
+          [302,278 7x12] span font=Fredoka 12px w600 lh12px lsnormal color=rgb(42, 23, 8) text="S"
+    [20,321 320x111] div bg=rgb(20, 107, 69) r=20px border=3px rgb(42, 23, 8)
+      [33,338 56x77] div
+        [33,338 56x56] div
+          [33,338 56x56] div
+            [29,335 63x63] div transform=matrix(0.990268, -0.139173, 0.139173, 0.990268, 0, 0)
+              [29,335 63x63] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [57,400 7x15] span font=Fredoka 15px w700 lh15px lsnormal color=rgb(255, 248, 225) text="5"
+      [92,338 56x77] div
+        [92,338 56x56] div
+          [92,338 56x56] div
+            [90,336 62x62] div transform=matrix(0.994522, 0.104528, -0.104528, 0.994522, 0, 0)
+              [90,336 62x62] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [116,400 8x15] span font=Fredoka 15px w700 lh15px lsnormal color=rgb(255, 248, 225) text="6"
+      [152,338 56x77] div
+        [152,338 56x56] div
+          [152,338 56x56] div
+            [150,336 60x60] div transform=matrix(0.997564, -0.0697565, 0.0697565, 0.997564, 0, 0)
+              [150,336 60x60] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [176,400 8x15] span font=Fredoka 15px w700 lh15px lsnormal color=rgb(255, 248, 225) text="7"
+      [212,338 56x77] div
+        [212,338 56x56] div
+          [212,338 56x56] div
+            [207,334 65x65] div transform=matrix(0.984808, 0.173648, -0.173648, 0.984808, 0, 0)
+              [207,334 65x65] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [236,400 8x15] span font=Fredoka 15px w700 lh15px lsnormal color=rgb(255, 248, 225) text="8"
+      [271,338 56x77] div
+        [271,338 56x56] div
+          [271,338 56x56] div
+            [266,333 66x66] div transform=matrix(0.978148, -0.207912, 0.207912, 0.978148, 0, 0)
+              [266,333 66x66] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [295,400 8x15] span font=Fredoka 15px w700 lh15px lsnormal color=rgb(255, 248, 225) text="9"
+    [20,448 320x164] div
+      [20,448 320x22] div
+        [20,448 22x22] div
+          [20,448 22x22] div
+            [20,448 22x22] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [52,448 271x22] span font=Fredoka 16px w500 lh22.4px lsnormal color=rgb(42, 23, 8) text="5 boards with 5, 6, 7, 8 and 9 numbers."
+      [20,481 320x45] div
+        [20,481 20x22] div
+          [20,481 20x22] div
+            [20,481 20x22] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [50,481 290x45] span font=Fredoka 16px w500 lh22.4px lsnormal color=rgb(42, 23, 8) text="1 life per board. No continues, no power-ups."
+      [20,536 320x45] div
+        [20,536 19x22] div
+          [20,536 19x22] div
+            [20,536 19x22] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [49,536 291x45] span font=Fredoka 16px w500 lh22.4px lsnormal color=rgb(42, 23, 8) text="Same boards for everyone today. Works offline."
+      [20,590 320x22] div
+        [20,590 22x22] div
+          [20,590 22x22] div
+            [20,590 22x22] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [52,590 212x22] span font=Fredoka 16px w500 lh22.4px lsnormal color=rgb(42, 23, 8) text="+3 peels when you finish all 5."
+    [20,712 320x64] div bg=rgb(255, 93, 143) r=22px border=3px rgb(42, 23, 8) shadow=rgb(42, 23, 8) 0px 5px 0px 0px
+      [96,728 167x32] div
+        [96,728 167x32] span font="Luckiest Guy" 28px w400 lh28px lsnormal color=rgb(42, 23, 8) text="Start bunch"

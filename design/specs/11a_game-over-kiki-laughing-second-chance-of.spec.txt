@@ -1,0 +1,38 @@
+# 11a Game over – Kiki laughing, second chance offered
+# 360x800 dp frame; [x,y wxh] in dp relative to the frame
+[-10,-10 380x820] div bg=rgb(20, 107, 69) r=42px border=10px rgb(28, 23, 18)
+  [174,10 12x12] div bg=rgb(11, 11, 11) r=6px
+  [0,0 360x800] div
+    [20,44 320x44] div font="Luckiest Guy" 44px w400 lh44px lsnormal color=rgb(255, 248, 225) text="Game over"
+    [20,100 150x173] div
+      [20,100 150x173] div
+        [20,100 150x173] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [20,285 320x119] div bg=rgb(255, 248, 225) r=24px border=3px rgb(42, 23, 8)
+      [39,302 36x85] div
+        [39,302 36x17] span font=Fredoka 14px w600 lh16.8px lsnormal color=rgb(107, 62, 31) text="Score"
+        [39,321 36x66] span font="Luckiest Guy" 60px w400 lh60px lsnormal color=rgb(42, 23, 8) text="7"
+      [202,323 119x42] div
+        [228,323 93x19] span font=Fredoka 16px w600 lh19.2px lsnormal color=rgb(42, 23, 8) text="Best 8 · Kiki 9"
+        [202,349 119x17] span font=Fredoka 14px w500 lh16.8px lsnormal color=rgb(107, 62, 31) text="Endless · 1 min 48 s"
+    [20,416 320x152] div bg=rgb(255, 210, 63) r=24px border=3px rgb(42, 23, 8)
+      [37,431 286x58] div
+        [37,446 28x28] div
+          [37,446 28x28] div
+            [37,446 28x28] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [75,431 248x58] div
+          [75,431 248x20] span font=Fredoka 17px w700 lh20.4px lsnormal color=rgb(42, 23, 8) text="Second chance"
+          [75,451 248x38] span font=Fredoka 14px w400 lh18.9px lsnormal color=rgb(42, 23, 8) text="Keep going at 8 with 1 life. Once per run."
+      [37,499 286x54] div
+        [37,499 138x54] div bg=rgb(255, 93, 143) r=16px border=3px rgb(42, 23, 8) shadow=rgb(42, 23, 8) 0px 4px 0px 0px font=Fredoka 16px w700 lh16px lsnormal color=rgb(42, 23, 8) text="3 peels"
+          [67,515 22x22] div
+            [67,515 22x22] div
+              [67,515 22x22] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [185,499 138x54] div bg=rgb(255, 255, 255) r=16px border=3px rgb(42, 23, 8) shadow=rgb(42, 23, 8) 0px 4px 0px 0px font=Fredoka 16px w700 lh16px lsnormal color=rgb(42, 23, 8) text="Watch ad"
+          [206,515 22x22] div
+            [206,515 22x22] div
+              [206,515 22x22] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [20,658 320x118] div
+      [20,658 320x64] div bg=rgb(255, 93, 143) r=22px border=3px rgb(42, 23, 8) shadow=rgb(42, 23, 8) 0px 5px 0px 0px
+        [102,673 157x34] div
+          [102,673 157x34] span font="Luckiest Guy" 30px w400 lh30px lsnormal color=rgb(42, 23, 8) text="Play again"
+      [20,728 320x48] div font=Fredoka 16px w600 lh19.2px lsnormal color=rgb(255, 248, 225) text="Home"

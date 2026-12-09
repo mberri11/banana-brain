@@ -1,0 +1,103 @@
+# 16 Records – stats, histogram, banner
+# 360x800 dp frame; [x,y wxh] in dp relative to the frame
+[-10,-10 380x820] div bg=rgb(255, 248, 225) r=42px border=10px rgb(28, 23, 18)
+  [174,10 12x12] div bg=rgb(11, 11, 11) r=6px
+  [0,0 360x96] div
+    [4,40 48x48] div
+    [56,50 300x28] div font=Fredoka 22px w600 lh27.94px lsnormal color=rgb(42, 23, 8) text="Records"
+  [0,96 360x614] div
+    [16,96 328x95] div bg=rgb(255, 255, 255) r=20px border=3px rgb(42, 23, 8)
+      [31,109 298x16] div font=Fredoka 13px w600 lh15.6px lsnormal color=rgb(107, 62, 31) text="Best per mode"
+      [31,131 298x47] div
+        [31,131 70x47] div
+          [55,131 22x31] span font="Luckiest Guy" 28px w400 lh28px lsnormal color=rgb(42, 23, 8) text="11"
+          [45,164 42x14] span font=Fredoka 12px w500 lh14.4px lsnormal color=rgb(42, 23, 8) text="Endless"
+        [107,131 70x47] div
+          [121,131 42x31] span font="Luckiest Guy" 28px w400 lh28px lsnormal color=rgb(42, 23, 8) text="5/5"
+          [128,164 27x14] span font=Fredoka 12px w500 lh14.4px lsnormal color=rgb(42, 23, 8) text="Daily"
+        [183,131 70x47] div
+          [211,131 14x31] span font="Luckiest Guy" 28px w400 lh28px lsnormal color=rgb(42, 23, 8) text="7"
+          [206,164 25x14] span font=Fredoka 12px w500 lh14.4px lsnormal color=rgb(42, 23, 8) text="Blitz"
+        [259,131 70x47] div
+          [287,131 13x31] span font="Luckiest Guy" 28px w400 lh28px lsnormal color=rgb(42, 23, 8) text="–"
+          [273,164 43x14] span font=Fredoka 12px w500 lh14.4px lsnormal color=rgb(42, 23, 8) text="Reverse"
+    [16,203 328x141] div
+      [16,203 159x66] div bg=rgb(255, 210, 63) r=18px border=3px rgb(42, 23, 8)
+        [31,214 129x16] div font=Fredoka 13px w600 lh15.6px lsnormal color=rgb(42, 23, 8) text="Games played"
+        [31,230 129x28] div font="Luckiest Guy" 24px w400 lh24px lsnormal color=rgb(42, 23, 8) text="64"
+      [185,203 159x66] div bg=rgb(255, 210, 63) r=18px border=3px rgb(42, 23, 8)
+        [200,214 129x16] div font=Fredoka 13px w600 lh15.6px lsnormal color=rgb(42, 23, 8) text="Average score"
+        [200,230 129x28] div font="Luckiest Guy" 24px w400 lh24px lsnormal color=rgb(42, 23, 8) text="6.4"
+      [16,279 159x66] div bg=rgb(255, 210, 63) r=18px border=3px rgb(42, 23, 8)
+        [31,290 129x16] div font=Fredoka 13px w600 lh15.6px lsnormal color=rgb(42, 23, 8) text="Times you beat Kiki"
+        [31,305 129x28] div font="Luckiest Guy" 24px w400 lh24px lsnormal color=rgb(42, 23, 8) text="3"
+      [185,279 159x66] div bg=rgb(255, 210, 63) r=18px border=3px rgb(42, 23, 8)
+        [200,290 129x16] div font=Fredoka 13px w600 lh15.6px lsnormal color=rgb(42, 23, 8) text="Daily streak"
+        [200,305 129x28] div font="Luckiest Guy" 24px w400 lh24px lsnormal color=rgb(42, 23, 8) text="12 · best 15"
+    [16,356 328x211] div bg=rgb(255, 255, 255) r=20px border=3px rgb(42, 23, 8)
+      [31,369 298x17] div
+        [31,369 90x17] span font=Fredoka 14px w600 lh16.8px lsnormal color=rgb(42, 23, 8) text="Last 50 scores"
+      [31,392 298x44] div r=20px border=2px rgb(42, 23, 8)
+        [33,394 72x40] div bg=rgb(255, 210, 63) font=Fredoka 13px w600 lh13px lsnormal color=rgb(42, 23, 8) text="Endless"
+          [38,407 14x14] div
+            [38,407 14x14] div
+              [38,407 14x14] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [105,394 74x40] div font=Fredoka 13px w600 lh13px lsnormal color=rgb(42, 23, 8) text="Daily"
+        [179,394 74x40] div font=Fredoka 13px w600 lh13px lsnormal color=rgb(42, 23, 8) text="Blitz"
+        [253,394 74x40] div font=Fredoka 13px w600 lh13px lsnormal color=rgb(42, 23, 8) text="Reverse"
+      [31,442 298x96] div
+        [31,536 17x2] div bg=rgb(20, 107, 69) r=4px 4px 0px 0px
+        [51,528 17x10] div bg=rgb(20, 107, 69) r=4px 4px 0px 0px
+        [71,518 17x20] div bg=rgb(20, 107, 69) r=4px 4px 0px 0px
+        [91,508 17x30] div bg=rgb(20, 107, 69) r=4px 4px 0px 0px
+        [111,488 17x50] div bg=rgb(20, 107, 69) r=4px 4px 0px 0px
+        [131,468 17x70] div bg=rgb(20, 107, 69) r=4px 4px 0px 0px
+        [151,448 17x90] div bg=rgb(20, 107, 69) r=4px 4px 0px 0px
+        [171,458 17x80] div bg=rgb(20, 107, 69) r=4px 4px 0px 0px
+        [192,478 17x60] div bg=rgb(20, 107, 69) r=4px 4px 0px 0px
+        [212,498 17x40] div bg=rgb(20, 107, 69) r=4px 4px 0px 0px
+        [232,508 17x30] div bg=rgb(255, 93, 143) r=4px 4px 0px 0px
+        [252,528 17x10] div bg=rgb(255, 93, 143) r=4px 4px 0px 0px
+        [272,528 17x10] div bg=rgb(255, 93, 143) r=4px 4px 0px 0px
+        [292,536 17x2] div bg=rgb(255, 93, 143) r=4px 4px 0px 0px
+        [312,536 17x2] div bg=rgb(255, 93, 143) r=4px 4px 0px 0px
+        [220,442 2x96] div
+        [224,440 26x11] span font=Fredoka 11px w700 lh11px lsnormal color=rgb(42, 23, 8) text="Kiki 9"
+      [31,544 298x10] div
+        [31,544 17x10] span font=Fredoka 10px w500 lh10px lsnormal color=rgb(42, 23, 8) text="0"
+        [51,544 17x10] span font=Fredoka 10px w500 lh10px lsnormal color=rgb(42, 23, 8) text="1"
+        [71,544 17x10] span font=Fredoka 10px w500 lh10px lsnormal color=rgb(42, 23, 8) text="2"
+        [91,544 17x10] span font=Fredoka 10px w500 lh10px lsnormal color=rgb(42, 23, 8) text="3"
+        [111,544 17x10] span font=Fredoka 10px w500 lh10px lsnormal color=rgb(42, 23, 8) text="4"
+        [131,544 17x10] span font=Fredoka 10px w500 lh10px lsnormal color=rgb(42, 23, 8) text="5"
+        [151,544 17x10] span font=Fredoka 10px w500 lh10px lsnormal color=rgb(42, 23, 8) text="6"
+        [171,544 17x10] span font=Fredoka 10px w500 lh10px lsnormal color=rgb(42, 23, 8) text="7"
+        [192,544 17x10] span font=Fredoka 10px w500 lh10px lsnormal color=rgb(42, 23, 8) text="8"
+        [212,544 17x10] span font=Fredoka 10px w500 lh10px lsnormal color=rgb(42, 23, 8) text="9"
+        [232,544 17x10] span font=Fredoka 10px w500 lh10px lsnormal color=rgb(42, 23, 8) text="10"
+        [252,544 17x10] span font=Fredoka 10px w500 lh10px lsnormal color=rgb(42, 23, 8) text="11"
+        [272,544 17x10] span font=Fredoka 10px w500 lh10px lsnormal color=rgb(42, 23, 8) text="12"
+        [292,544 17x10] span font=Fredoka 10px w500 lh10px lsnormal color=rgb(42, 23, 8) text="13"
+        [312,544 17x10] span font=Fredoka 10px w500 lh10px lsnormal color=rgb(42, 23, 8) text="14"
+    [16,628 328x74] div bgimg=repeating-linear-gradient(45deg, rgba(255, 93, 143, 0.12) 0px, rgba(255, 93, 143, 0.12) 10px, rgba(255, 93, 143, 0.04) 1 r=10px border=3px rgb(255, 93, 143)
+      [73,639 214x16] span font=ui-monospace 13px w700 lh15.6px ls0.4px color=rgb(176, 18, 74) text="ADAPTIVE BANNER · anchored"
+      [-9,659 378x32] span font=Fredoka 12px w500 lh16.2px lsnormal color=rgb(42, 23, 8) text="AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width). Only on Records."
+  [0,710 360x90] div bg=rgb(255, 248, 225) border=2px rgb(42, 23, 8)
+    [17,724 96x52] div
+      [33,724 64x32] div r=16px
+        [53,728 24x24] div
+          [53,728 24x24] div
+            [53,728 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [53,760 24x16] span font=Fredoka 12px w500 lh15.96px lsnormal color=rgb(42, 23, 8) text="Play"
+    [132,724 96x52] div
+      [148,724 64x32] div bg=rgb(255, 210, 63) r=16px border=2px rgb(42, 23, 8)
+        [168,728 24x24] div
+          [168,728 24x24] div
+            [168,728 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [158,760 43x16] span font=Fredoka 12px w700 lh15.96px lsnormal color=rgb(42, 23, 8) text="Records"
+    [247,724 96x52] div
+      [263,724 64x32] div r=16px
+        [283,728 24x24] div
+          [283,728 24x24] div
+            [283,728 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [277,760 35x16] span font=Fredoka 12px w500 lh15.96px lsnormal color=rgb(42, 23, 8) text="Closet"

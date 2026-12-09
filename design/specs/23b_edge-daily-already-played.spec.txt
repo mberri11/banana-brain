@@ -1,0 +1,37 @@
+# 23b Edge – daily already played
+# 360x800 dp frame; [x,y wxh] in dp relative to the frame
+[-10,-10 380x820] div bg=rgb(255, 210, 63) r=42px border=10px rgb(28, 23, 18)
+  [174,10 12x12] div bg=rgb(11, 11, 11) r=6px
+  [0,0 360x96] div
+    [4,40 48x48] div
+      [16,52 24x24] div
+        [16,52 24x24] div
+          [16,52 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [56,50 300x28] div font=Fredoka 22px w600 lh27.94px lsnormal color=rgb(42, 23, 8) text="Daily Bunch"
+  [0,96 360x704] div
+    [20,104 150x173] div
+      [20,104 150x173] div
+        [20,104 150x173] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [20,293 320x67] div font="Luckiest Guy" 32px w400 lh33.6px lsnormal color=rgb(42, 23, 8) text="Today's bunch is done"
+    [20,376 320x80] div bg=rgb(255, 248, 225) r=20px border=3px rgb(42, 23, 8)
+      [37,391 141x50] div
+        [37,391 141x16] div font=Fredoka 13px w600 lh15.6px lsnormal color=rgb(107, 62, 31) text="Today"
+        [37,407 141x34] div font="Luckiest Guy" 30px w400 lh30px lsnormal color=rgb(42, 23, 8) text="4/5 · 38.4 s"
+      [230,398 93x36] div bg=rgb(255, 93, 143) r=14px border=2px rgb(42, 23, 8) font=Fredoka 16px w700 lh16px lsnormal color=rgb(42, 23, 8) text="5 days"
+        [242,406 20x20] div
+          [242,406 20x20] div
+            [242,406 20x20] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [20,472 320x108] div bg=rgb(255, 255, 255) r=18px
+      [137,486 86x17] span font=Fredoka 14px w600 lh16.8px lsnormal color=rgb(107, 62, 31) text="Next bunch in"
+      [119,507 121x38] span font="Luckiest Guy" 34px w400 lh34px lsnormal color=rgb(42, 23, 8) text="9 h 12 m"
+      [78,549 203x17] span font=Fredoka 13px w500 lh16.9px lsnormal color=rgb(107, 62, 31) text="New boards at midnight, your time."
+    [20,650 320x126] div
+      [20,650 320x60] div bg=rgb(255, 93, 143) r=22px border=3px rgb(42, 23, 8) shadow=rgb(42, 23, 8) 0px 5px 0px 0px
+        [85,667 26x26] div
+          [85,667 26x26] div
+            [85,667 26x26] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [121,666 153x28] div
+          [121,666 153x28] span font="Luckiest Guy" 24px w400 lh24px lsnormal color=rgb(42, 23, 8) text="Share result"
+      [20,720 320x56] div bg=rgb(255, 248, 225) r=22px border=3px rgb(42, 23, 8) shadow=rgb(42, 23, 8) 0px 5px 0px 0px
+        [112,735 137x26] div
+          [112,735 137x26] span font="Luckiest Guy" 22px w400 lh22px lsnormal color=rgb(42, 23, 8) text="Play Endless"

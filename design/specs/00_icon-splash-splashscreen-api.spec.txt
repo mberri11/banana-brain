@@ -1,0 +1,8 @@
+# 00 Icon + splash – SplashScreen API
+# 360x800 dp frame; [x,y wxh] in dp relative to the frame
+[-10,-10 380x820] div bg=rgb(255, 210, 63) r=42px border=10px rgb(28, 23, 18)
+  [174,10 12x12] div bg=rgb(11, 11, 11) r=6px
+  [100,320 160x160] div r=50%
+    [60,280 240x240] div
+      [60,280 240x240] div
+        [60,280 240x240] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A

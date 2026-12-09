@@ -1,0 +1,39 @@
+# 02a Tutorial board – tap 1
+# 360x800 dp frame; [x,y wxh] in dp relative to the frame
+[-10,-10 360x800] div bg=rgb(20, 107, 69) r=42px border=10px rgb(28, 23, 18)
+  [174,10 12x12] div bg=rgb(11, 11, 11) r=6px
+  [20,32 300x48] div
+    [20,43 143x27] span font="Luckiest Guy" 24px w400 lh24px lsnormal color=rgb(255, 248, 225) text="How to play"
+    [274,32 46x48] span font=Fredoka 16px w600 lhnormal lsnormal color=rgb(255, 248, 225) text="Skip"
+  [20,88 300x76] div bg=rgb(255, 248, 225) r=20px border=3px rgb(42, 23, 8) font=Fredoka 17px w600 lh22.95px lsnormal color=rgb(42, 23, 8) text="Remember where 1, 2 and 3 are. Then tap 1."
+  [20,176 320x448] div bg=rgba(255, 248, 225, 0.07) r=20px
+    [84,304 64x64] div
+      [81,301 70x70] div r=50% border=3px rgb(255, 210, 63) opacity=0.7
+      [88,308 56x56] div
+        [88,308 56x56] div
+          [84,304 63x63] div transform=matrix(0.990268, -0.139173, 0.139173, 0.990268, 0, 0)
+            [84,304 63x63] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+            [101,329 32x32] div bg=rgb(255, 255, 255) r=14px border=2px rgb(42, 23, 8)
+              [112,335 12x23] span font="Luckiest Guy" 22px w400 lh22px lsnormal color=rgb(107, 62, 31) text="1"
+      [114,338 42x56] div
+        [114,338 42x56] div
+          [114,338 42x56] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [212,240 64x64] div
+      [216,244 56x56] div
+        [216,244 56x56] div
+          [211,239 66x66] div transform=matrix(0.981627, 0.190809, -0.190809, 0.981627, 0, 0)
+            [211,239 66x66] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+            [226,264 33x33] div bg=rgb(255, 255, 255) r=14px border=2px rgb(42, 23, 8)
+              [234,270 15x24] span font="Luckiest Guy" 22px w400 lh22px lsnormal color=rgb(107, 62, 31) text="2"
+    [148,432 64x64] div
+      [152,436 56x56] div
+        [152,436 56x56] div
+          [151,434 59x59] div transform=matrix(0.99863, -0.052336, 0.052336, 0.99863, 0, 0)
+            [151,434 59x59] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+            [166,458 29x29] div bg=rgb(255, 255, 255) r=14px border=2px rgb(42, 23, 8)
+              [174,463 13x23] span font="Luckiest Guy" 22px w400 lh22px lsnormal color=rgb(107, 62, 31) text="3"
+  [20,673 300x83] div
+    [20,673 52x83] div
+      [20,673 52x83] div
+        [20,673 52x83] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [82,694 238x41] span font=Fredoka 15px w500 lh20.25px lsnormal color=rgb(255, 248, 225) text="No timer while you learn. Kiki is watching, though."

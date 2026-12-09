@@ -1,0 +1,35 @@
+# 12 Kiki drops his banana – signature
+# 360x800 dp frame; [x,y wxh] in dp relative to the frame
+[-10,-10 380x820] div bg=rgb(255, 210, 63) r=42px border=10px rgb(28, 23, 18)
+  [174,10 12x12] div bg=rgb(11, 11, 11) r=6px
+  [-220,-100 800x800] div
+    [-220,-100 800x800] div
+      [-220,-100 800x800] div
+        [-220,-100 800x800] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+  [0,0 360x800] div
+    [20,48 320x48] div font="Luckiest Guy" 48px w400 lh48px lsnormal color=rgb(42, 23, 8) text="You beat Kiki!"
+    [20,104 250x288] div
+      [20,104 250x288] div
+        [20,104 250x288] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [20,400 320x111] div
+      [70,400 98x111] div
+        [70,400 98x96] span font="Luckiest Guy" 96px w400 lh96px lsnormal color=rgb(255, 93, 143) text="10"
+        [106,496 26x15] span font=Fredoka 15px w700 lh15px lsnormal color=rgb(42, 23, 8) text="you"
+      [182,445 41x66] span font="Luckiest Guy" 36px w400 lh36px lsnormal color=rgb(42, 23, 8) text="vs"
+      [237,400 53x111] div
+        [237,400 53x96] span font="Luckiest Guy" 96px w400 lh96px lsnormal color=rgb(255, 248, 225) text="9"
+        [251,496 24x15] span font=Fredoka 15px w700 lh15px lsnormal color=rgb(42, 23, 8) text="Kiki"
+    [64,519 231x42] div bg=rgb(255, 248, 225) r=16px border=3px rgb(42, 23, 8) font=Fredoka 17px w700 lh17px lsnormal color=rgb(42, 23, 8) text="+5 first win in Endless"
+      [104,528 24x24] div
+        [104,528 24x24] div
+          [104,528 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [20,644 320x132] div
+      [20,644 320x64] div bg=rgb(255, 93, 143) r=22px border=3px rgb(42, 23, 8) shadow=rgb(42, 23, 8) 0px 5px 0px 0px
+        [121,663 26x26] div
+          [121,663 26x26] div
+            [121,663 26x26] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [157,660 83x32] div
+          [157,660 83x32] span font="Luckiest Guy" 28px w400 lh28px lsnormal color=rgb(42, 23, 8) text="Share"
+      [20,720 320x56] div bg=rgb(255, 248, 225) r=22px border=3px rgb(42, 23, 8) shadow=rgb(42, 23, 8) 0px 5px 0px 0px
+        [116,734 128x28] div
+          [116,734 128x28] span font="Luckiest Guy" 24px w400 lh24px lsnormal color=rgb(42, 23, 8) text="Keep going"

@@ -1,0 +1,98 @@
+# 17 Closet – outfits grid
+# 360x800 dp frame; [x,y wxh] in dp relative to the frame
+[-10,-10 380x820] div bg=rgb(255, 210, 63) r=42px border=10px rgb(28, 23, 18)
+  [174,10 12x12] div bg=rgb(11, 11, 11) r=6px
+  [0,0 360x710] div
+    [16,32 328x56] div
+      [16,42 104x36] span font="Luckiest Guy" 32px w400 lh32px lsnormal color=rgb(42, 23, 8) text="Closet"
+      [240,36 104x48] div bg=rgb(255, 248, 225) r=24px border=2px rgb(42, 23, 8)
+        [250,46 28x28] div
+          [250,46 28x28] div
+            [250,46 28x28] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [284,51 20x18] span font=Fredoka 18px w700 lh18px lsnormal color=rgb(42, 23, 8) text="23"
+        [310,51 18x18] div
+          [310,51 18x18] div
+            [310,51 18x18] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [16,96 328x138] div
+      [16,96 81x138] div
+        [16,96 81x138] div
+          [16,96 81x138] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [105,144 239x42] div font=Fredoka 15px w500 lh21px lsnormal color=rgb(42, 23, 8) text="Kiki is wearing the . He insists it was always his."
+        [229,145 43x19] b font=Fredoka 15px w700 lh21px lsnormal color=rgb(42, 23, 8) text="Crown"
+    [16,242 328x450] div
+      [16,242 104x145] div bg=rgb(255, 255, 255) r=18px border=2px rgb(42, 23, 8)
+        [37,250 62x71] div
+          [37,250 62x71] div
+            [37,250 62x71] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [46,325 44x16] span font=Fredoka 13px w600 lh15.6px lsnormal color=rgb(42, 23, 8) text="Default"
+        [42,345 53x32] span r=10px border=2px rgb(42, 23, 8) font=Fredoka 12px w700 lh12px lsnormal color=rgb(42, 23, 8) text="Wear"
+      [128,242 104x145] div bg=rgb(255, 255, 255) r=18px border=2px rgb(42, 23, 8)
+        [149,250 62x71] div
+          [149,250 62x71] div
+            [149,250 62x71] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [152,325 56x16] span font=Fredoka 13px w600 lh15.6px lsnormal color=rgb(42, 23, 8) text="Party hat"
+        [158,345 44x32] span bg=rgb(255, 93, 143) r=10px border=2px rgb(42, 23, 8) font=Fredoka 13px w700 lh13px lsnormal color=rgb(42, 23, 8) text="8"
+          [164,352 18x18] div
+            [164,352 18x18] div
+              [164,352 18x18] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [240,242 104x145] div bg=rgb(255, 255, 255) r=18px border=2px rgb(42, 23, 8)
+        [261,250 62x71] div
+          [261,250 62x71] div
+            [261,250 62x71] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [260,325 65x16] span font=Fredoka 13px w600 lh15.6px lsnormal color=rgb(42, 23, 8) text="Sunglasses"
+        [266,345 53x32] span r=10px border=2px rgb(42, 23, 8) font=Fredoka 12px w700 lh12px lsnormal color=rgb(42, 23, 8) text="Wear"
+      [16,395 104x145] div bg=rgb(255, 255, 255) r=18px border=2px rgb(42, 23, 8)
+        [37,403 62x71] div
+          [37,403 62x71] div
+            [37,403 62x71] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [42,478 51x16] span font=Fredoka 13px w600 lh15.6px lsnormal color=rgb(42, 23, 8) text="Lab coat"
+        [46,497 44x32] span bg=rgb(255, 93, 143) r=10px border=2px rgb(42, 23, 8) font=Fredoka 13px w700 lh13px lsnormal color=rgb(42, 23, 8) text="8"
+          [52,504 18x18] div
+            [52,504 18x18] div
+              [52,504 18x18] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [128,395 104x145] div bg=rgb(255, 255, 255) r=18px border=2px rgb(42, 23, 8)
+        [149,403 62x71] div
+          [149,403 62x71] div
+            [149,403 62x71] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [140,478 80x16] span font=Fredoka 13px w600 lh15.6px lsnormal color=rgb(42, 23, 8) text="Boxing gloves"
+        [158,497 44x32] span bg=rgb(255, 93, 143) r=10px border=2px rgb(42, 23, 8) font=Fredoka 13px w700 lh13px lsnormal color=rgb(42, 23, 8) text="8"
+          [164,504 18x18] div
+            [164,504 18x18] div
+              [164,504 18x18] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [240,395 104x145] div bg=rgb(255, 248, 225) r=18px border=4px rgb(42, 23, 8)
+        [261,405 62x71] div
+          [261,405 62x71] div
+            [261,405 62x71] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [273,480 38x16] span font=Fredoka 13px w600 lh15.6px lsnormal color=rgb(42, 23, 8) text="Crown"
+        [260,499 64x16] span font=Fredoka 12px w700 lh12px lsnormal color=rgb(20, 107, 69) text="Wearing"
+          [260,499 16x16] div
+            [260,499 16x16] div
+              [260,499 16x16] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [16,547 104x145] div bg=rgb(255, 255, 255) r=18px border=2px rgb(42, 23, 8)
+        [37,555 62x71] div
+          [37,555 62x71] div
+            [37,555 62x71] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [46,630 43x16] span font=Fredoka 13px w600 lh15.6px lsnormal color=rgb(42, 23, 8) text="Bow tie"
+        [46,650 44x32] span bg=rgb(255, 93, 143) r=10px border=2px rgb(42, 23, 8) font=Fredoka 13px w700 lh13px lsnormal color=rgb(42, 23, 8) text="8"
+          [52,657 18x18] div
+            [52,657 18x18] div
+              [52,657 18x18] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+  [0,710 360x90] div bg=rgb(255, 248, 225) border=2px rgb(42, 23, 8)
+    [17,724 96x52] div
+      [33,724 64x32] div r=16px
+        [53,728 24x24] div
+          [53,728 24x24] div
+            [53,728 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [53,760 24x16] span font=Fredoka 12px w500 lh15.96px lsnormal color=rgb(42, 23, 8) text="Play"
+    [132,724 96x52] div
+      [148,724 64x32] div r=16px
+        [168,728 24x24] div
+          [168,728 24x24] div
+            [168,728 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [158,760 43x16] span font=Fredoka 12px w500 lh15.96px lsnormal color=rgb(42, 23, 8) text="Records"
+    [247,724 96x52] div
+      [263,724 64x32] div bg=rgb(255, 210, 63) r=16px border=2px rgb(42, 23, 8)
+        [283,728 24x24] div
+          [283,728 24x24] div
+            [283,728 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [277,760 35x16] span font=Fredoka 12px w700 lh15.96px lsnormal color=rgb(42, 23, 8) text="Closet"

@@ -1,0 +1,32 @@
+# 02b Tutorial board – now 2, then 3
+# 360x800 dp frame; [x,y wxh] in dp relative to the frame
+[-10,-10 360x800] div bg=rgb(20, 107, 69) r=42px border=10px rgb(28, 23, 18)
+  [174,10 12x12] div bg=rgb(11, 11, 11) r=6px
+  [20,32 300x48] div
+    [20,43 143x27] span font="Luckiest Guy" 24px w400 lh24px lsnormal color=rgb(255, 248, 225) text="How to play"
+    [274,32 46x48] span font=Fredoka 16px w600 lhnormal lsnormal color=rgb(255, 248, 225) text="Skip"
+  [20,88 300x53] div bg=rgb(255, 248, 225) r=20px border=3px rgb(42, 23, 8) font=Fredoka 17px w600 lh22.95px lsnormal color=rgb(42, 23, 8) text="Now 2, then 3."
+  [20,153 320x448] div bg=rgba(255, 248, 225, 0.07) r=20px
+    [84,281 64x64] div
+      [88,285 56x56] div
+        [88,285 56x56] div
+          [84,281 63x63] div opacity=0.6 transform=matrix(0.990268, -0.139173, 0.139173, 0.990268, 0, 0)
+            [84,281 63x63] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+            [101,306 32x32] div bg=rgb(255, 255, 255) r=14px border=2px rgb(42, 23, 8)
+              [112,312 12x23] span font="Luckiest Guy" 22px w400 lh22px lsnormal color=rgb(107, 62, 31) text="1"
+    [212,217 64x64] div
+      [209,214 70x70] div r=50% border=3px rgb(255, 210, 63) opacity=0.5
+      [216,221 56x56] div
+        [216,221 56x56] div
+          [211,216 66x66] div transform=matrix(0.981627, 0.190809, -0.190809, 0.981627, 0, 0)
+            [211,216 66x66] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [148,409 64x64] div
+      [152,413 56x56] div
+        [152,413 56x56] div
+          [151,412 59x59] div transform=matrix(0.99863, -0.052336, 0.052336, 0.99863, 0, 0)
+            [151,412 59x59] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+  [20,673 300x83] div
+    [20,673 50x83] div
+      [20,673 50x83] div
+        [20,673 50x83] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [80,694 240x41] span font=Fredoka 15px w500 lh20.25px lsnormal color=rgb(255, 248, 225) text="All hidden bananas look the same. That's the point."

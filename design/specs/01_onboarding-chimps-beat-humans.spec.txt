@@ -1,0 +1,17 @@
+# 01 Onboarding – chimps beat humans
+# 360x800 dp frame; [x,y wxh] in dp relative to the frame
+[-10,-10 360x800] div bg=rgb(255, 210, 63) r=42px border=10px rgb(28, 23, 18)
+  [174,10 12x12] div bg=rgb(11, 11, 11) r=6px
+  [20,32 300x48] div
+    [266,32 54x48] div font=Fredoka 16px w600 lhnormal lsnormal color=rgb(42, 23, 8) text="Skip"
+  [72,88 197x49] div bg=rgb(255, 255, 255) r=20px border=3px rgb(42, 23, 8) font=Fredoka 18px w600 lh23.4px lsnormal color=rgb(42, 23, 8) text="I can do 9. Can you?"
+  [20,137 250x288] div
+    [20,137 250x288] div
+      [20,137 250x288] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+  [20,433 300x80] div font="Luckiest Guy" 38px w400 lh39.9px lsnormal color=rgb(42, 23, 8) text="Chimps beat humans at this."
+  [20,523 300x99] div font=Fredoka 17px w400 lh24.65px lsnormal color=rgb(42, 23, 8) text="In a well-known lab study, young chimpanzees recalled briefly flashed numbers better than university students. Kiki is one of them. Probably."
+  [20,658 300x8] div
+    [142,658 24x8] div bg=rgb(42, 23, 8) r=4px
+    [174,658 8x8] div bg=rgb(42, 23, 8) r=4px opacity=0.3
+    [190,658 8x8] div bg=rgb(42, 23, 8) r=4px opacity=0.3
+  [20,682 300x74] div bg=rgb(255, 93, 143) r=22px border=3px rgb(42, 23, 8) shadow=rgb(42, 23, 8) 0px 5px 0px 0px font="Luckiest Guy" 28px w400 lh28px lsnormal color=rgb(42, 23, 8) text="Show me"

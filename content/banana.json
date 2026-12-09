@@ -1,0 +1,162 @@
+{
+ "version": 1,
+ "grid": {
+  "cols": 5,
+  "rows": 7,
+  "slotDp": 64,
+  "jitterDp": 4,
+  "rotationDeg": 15,
+  "touchDp": 56,
+  "nMax": 35
+ },
+ "timer": {
+  "baseS": 2.0,
+  "perNumberS": 1.2,
+  "pinkBelowFraction": 0.25,
+  "tickLastSeconds": 3
+ },
+ "kikiLine": 9,
+ "nervousFromN": 8,
+ "modes": [
+  {
+   "id": "ENDLESS",
+   "startN": 4,
+   "lives": 3,
+   "unlockPeels": 0
+  },
+  {
+   "id": "DAILY",
+   "boards": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "livesPerBoard": 1,
+   "reward": 3
+  },
+  {
+   "id": "BLITZ",
+   "startN": 4,
+   "lives": 3,
+   "flashS": 0.6,
+   "unlockPeels": 10
+  },
+  {
+   "id": "REVERSE",
+   "startN": 4,
+   "lives": 3,
+   "unlockPeels": 10
+  }
+ ],
+ "powerUps": [
+  {
+   "id": "steal",
+   "peels": 2,
+   "revealS": 0.8,
+   "orRewardedAd": true,
+   "oncePerLevel": true,
+   "notInDaily": true
+  },
+  {
+   "id": "second_chance",
+   "peels": 3,
+   "lives": 1,
+   "orRewardedAd": true,
+   "oncePerRun": true,
+   "notInDaily": true
+  }
+ ],
+ "ledger": {
+  "daily_open": 2,
+  "new_best": 1,
+  "beat_kiki_{mode}": 5,
+  "daily_complete": 3,
+  "ad_reward_first_of_day": 3,
+  "ad_reward_after": 2,
+  "steal": -2,
+  "second_chance": -3,
+  "unlock_blitz": -10,
+  "unlock_reverse": -10,
+  "outfit_{id}": -8
+ },
+ "outfits": [
+  {
+   "id": "default",
+   "name": "Default",
+   "peels": 0,
+   "drawableSuffix": ""
+  },
+  {
+   "id": "party_hat",
+   "name": "Party hat",
+   "peels": 8,
+   "drawableSuffix": "_party"
+  },
+  {
+   "id": "sunglasses",
+   "name": "Sunglasses",
+   "peels": 8,
+   "drawableSuffix": "_sunglasses"
+  },
+  {
+   "id": "lab_coat",
+   "name": "Lab coat",
+   "peels": 8,
+   "drawableSuffix": "_labcoat"
+  },
+  {
+   "id": "boxing_gloves",
+   "name": "Boxing gloves",
+   "peels": 8,
+   "drawableSuffix": "_gloves"
+  },
+  {
+   "id": "crown",
+   "name": "Crown",
+   "peels": 8,
+   "drawableSuffix": "_crown"
+  },
+  {
+   "id": "bow_tie",
+   "name": "Bow tie",
+   "peels": 8,
+   "drawableSuffix": "_bowtie"
+  }
+ ],
+ "kikiPoses": {
+  "idle": "Home default, Closet, widget awake",
+  "taunt": "Home while best < 9",
+  "grumpy": "Home when best > 9",
+  "eating": "recall timer",
+  "nervous": "N >= 8; Home when best = 9",
+  "shocked": "first clear of 9 in a mode",
+  "laughing": "wrong tap, timeout, game over",
+  "clapping": "daily complete, new best",
+  "sleeping": "widget, nothing played today"
+ },
+ "drawableRule": "kiki_<pose><drawableSuffix>, e.g. kiki_nervous_crown; default outfit = kiki_<pose>",
+ "colourBlindShapes": [
+  "dot",
+  "bar",
+  "triangle",
+  "square",
+  "diamond",
+  "plus",
+  "ring",
+  "chevron",
+  "star"
+ ],
+ "ads": {
+  "interstitialEveryNthGameOver": 3,
+  "interstitialMinGapS": 180,
+  "afterRewardedGapS": 60,
+  "rewardedPerDay": 5,
+  "rewardedGapS": 180,
+  "appOpenFromSession": 3,
+  "appOpenGapH": 4,
+  "bannerScreen": "16 Records",
+  "sessionGapMin": 30
+ }
+}

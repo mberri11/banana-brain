@@ -1,0 +1,182 @@
+[
+ {
+  "file": "00_icon-splash-splashscreen-api.png",
+  "id": "00",
+  "label": "00 Icon + splash – SplashScreen API"
+ },
+ {
+  "file": "01_onboarding-chimps-beat-humans.png",
+  "id": "01",
+  "label": "01 Onboarding – chimps beat humans"
+ },
+ {
+  "file": "02a_tutorial-board-tap-1.png",
+  "id": "02a",
+  "label": "02a Tutorial board – tap 1"
+ },
+ {
+  "file": "02b_tutorial-board-now-2-then-3.png",
+  "id": "02b",
+  "label": "02b Tutorial board – now 2, then 3"
+ },
+ {
+  "file": "03_ads-explainer-before-consent.png",
+  "id": "03",
+  "label": "03 Ads explainer – before consent"
+ },
+ {
+  "file": "04_ump-consent-google-s-form-over-03.png",
+  "id": "04",
+  "label": "04 UMP consent – Google's form over 03"
+ },
+ {
+  "file": "05a_home-best-below-9-kiki-taunts.png",
+  "id": "05a",
+  "label": "05a Home – best below 9 (Kiki taunts)"
+ },
+ {
+  "file": "05b_home-you-beat-him-kiki-grumpy.png",
+  "id": "05b",
+  "label": "05b Home – you beat him (Kiki grumpy)"
+ },
+ {
+  "file": "06_play-memorize-n-8-tap-1-to-start.png",
+  "id": "06",
+  "label": "06 Play – memorize (N = 8, tap 1 to start)"
+ },
+ {
+  "file": "08_play-level-clear-0-6-s.png",
+  "id": "08",
+  "label": "08 Play – level clear (0.6 s)"
+ },
+ {
+  "file": "09_play-wrong-tap-splat-life-lost-reveal.png",
+  "id": "09",
+  "label": "09 Play – wrong tap (splat, life lost, reveal)"
+ },
+ {
+  "file": "10_steal-his-banana-bottom-sheet.png",
+  "id": "10",
+  "label": "10 Steal his banana – bottom sheet"
+ },
+ {
+  "file": "07_play-recall-half-eaten-3-peeled-2-lives.png",
+  "id": "07",
+  "label": "07 Play – recall (half eaten, 3 peeled, 2 lives)"
+ },
+ {
+  "file": "11a_game-over-kiki-laughing-second-chance-of.png",
+  "id": "11a",
+  "label": "11a Game over – Kiki laughing, second chance offered"
+ },
+ {
+  "file": "11b_game-over-new-best-kiki-clapping.png",
+  "id": "11b",
+  "label": "11b Game over – new best, Kiki clapping"
+ },
+ {
+  "file": "12_kiki-drops-his-banana-signature.png",
+  "id": "12",
+  "label": "12 Kiki drops his banana – signature"
+ },
+ {
+  "file": "11c_game-over-interstitial-appears-here.png",
+  "id": "11c",
+  "label": "11c Game over – INTERSTITIAL APPEARS HERE"
+ },
+ {
+  "file": "14_daily-bunch-intro.png",
+  "id": "14",
+  "label": "14 Daily Bunch – intro"
+ },
+ {
+  "file": "15_daily-bunch-result-streak.png",
+  "id": "15",
+  "label": "15 Daily Bunch – result + streak"
+ },
+ {
+  "file": "16_records-stats-histogram-banner.png",
+  "id": "16",
+  "label": "16 Records – stats, histogram, banner"
+ },
+ {
+  "file": "17_closet-outfits-grid.png",
+  "id": "17",
+  "label": "17 Closet – outfits grid"
+ },
+ {
+  "file": "18_peels-sheet-balance-earn-watch-ad.png",
+  "id": "18",
+  "label": "18 Peels sheet – balance, earn, watch ad"
+ },
+ {
+  "file": "19a_mode-unlock-dialog-blitz-10-peels.png",
+  "id": "19a",
+  "label": "19a Mode unlock dialog – Blitz, 10 peels"
+ },
+ {
+  "file": "19b_mode-unlock-dialog-not-enough-peels.png",
+  "id": "19b",
+  "label": "19b Mode unlock dialog – not enough peels"
+ },
+ {
+  "file": "20a_settings.png",
+  "id": "20a",
+  "label": "20a Settings"
+ },
+ {
+  "file": "20b_settings-reset-progress-confirm.png",
+  "id": "20b",
+  "label": "20b Settings – reset progress confirm"
+ },
+ {
+  "file": "21_about-privacy.png",
+  "id": "21",
+  "label": "21 About / privacy"
+ },
+ {
+  "file": "23a_edge-no-ad-available.png",
+  "id": "23a",
+  "label": "23a Edge – no ad available"
+ },
+ {
+  "file": "23b_edge-daily-already-played.png",
+  "id": "23b",
+  "label": "23b Edge – daily already played"
+ },
+ {
+  "file": "23e_edge-rewarded-cooldown-daily-cap.png",
+  "id": "23e",
+  "label": "23e Edge – rewarded cooldown / daily cap"
+ },
+ {
+  "file": "23f_edge-app-open-ad-appears-here.png",
+  "id": "23f",
+  "label": "23f Edge – APP-OPEN AD APPEARS HERE"
+ },
+ {
+  "file": "23c_edge-very-first-launch-home-no-games-yet.png",
+  "id": "23c",
+  "label": "23c Edge – very first launch (Home, no games yet)"
+ },
+ {
+  "file": "23d_edge-leave-this-run-back-pause-in-a-game.png",
+  "id": "23d",
+  "label": "23d Edge – leave this run? (Back / pause in a game)"
+ },
+ {
+  "file": "23g_blitz-flash-0-6-s-no-tap-1.png",
+  "id": "23g",
+  "label": "23g Blitz – flash (0.6 s, no tap-1)"
+ },
+ {
+  "file": "23h_reverse-memorize-tap-8-to-start.png",
+  "id": "23h",
+  "label": "23h Reverse – memorize (tap 8 to start)"
+ },
+ {
+  "file": "23i_colour-blind-assist-on-recall.png",
+  "id": "23i",
+  "label": "23i Colour-blind assist on – recall"
+ }
+]

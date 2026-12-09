@@ -1,0 +1,21 @@
+# 04 UMP consent – Google's form over 03
+# 360x800 dp frame; [x,y wxh] in dp relative to the frame
+[-10,-10 360x800] div bg=rgb(255, 248, 225) r=42px border=10px rgb(28, 23, 18)
+  [174,10 12x12] div bg=rgb(11, 11, 11) r=6px
+  [20,32 150x173] div
+    [20,32 150x173] div
+      [20,32 150x173] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+  [20,221 300x71] div font="Luckiest Guy" 34px w400 lh35.7px lsnormal color=rgb(42, 23, 8) text="Free to play. Paid for by ads."
+  [0,0 340x780] div bg=rgba(42, 23, 8, 0.55)
+  [16,96 308x628] div bg=rgb(255, 255, 255) r=12px border=3px rgb(255, 93, 143)
+    [39,119 262x34] div font=ui-monospace 13px w700 lh16.9px ls0.5px color=rgb(194, 24, 91) text="GOOGLE UMP CONSENT FORM APPEARS HERE"
+    [39,165 262x94] div font=Fredoka 13px w400 lh18.85px lsnormal color=rgb(42, 23, 8) text="Rendered by the User Messaging Platform SDK from the AdMob Privacy & messaging settings. We don't draw, restyle or cover it. Wording, buttons and layout come fr"
+    [39,279 183x14] div bg=rgb(232, 226, 214) r=4px
+    [39,305 249x10] div bg=rgb(239, 234, 224) r=4px
+    [39,327 236x10] div bg=rgb(239, 234, 224) r=4px
+    [39,349 210x10] div bg=rgb(239, 234, 224) r=4px
+    [39,371 241x10] div bg=rgb(239, 234, 224) r=4px
+    [39,545 262x156] div
+      [39,545 262x44] div bg=rgb(232, 226, 214) r=8px
+      [39,599 262x44] div bg=rgb(232, 226, 214) r=8px
+      [39,653 262x48] div r=8px border=2px rgb(232, 226, 214)

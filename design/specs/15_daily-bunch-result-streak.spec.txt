@@ -1,0 +1,73 @@
+# 15 Daily Bunch – result + streak
+# 360x800 dp frame; [x,y wxh] in dp relative to the frame
+[-10,-10 380x820] div bg=rgb(255, 248, 225) r=42px border=10px rgb(28, 23, 18)
+  [174,10 12x12] div bg=rgb(11, 11, 11) r=6px
+  [0,0 360x96] div
+    [4,40 48x48] div
+      [16,52 24x24] div
+        [16,52 24x24] div
+          [16,52 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [56,50 300x28] div font=Fredoka 22px w600 lh27.94px lsnormal color=rgb(42, 23, 8) text="Daily Bunch"
+  [0,96 360x704] div
+    [20,96 140x161] div
+      [20,96 140x161] div
+        [20,96 140x161] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [20,271 320x36] div font="Luckiest Guy" 36px w400 lh36px lsnormal color=rgb(42, 23, 8) text="Bunch done!"
+    [20,321 320x211] div bg=rgb(255, 255, 255) r=20px border=3px rgb(42, 23, 8)
+      [37,334 286x37] div
+        [37,341 28x22] span font="Luckiest Guy" 20px w400 lh20px lsnormal color=rgb(42, 23, 8) text="5"
+        [75,345 179x15] span font=Fredoka 15px w500 lh15px lsnormal color=rgb(42, 23, 8) text="Cleared"
+        [264,345 29x15] span font=Fredoka 15px w600 lh15px lsnormal color=rgb(107, 62, 31) text="5.9 s"
+        [303,342 20x20] div
+          [303,342 20x20] div
+            [303,342 20x20] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [37,371 286x37] div
+        [37,378 28x22] span font="Luckiest Guy" 20px w400 lh20px lsnormal color=rgb(42, 23, 8) text="6"
+        [75,382 178x15] span font=Fredoka 15px w500 lh15px lsnormal color=rgb(42, 23, 8) text="Cleared"
+        [263,382 30x15] span font=Fredoka 15px w600 lh15px lsnormal color=rgb(107, 62, 31) text="6.8 s"
+        [303,379 20x20] div
+          [303,379 20x20] div
+            [303,379 20x20] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [37,408 286x37] div
+        [37,415 28x22] span font="Luckiest Guy" 20px w400 lh20px lsnormal color=rgb(42, 23, 8) text="7"
+        [75,419 177x15] span font=Fredoka 15px w500 lh15px lsnormal color=rgb(42, 23, 8) text="Cleared"
+        [262,419 31x15] span font=Fredoka 15px w600 lh15px lsnormal color=rgb(107, 62, 31) text="8.3 s"
+        [303,416 20x20] div
+          [303,416 20x20] div
+            [303,416 20x20] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [37,445 286x37] div
+        [37,452 28x22] span font="Luckiest Guy" 20px w400 lh20px lsnormal color=rgb(42, 23, 8) text="8"
+        [75,456 178x15] span font=Fredoka 15px w500 lh15px lsnormal color=rgb(42, 23, 8) text="Cleared"
+        [263,456 30x15] span font=Fredoka 15px w600 lh15px lsnormal color=rgb(107, 62, 31) text="9.7 s"
+        [303,453 20x20] div
+          [303,453 20x20] div
+            [303,453 20x20] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [37,482 286x37] div
+        [37,489 28x22] span font="Luckiest Guy" 20px w400 lh20px lsnormal color=rgb(42, 23, 8) text="9"
+        [75,493 178x15] span font=Fredoka 15px w500 lh15px lsnormal color=rgb(42, 23, 8) text="Missed"
+        [263,493 30x15] span font=Fredoka 15px w600 lh15px lsnormal color=rgb(107, 62, 31) text="7.7 s"
+        [303,490 20x20] div
+          [303,490 20x20] div
+            [303,490 20x20] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [20,546 320x76] div
+      [20,546 236x76] div bg=rgb(255, 210, 63) r=20px border=3px rgb(42, 23, 8)
+        [35,559 206x16] div font=Fredoka 13px w600 lh15.6px lsnormal color=rgb(42, 23, 8) text="Result"
+        [35,575 206x34] div font="Luckiest Guy" 30px w400 lh30px lsnormal color=rgb(42, 23, 8) text="4/5 · 38.4 s"
+      [266,546 74x76] div bg=rgb(255, 93, 143) r=20px border=3px rgb(42, 23, 8)
+        [284,559 38x16] div font=Fredoka 13px w600 lh15.6px lsnormal color=rgb(42, 23, 8) text="Streak"
+        [281,575 44x34] div font="Luckiest Guy" 30px w400 lh30px lsnormal color=rgb(42, 23, 8) text="5"
+          [281,582 24x24] div
+            [281,582 24x24] div
+              [281,582 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [111,636 139x22] div font=Fredoka 16px w700 lh16px lsnormal color=rgb(42, 23, 8) text="+3 for finishing"
+      [133,636 22x22] div
+        [133,636 22x22] div
+          [133,636 22x22] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [20,686 320x90] div
+      [20,686 320x60] div bg=rgb(255, 93, 143) r=22px border=3px rgb(42, 23, 8) shadow=rgb(42, 23, 8) 0px 5px 0px 0px
+        [124,703 26x26] div
+          [124,703 26x26] div
+            [124,703 26x26] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [160,701 77x30] div
+          [160,701 77x30] span font="Luckiest Guy" 26px w400 lh26px lsnormal color=rgb(42, 23, 8) text="Share"
+      [20,758 320x18] div font=Fredoka 14px w500 lh18.2px lsnormal color=rgb(107, 62, 31) text="Next bunch in 9 h 12 m"

@@ -1,0 +1,63 @@
+# 23c Edge – very first launch (Home, no games yet)
+# 360x800 dp frame; [x,y wxh] in dp relative to the frame
+[-10,-10 380x820] div bg=rgb(255, 210, 63) r=42px border=10px rgb(28, 23, 18)
+  [174,10 12x12] div bg=rgb(11, 11, 11) r=6px
+  [0,0 360x710] div
+    [16,32 328x56] div
+      [16,36 48x48] div bg=rgb(255, 248, 225) r=24px border=2px rgb(42, 23, 8)
+        [28,48 24x24] div
+          [28,48 24x24] div
+            [28,48 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [250,36 94x48] div bg=rgb(255, 248, 225) r=24px border=2px rgb(42, 23, 8)
+        [260,46 28x28] div
+          [260,46 28x28] div
+            [260,46 28x28] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [294,51 10x18] span font=Fredoka 18px w700 lh18px lsnormal color=rgb(42, 23, 8) text="2"
+        [310,51 18x18] div
+          [310,51 18x18] div
+            [310,51 18x18] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [79,92 202x44] div bg=rgb(255, 255, 255) r=20px border=3px rgb(42, 23, 8) font=Fredoka 17px w600 lh22.1px lsnormal color=rgb(42, 23, 8) text="Bet you can't reach 9."
+    [16,136 200x230] div
+      [16,136 200x230] div
+        [16,136 200x230] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [16,370 328x53] div bg=rgb(255, 248, 225) r=20px border=3px rgb(42, 23, 8)
+      [69,383 132x27] span font="Luckiest Guy" 24px w400 lh24px lsnormal color=rgb(42, 23, 8) text="Your best –"
+      [211,393 8x8] span bg=rgb(42, 23, 8) r=4px
+      [229,383 61x27] span font="Luckiest Guy" 24px w400 lh24px lsnormal color=rgb(107, 62, 31) text="Kiki 9"
+    [16,441 328x72] div bg=rgb(255, 93, 143) r=22px border=3px rgb(42, 23, 8) shadow=rgb(42, 23, 8) 0px 5px 0px 0px
+      [130,455 99x44] div
+        [130,455 99x44] span font="Luckiest Guy" 40px w400 lh40px lsnormal color=rgb(42, 23, 8) text="Peel!"
+    [16,531 328x88] div
+      [16,531 98x40] div bg=rgb(42, 23, 8) r=12px font=Fredoka 15px w600 lh15px lsnormal color=rgb(255, 248, 225) text="Endless"
+        [26,542 18x18] div
+          [26,542 18x18] div
+            [26,542 18x18] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [122,531 147x40] div bg=rgb(255, 248, 225) r=12px border=2px rgb(42, 23, 8) font=Fredoka 15px w600 lh15px lsnormal color=rgb(42, 23, 8) text="Daily Bunch"
+        [220,542 35x18] span bg=rgb(255, 93, 143) r=8px font=Fredoka 12px w700 lh12px lsnormal color=rgb(42, 23, 8) text="New"
+      [16,579 106x40] div bg=rgba(255, 248, 225, 0.55) r=12px border=2px rgb(107, 62, 31) font=Fredoka 15px w600 lh15px lsnormal color=rgb(107, 62, 31) text="Blitz · 10"
+        [28,590 18x18] div
+          [28,590 18x18] div
+            [28,590 18x18] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [130,579 128x40] div bg=rgba(255, 248, 225, 0.55) r=12px border=2px rgb(107, 62, 31) font=Fredoka 15px w600 lh15px lsnormal color=rgb(107, 62, 31) text="Reverse · 10"
+        [142,590 18x18] div
+          [142,590 18x18] div
+            [142,590 18x18] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+  [0,710 360x90] div bg=rgb(255, 248, 225) border=2px rgb(42, 23, 8)
+    [17,724 96x52] div
+      [33,724 64x32] div bg=rgb(255, 210, 63) r=16px border=2px rgb(42, 23, 8)
+        [53,728 24x24] div
+          [53,728 24x24] div
+            [53,728 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [53,760 24x16] span font=Fredoka 12px w700 lh15.96px lsnormal color=rgb(42, 23, 8) text="Play"
+    [132,724 96x52] div
+      [148,724 64x32] div r=16px
+        [168,728 24x24] div
+          [168,728 24x24] div
+            [168,728 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [158,760 43x16] span font=Fredoka 12px w500 lh15.96px lsnormal color=rgb(42, 23, 8) text="Records"
+    [247,724 96x52] div
+      [263,724 64x32] div r=16px
+        [283,728 24x24] div
+          [283,728 24x24] div
+            [283,728 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [277,760 35x16] span font=Fredoka 12px w500 lh15.96px lsnormal color=rgb(42, 23, 8) text="Closet"

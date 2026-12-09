@@ -1,0 +1,1397 @@
+Banana Brain
+Chimp Memory Test · Android handoff canvas · Kotlin + Jetpack Compose (Material 3)
+Numbers hide under bananas. Peel them in order before Kiki finishes his snack. Kiki's banana is the timer.
+00–05 First run + Home
+·
+06–12 Play + Game over
+·
+13–19 Share, Daily, Records, Closet, Peels
+·
+20–23 Settings, widget, edge states
+·
+LOGIC
+·
+Tokens
+·
+Components
+·
+Character sheet
+·
+App icon
+·
+UI icons
+·
+Store screenshots
+1 · Screens 00–05 · first run and Home
+
+360 × 800 dp, edge-to-edge, punch-hole camera. No fake status bar or 3-button nav. Top 32 dp and bottom 24 dp hold no tappable content. All layouts are Column/Row with weights and wrap; nothing is positioned from a device edge except the punch hole drawn here. Card under each frame: what Back does, motion, haptic and sound.
+
+00
+Icon + splash – SplashScreen API
+Spec · Theme.SplashScreen: windowSplashScreenBackground #FFD23F · sc-camel-window-splash-screen-animated-icon = adaptive launcher icon · windowSplashScreenIconBackgroundColor #146B45. Icon 240 dp, 160 dp visible circle. No branding image, no text.
+Keep-on-screen · setKeepOnScreenCondition until DataStore (ledger, unlocks, stats) is read. Typically < 300 ms. No network wait.
+Exit motion · icon scale 1 → 1.15 + alpha 1 → 0, 220 ms, emphasized accelerate. Haptic none. Sound none.
+Next · first launch → 01 · later launches → 05 Home (app-open ad check runs here, see 23g).
+01
+Onboarding – chimps beat humans
+Skip
+I can do 9. Can you?
+Chimps beat humans at this.
+In a well-known lab study, young chimpanzees recalled briefly flashed numbers better than university students. Kiki is one of them. Probably.
+Show me
+Back · leaves the app (predictive back-to-home). Nothing to lose.
+Skip · goes to 03 Ads explainer (tutorial is skipped, can be replayed in Settings → About).
+Motion · Kiki slides up 24 dp + fades in, 400 ms emphasized decelerate · bubble scales 0.6 → 1, 220 ms overshoot, 300 ms delay · headline fades 200 ms.
+Haptic none · Sound sfx_kiki_chatter on bubble pop.
+02a
+Tutorial board – tap 1
+How to play
+Skip
+Remember where 1, 2 and 3 are. Then tap 1.
+1
+2
+3
+No timer while you learn. Kiki is watching, though.
+Rules · fixed board, N = 3, no timer, no lives, no peels earned. Finger hint on 1 from the start.
+Back · returns to 01 (tutorial progress isn't worth a confirm).
+Motion · ring pulses scale 1 → 1.25, alpha .7 → 0, 900 ms standard, loop · finger bobs 6 dp, 700 ms ease-in-out, loop.
+Haptic none until tap · Sound none.
+02b
+Tutorial board – now 2, then 3
+How to play
+Skip
+Now 2, then 3.
+1
+All hidden bananas look the same. That's the point.
+Rules · after tapping 1 the others hide. Ring hint on the next tile only after 4 s of no input. Wrong tap: tile shakes, coach text becomes "Not that one. Find 2." No life lost. After 3: coach "You've got it. Kiki starts at 4." for 1.2 s → 03.
+Back · restarts the tutorial board (02a).
+Motion · tap 1: peel 220 ms, others flip to hidden 180 ms standard, 30 ms stagger · coach text cross-fade 150 ms.
+Haptic correct = tick · wrong = heavy · Sound sfx_peel · sfx_bonk.
+03
+Ads explainer – before consent
+Free to play. Paid for by ads.
+Ads keep Banana Brain free. There is nothing to buy.
+Video ads for peels or power-ups only play when you tap to watch one.
+Never during a game. Next, Google asks how ads may use your data. You can change it any time in Settings.
+Continue
+When · first launch only, after the tutorial (or Skip). No ad SDK call has happened yet.
+Continue · ConsentInformation.requestConsentInfoUpdate() → if a form is required → 04, else → 05 Home.
+Back · returns to 02a tutorial.
+Motion · rows fade + rise 12 dp, 200 ms standard, 60 ms stagger. Haptic none. Sound none.
+04
+UMP consent – Google's form over 03
+Free to play. Paid for by ads.
+GOOGLE UMP CONSENT FORM APPEARS HERE
+Rendered by the User Messaging Platform SDK from the AdMob Privacy & messaging settings. We don't draw, restyle or cover it. Wording, buttons and layout come from Google.
+Flow · UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity). On dismiss: if canRequestAds() → MobileAds.initialize() once, then preload rewarded. Either way → 05 Home. The game works fully without ads.
+Re-open · Settings → Privacy & consent calls showPrivacyOptionsForm() (only listed when sc-camel-privacy-options-requirement-status = REQUIRED).
+Back · owned by Google's form; our screen underneath ignores it.
+Motion · scrim fades 150 ms. Haptic none. Sound none.
+05a
+Home – best below 9 (Kiki taunts)
+23
+Nine is my number. Yours is eight.
+Your best 8
+Kiki 9
+Peel!
+Endless
+Daily Bunch
+4
+Blitz · 10
+Reverse · 10
+Play
+Records
+Closet
+State · mood and "Your best" follow the selected mode chip. Kiki wears the equipped outfit. Locked chips open 19. Daily chip shows streak; tapping it opens 14.
+Back · leaves the app, no confirm.
+Motion · Kiki idle bob 2 dp, 1600 ms ease-in-out loop · PEEL! press: shadow 5 → 1 dp, translateY 4 dp, 90 ms · bubble re-pops on tab return, 220 ms overshoot.
+Haptic PEEL! = tick · Sound sfx_tap_ui · music_jungle_loop starts here (Music setting).
+05b
+Home – you beat him (Kiki grumpy)
+41
+Lucky. Do it again.
+Your best 11
+Kiki 9
+Peel!
+Endless
+Daily Bunch
+12
+Blitz
+Reverse · 10
+Play
+Records
+Closet
+Mood rule · best in selected mode < 9 → Taunt, bubble "Nine is my number. Yours is {best}." · best = 9 → Nervous, "Tied. For now." · best > 9 → Grumpy face, "Lucky. Do it again." · no games yet → Taunt, "Bet you can't reach 9." (23c).
+Back · leaves the app, no confirm.
+Motion · same as 05a; mood swap cross-fades 200 ms.
+1 · Screens 06–12 · play, power-ups, game over
+
+Play field: 5 × 7 slots of 64 dp (320 × 448 dp); each 56 × 56 dp tile is centred in its slot with a random offset of up to 4 dp and a fixed rotation between −15° and +15°. The example board (N = 8) is the same in 06–10 so states can be compared.
+
+06
+Play – memorize (N = 8, tap 1 to start)
+Level 8
+11.6 s
+Tap 1 to start
+1
+2
+3
+4
+5
+6
+7
+8
+Steal his banana
+2
+or
+Rules · MEMORIZE: all N numbers visible, no time limit. Phase ends when the player taps 1. Taps on other tiles do nothing (no penalty). Timer shows full: 2.0 s + 1.2 s × 8 = 11.6 s. Kiki Nervous because N ≥ 8. Power-up disabled until recall.
+Back / pause · Opens "Leave this run?" (23d) because the run would be lost. Pause button opens the same dialog.
+Motion · board deal: tiles scale 0 → 1 + rotate from 0 to their fixed angle, 240 ms overshoot, 25 ms stagger in number order · pill pulses alpha 1 → .6, 1200 ms loop.
+Haptic / sound · deal: none · tap 1: tick · sfx_deal (one swish), music ducks −6 dB during the board.
+07
+Play – recall (half eaten, 3 peeled, 2 lives)
+Level 8
+5.8 s
+1
+2
+3
+Steal his banana
+2
+or
+Rules · RECALL: tile 1 peeled, rest hidden. Timer = 11.6 s, linear. Next expected = 4. Correct tap: peel + tick. Wrong tap or timer reaches 0 → 09. Steal his banana: once per level, opens 10.
+Timer · Banana bar shrinks toward Kiki (he eats it). Below 25 % remaining the bar turns pink #FF5D8F and Kiki chews faster (frame swap 120 ms).
+Back / pause · 23d "Leave this run?". Timer pauses while the dialog is up; numbers stay hidden.
+Motion · peel: 3 flaps open 220 ms emphasized decelerate, sticker pops scale .8 → 1 120 ms, then alpha → 60 % 160 ms · timer linear, no easing.
+Haptic / sound · correct = tick · last 3 s: tick each second · sfx_peel (pitch +1 semitone per number, resets each level) · sfx_munch loop under the timer.
+08
+Play – level clear (0.6 s)
+Level 8
+3.1 s
+1
+2
+3
+4
+5
+6
+7
+8
+8 cleared!
+Next: 9. That's Kiki's number.
+Steal his banana
+2
+or
+Rules · All N tapped → 0.6 s celebration, input locked, timer frozen → next board N + 1 (here 9), new layout, MEMORIZE. Steal his banana resets for the new level.
+Back · ignored during the 0.6 s, then as 06.
+Motion · title scale 0.6 → 1.1 → 1, 300 ms overshoot · 5 leaves fall 40 dp + rotate, 600 ms emphasized decelerate · board fades out 150 ms at 450 ms.
+Haptic / sound · double tick · sfx_clear (rising 3-note marimba).
+09
+Play – wrong tap (splat, life lost, reveal)
+Level 8
+−1
+4.2 s
+Wrong banana! Same 8, new layout.
+1
+2
+3
+4
+5
+7
+8
+Steal his banana
+2
+or
+Rules · Wrong tap (here: tapped 6, needed 4) or timer at 0 → lose 1 life; all numbers revealed for 1.2 s (missed tiles: dashed outline; wrong tile: splat); Kiki Laughing; then the SAME N replays on a new layout in MEMORIZE. 0 lives → 11 Game over. Timeout uses the same screen with pill "Kiki ate it all!" and no splat.
+Back · ignored during the 1.2 s reveal, then as 06.
+Motion · splat: squash scaleY 1 → .4, scaleX 1 → 1.3, 120 ms, then brown splat art + shake ±6 dp × 3, 300 ms · life banana drops 24 dp + fades, 400 ms emphasized accelerate · reveal: stickers fade in 150 ms.
+Haptic / sound · heavy · sfx_splat + sfx_kiki_laugh (300 ms delay).
+10
+Steal his banana – bottom sheet
+Level 8
+5.8 s
+1
+2
+3
+Steal his banana
+2
+or
+Steal his banana
+See every unpeeled number again for 0.8 s. Once per level.
+Kiki stops eating while you decide.
+Use 2 peels
+You have 23
+Watch an ad
+Free · 2 of 5 today
+REWARDED AD
+Loads only after "Watch an ad" is tapped. Full-screen, then back to this board with the reveal.
+Not now
+Rules · Only in RECALL, once per level. Timer pauses while the sheet is open. Use 2 peels → ledger −2 "steal". Watch ad → rewarded ad; on reward: reveal. If the ad fails or is closed early: no reveal, power-up NOT consumed, snackbar (23a). Disabled when peels < 2 and no ad available.
+Back · closes the sheet, timer resumes.
+Motion · sheet rises 300 ms emphasized decelerate, scrim 150 ms · on use: sheet drops 200 ms, stickers show 0.8 s (fade in 100 ms / out 150 ms), timer resumes after the reveal.
+Haptic / sound · use = double tick · sfx_steal (slurp).
+11a
+Game over – Kiki laughing, second chance offered
+Game over
+Score
+7
+Best 8 · Kiki 9
+Endless · 1 min 48 s
+Second chance
+Keep going at 8 with 1 life. Once per run.
+3 peels
+Watch ad
+Play again
+Home
+Rules · Shown when lives = 0. Score = highest N cleared (7, died on 8). Kiki Laughing when no new best. Second chance (3 peels or rewarded ad) only if not yet used this run → resumes at the same N with 1 life, MEMORIZE, new layout. The run is saved (RunResult) only when the player leaves this screen.
+Ads · Interstitial never shows on top of this screen while it is interactive; the check runs on Play again / Home / Back (see 11c).
+Back · same as Home: saves the run → 05 Home (interstitial check first).
+Motion · title drops in 24 dp 300 ms emphasized decelerate · score counts up 0 → 7 over 400 ms · Second chance card slides up 250 ms, 200 ms delay.
+Haptic / sound · heavy on entry · sfx_game_over + sfx_kiki_laugh.
+11b
+Game over – new best, Kiki clapping
+Game over
+Score
+8
+New best · +1
+Best 8 · Kiki 9
+Endless · 2 min 12 s
+Second chance already used this run.
+Play again
+Home
+Rules · New personal best in this mode → Kiki Clapping, "+1 peel" (ledger +1 "new_best", once per run). Second chance already spent → card replaced by a line of text.
+Back · as 11a.
+Motion · as 11a + badge pops scale 0 → 1, 250 ms overshoot after the count-up; peel flies to the peels counter 500 ms emphasized.
+Haptic / sound · heavy on entry, double tick on badge · sfx_new_best + sfx_kiki_clap.
+11c
+Game over – INTERSTITIAL APPEARS HERE
+Game over
+Score
+6
+Best 8 · Kiki 9
+Endless · 1 min 20 s
+Second chance already used this run.
+Play again
+Home
+INTERSTITIAL APPEARS HERE
+Trigger: player taps Play again, Home or Back on Game over.
+
+Shows only if all true:
+• game overs since the last interstitial ≥ 3
+• ≥ 3 min since the last interstitial
+• not the first session
+• ≥ 60 s since a rewarded ad closed
+• an ad is loaded (never wait for one)
+
+Never on Daily Bunch result. Never over gameplay. On close → continue to where the tap was going.
+Counter · gameOversSinceInterstitial += 1 on every Endless / Blitz / Reverse game over. Reset to 0 only when an interstitial actually shows. If a rule blocks it, it tries again at the next game over.
+Back · during the ad: handled by the ad SDK. After close: lands on the tap target.
+Haptic / sound · music pauses while the ad is up, resumes after.
+12
+Kiki drops his banana – signature
+You beat Kiki!
+10
+you
+vs
+9
+Kiki
++5
+first win in Endless
+Share
+Keep going
+Trigger · Level clear of N = 9 for the first time ever in a mode (Endless, Blitz, Reverse, Daily Bunch). Shown after the 0.6 s level clear. Run is paused; "Keep going" continues at N = 10. In Daily Bunch it shows after board 5, then 15.
+Copy · Headline "You beat Kiki!" · numbers show the level you reached (10) vs Kiki's 9, matching the share card "I beat Kiki: 10 vs 9".
+Economy · +5 peels, ledger reason "beat_kiki_{mode}", once per mode. timesBeatKiki += 1 on every run that clears 9 (not only the first).
+Back · same as Keep going (nothing lost).
+Motion · freeze 150 ms → white flash 80 ms → burst rotates 360° per 12 000 ms linear loop · Kiki springs up 300 ms overshoot · banana leaves his hand and falls 280 dp (emphasized accelerate) 900 ms, bounces once 200 ms · "10" slams scale 2 → 1, 250 ms overshoot at 500 ms.
+Haptic / sound · heavy at the drop, then double tick on the "10" slam · sfx_kiki_shock + sfx_banana_thud; music stops 1 s, then a fanfare sting.
+1 · Screens 13–19 · share, daily, records, closet, peels
+13a
+Share card – "I beat Kiki" (9:16)
+I beat Kiki
+10
+vs
+9
+Endless · 29 Nov 2026
+Banana Brain
+Chimp Memory Test · on Google Play
+Export · Rendered off-screen at 1080 × 1920 px (this frame × 3), PNG, shared with Intent.ACTION_SEND + FileProvider. Text in the share sheet: "I beat Kiki: 10 vs 9 in Banana Brain."
+Content · mode + local date. Kiki wears the equipped outfit. No ads, no QR, no personal data.
+13b
+Share card – Daily Bunch result (9:16)
+Daily Bunch
+Sunday 29 Nov 2026
+5
+5
+6
+6
+7
+7
+8
+8
+9
+4/5
+38.4 s
+12-day streak
+Banana Brain
+Chimp Memory Test · on Google Play
+Export · Same pipeline as 13a. Share text: "Daily Bunch 29 Nov: 4/5 in 38.4 s. Same boards for everyone today."
+Board marks · cleared = peeled banana with N · failed = splat. Order N = 5, 6, 7, 8, 9.
+14
+Daily Bunch – intro
+Daily Bunch
+Sunday,
+29 November
+Streak: 4 days
+M
+T
+W
+T
+F
+S
+S
+5
+6
+7
+8
+9
+5 boards with 5, 6, 7, 8 and 9 numbers.
+1 life per board. No continues, no power-ups.
+Same boards for everyone today. Works offline.
++3 peels when you finish all 5.
+Start bunch
+Rules · Once per local calendar day. Layouts from seed = hash(dateIso). Board fail (wrong tap or timeout) = board missed → next board. No Steal his banana, no Second chance, no rewarded ads during the bunch.
+Back · before Start: → Home. During the bunch: "Leave the Daily Bunch? Today's try ends and counts as played." (Leave / Keep playing) because today's attempt would be lost.
+Motion · week dots fill left → right 40 ms stagger · banana row bob 4 dp, 1400 ms loop, offset 120 ms each.
+Haptic / sound · Start = tick · sfx_tap_ui.
+15
+Daily Bunch – result + streak
+Daily Bunch
+Bunch done!
+5
+Cleared
+5.9 s
+6
+Cleared
+6.8 s
+7
+Cleared
+8.3 s
+8
+Cleared
+9.7 s
+9
+Missed
+7.7 s
+Result
+4/5 · 38.4 s
+Streak
+5
++3
+for finishing
+Share
+Next bunch in 9 h 12 m
+Rules · Result = boards cleared + total time (sum of recall time of all 5 boards; a missed board counts the time until the miss). Completed = all 5 played → +3 peels, streak +1. Kiki Clapping. Streak breaks if a calendar day is skipped.
+Ads · No interstitial here, ever.
+Back / close · → Home.
+Motion · rows tick in 80 ms stagger · streak number flips 5 ← 4, 300 ms overshoot · +3 peels flies to the counter 500 ms.
+Haptic / sound · double tick on streak · sfx_daily_done + sfx_kiki_clap.
+16
+Records – stats, histogram, banner
+Records
+Best per mode
+11
+Endless
+5/5
+Daily
+7
+Blitz
+–
+Reverse
+Games played
+64
+Average score
+6.4
+Times you beat Kiki
+3
+Daily streak
+12 · best 15
+Last 50 scores
+Endless
+Daily
+Blitz
+Reverse
+Kiki 9
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+ADAPTIVE BANNER · anchored
+AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width). Only on Records.
+Play
+Records
+Closet
+Stats · best per mode · games played · average score (all runs, current mode filter) · histogram of the last 50 scores, filtered by the M3 segmented button (x = score 0…14+, y = count; bars at or above 10 in pink = beat Kiki) · times you beat Kiki · daily streak (current + best).
+Ads · The ONE banner in the app. Collapses to 0 height (no empty box) when no fill or consent denies ads.
+Back · → Play tab (05).
+Motion · bars grow from 0, 400 ms emphasized decelerate, 15 ms stagger · banner slides in 200 ms on load.
+Haptic / sound · none.
+17
+Closet – outfits grid
+Closet
+23
+Kiki is wearing the Crown. He insists it was always his.
+Default
+Wear
+Party hat
+8
+Sunglasses
+Wear
+Lab coat
+8
+Boxing gloves
+8
+Crown
+Wearing
+Bow tie
+8
+Play
+Records
+Closet
+Rules · 6 outfits, 8 peels each. Tap a price card → confirm dialog "Buy Party hat for 8 peels?" (Not now / Buy) → ledger −8 "outfit_party_hat", auto-equip. Not enough peels → dialog like 19b. Owned → Wear. Equipped outfit shows on Home, Closet, share cards, widget.
+Layout · LazyVerticalGrid, Adaptive(minSize = 96 dp): 3 columns at 360 dp, 2 at 320 dp or font 1.3×. Grid scrolls; header stays.
+Back · → Play tab.
+Motion · equip: Kiki preview swaps with a 200 ms scale bounce · card border 2 → 4 dp, 150 ms.
+Haptic / sound · buy = double tick · wear = tick · sfx_outfit (fabric swish).
+18
+Peels sheet – balance, earn, watch ad
+23
+Nine is my number. Yours is eight.
+Your best 8
+Kiki 9
+Peel!
+Endless
+Daily Bunch
+4
+Blitz · 10
+Reverse · 10
+Play
+Records
+Closet
+Your peels
+23
++3 Watch ad
+2 of 5 today
++2
+First open each day
++1
+New personal best
++5
+First time you beat Kiki, per mode
++3
+Finish the Daily Bunch
++3 / +2
+Watch an ad: first of the day, then each next
+Spend: Steal his banana 2 · Second chance 3 · Blitz 10 · Reverse 10 · each outfit 8. There's nothing to buy with money.
++1
+New best
+14:02
+−2
+Steal his banana
+13:58
++2
+Daily open
+08:11
+Rules · Balance = sum of the ledger. "2 of 5 today" counts ALL rewarded ads today (steal, second chance, peels). This peels ad is the first of the day → +3; later ones → +2 (button label updates). Max 5 rewarded per day, 3 min apart (23e).
+Ad · REWARDED: loads only after the tap; reward credited on onUserEarnedReward → ledger "ad_reward". No reward if closed early.
+Back · closes the sheet.
+Motion · sheet 300 ms emphasized decelerate · on reward: number counts up 400 ms, +3 floats up 24 dp and fades 600 ms.
+Haptic / sound · reward = double tick · sfx_peels_earned.
+19a
+Mode unlock dialog – Blitz, 10 peels
+23
+Nine is my number. Yours is eight.
+Your best 8
+Kiki 9
+Peel!
+Endless
+Daily Bunch
+4
+Blitz · 10
+Reverse · 10
+Play
+Records
+Closet
+Unlock Blitz?
+Numbers show for 0.6 s, then hide on their own. No "tap 1" to start.
+10 peels · you have 23
+Not now
+Unlock
+Rules · Tap a locked chip (Blitz or Reverse) → this dialog. Unlock → ledger −10 "unlock_blitz", chip unlocks and gets selected. Reverse dialog: "Tap them backwards: N down to 1. Everything else is the same."
+Back · closes the dialog.
+Motion · M3 dialog: scale .9 → 1 + fade, 250 ms emphasized decelerate · on unlock: lock icon pops off 300 ms, chip flashes yellow 200 ms.
+Haptic / sound · unlock = double tick · sfx_unlock.
+19b
+Mode unlock dialog – not enough peels
+6
+Nine is my number. Yours is eight.
+Your best 8
+Kiki 9
+Peel!
+Endless
+Daily Bunch
+4
+Blitz · 10
+Reverse · 10
+Play
+Records
+Closet
+Unlock Blitz?
+Numbers show for 0.6 s, then hide on their own. No "tap 1" to start.
+10 peels · you have 6
+You need 4 more peels.
+Not now
+Get peels
+Rules · balance < 10 → shortfall line, primary becomes "Get peels" → opens 18 Peels sheet.
+Back · closes the dialog.
+1 · Screens 20–23 · settings, about, widget, edge states
+
+Screens 23a–23j cover the edge states: no ad, daily already played, very first launch, leaving a run, rewarded caps, the app-open ad, the Blitz and Reverse variants, colour-blind assist and a 320 dp phone.
+
+20a
+Settings
+Settings
+Game
+Sound effects
+Music
+Haptics
+Vibrate on taps and mistakes
+Colour-blind assist
+Adds a shape under every number
+Help
+Replay tutorial
+Privacy
+Privacy & consent
+Change how ads may use your data
+About Banana Brain
+Version 1.0.0
+Reset progress
+Deletes scores, peels, outfits and streak
+Rows · M3 ListItem + Switch (52 × 32 dp, 48 dp touch). All settings stored in DataStore, applied instantly. Colour-blind assist adds the shape from the UI icon sheet under every sticker number (see 23j).
+Privacy & consent · Shown only when UMP sc-camel-privacy-options-requirement-status = REQUIRED → showPrivacyOptionsForm(). Otherwise the row is hidden.
+Back · → Home.
+Motion · switch thumb 16 → 24 dp + slide, 200 ms standard.
+Haptic / sound · switch toggle = tick (haptic toggle applies immediately, so turning it off gives no tick).
+20b
+Settings – reset progress confirm
+Settings
+Game
+Sound effects
+Music
+Haptics
+Vibrate on taps and mistakes
+Colour-blind assist
+Adds a shape under every number
+Help
+Replay tutorial
+Privacy
+Privacy & consent
+Change how ads may use your data
+About Banana Brain
+Version 1.0.0
+Reset progress
+Deletes scores, peels, outfits and streak
+Reset all progress?
+Your scores, 23 peels, outfits, unlocked modes and your 12-day streak will be deleted. This can't be undone.
+Cancel
+Reset
+Rules · Reset clears: RunResult history, DailyState, ledger, Unlocks, stats. Keeps: settings, consent, ad caps (so reset can't be used to farm ads or peels). After reset → snackbar "Progress reset." and the onboarding is NOT replayed.
+Back · closes the dialog (same as Cancel).
+Haptic / sound · Reset = heavy.
+21
+About / privacy
+About
+Banana Brain
+Chimp Memory Test · version 1.0.0 (1)
+Inspired by a well-known lab study in which young chimpanzees recalled briefly shown numbers. Kiki is a cartoon, not a real chimp, and this game is not a scientific test.
+Your data
+Banana Brain works fully offline. Scores, peels and settings stay on this phone. The only network use is Google AdMob, which shows ads and may collect device data based on your consent choice.
+Privacy policy
+Opens in your browser
+Privacy & consent options
+Open-source licences
+Contact support
+Opens your email app
+Links · Privacy policy → Custom Tab to the hosted policy URL (required by Play). Licences → OssLicenses list screen. Contact → ACTION_SENDTO mailto.
+Back · → Settings.
+Motion · standard M3 shared-axis X, 300 ms.
+22
+2 × 2 home-screen widget – asleep / awake
+Your best 8 · Kiki 9
+Daily ready
+Your best 8 · Kiki 9
+Daily done ✓
+Your best 8 · Kiki 9
+Daily ready
+Your best 8 · Kiki 9
+Daily done ✓
+States · Asleep (Kiki Sleeping, dark green, pink "Daily ready" pill) = no game played today. Awake (Kiki Idle in equipped outfit, yellow) = played today; pill = "Daily done ✓" if the bunch is complete, else "Daily ready" in green.
+Spec · Jetpack Glance. targetCellWidth/Height = 2, sc-camel-min-width = sc-camel-min-height = 110 dp, resizeMode none, corner = system_app_widget_background_radius. Updated on every RunResult/DailyState save and at local midnight (WorkManager). No network.
+Tap · widget → app Home · "Daily ready" pill → Daily Bunch intro (14).
+Text · Best shown = Endless best. Contrast: ink on yellow 13:1, cream on #2C4A3A 9:1.
+23a
+Edge – no ad available
+23
+Nine is my number. Yours is eight.
+Your best 8
+Kiki 9
+Peel!
+Endless
+Daily Bunch
+4
+Blitz · 10
+Reverse · 10
+Play
+Records
+Closet
+Your peels
+23
++3 Watch ad
+No ad right now
+Earn peels by playing: +1 for every new best, +3 for the Daily Bunch.
+No ad right now, try again later
+OK
+When · rewarded ad not loaded, failed to load, no consent for ads, or offline. Applies to all 3 rewarded buttons (Peels sheet, Steal his banana, Second chance): the ad button shows disabled with "No ad right now"; peel options stay available.
+Retry · after a failed load, retry with backoff 30 s → 60 s → 120 s, max 3 per session. Never auto-show when it arrives.
+Snackbar · shown if the user tapped the button just as it failed. 4 s, M3 snackbar, action "OK".
+Haptic · none.
+23b
+Edge – daily already played
+Daily Bunch
+Today's bunch is done
+Today
+4/5 · 38.4 s
+5 days
+Next bunch in
+9 h 12 m
+New boards at midnight, your time.
+Share result
+Play Endless
+When · Daily chip / widget pill tapped when DailyState.dateIso = today and completed = true (or the bunch was left mid-way, which also counts as played).
+Clock · local device date. If the clock moves backwards, a date already in DailyState stays played.
+Back · → Home.
+23c
+Edge – very first launch (Home, no games yet)
+2
+Bet you can't reach 9.
+Your best –
+Kiki 9
+Peel!
+Endless
+Daily Bunch
+New
+Blitz · 10
+Reverse · 10
+Play
+Records
+Closet
+State · first Home after onboarding. Balance 2 = the "+2 first open today" ledger entry. Best shows "–". Streak 0 → Daily chip shows "New".
+Ads · session 1: no interstitial, no app-open ad. Rewarded only after an explicit tap.
+Motion · first-time only: "+2" peel flies from Kiki to the peels chip, 600 ms emphasized.
+23d
+Edge – leave this run? (Back / pause in a game)
+Level 8
+Paused
+5.8 s
+1
+2
+3
+Leave this run?
+You're on level 8. Leaving ends the run with a score of 7.
+Leave
+Keep playing
+When · Back gesture, pause button, or returning to the app mid-run (onResume with a run in progress). The timer stops and the board is covered, so pausing can't be used to peek.
+Not asked · level 1 MEMORIZE of a fresh run with nothing cleared (score would be 0 and not saved): Back leaves directly.
+Leave · saves RunResult, counts as a game over for the interstitial counter, → Home (interstitial check applies).
+Predictive back · back preview is disabled on play screens (dialog instead).
+23e
+Edge – rewarded cooldown / daily cap
+23
+Nine is my number. Yours is eight.
+Your best 8
+Kiki 9
+Peel!
+Endless
+Daily Bunch
+4
+Blitz · 10
+Reverse · 10
+Play
+Records
+Closet
+Your peels
+26
++2 Watch ad
+Next ad in 2:14 · 3 of 5 today
++2 Watch ad
+5 of 5 today · back tomorrow
+Top: within 3 min of the last rewarded ad. Bottom: 5 rewarded ads today.
+Rules · max 5 rewarded ads per local day across all placements, at least 3 min apart. Countdown ticks every second. Counter resets at local midnight.
+Other placements · Steal his banana and Second chance show the same disabled ad button with the same caption.
+23f
+Edge – APP-OPEN AD APPEARS HERE
+23
+Nine is my number. Yours is eight.
+Your best 8
+Kiki 9
+Peel!
+Endless
+Daily Bunch
+4
+Blitz · 10
+Reverse · 10
+Play
+Records
+Closet
+APP-OPEN AD APPEARS HERE
+Shows on app foreground only if all true:
+• session count ≥ 3
+• ≥ 4 h since the last app-open ad
+• no run in progress (never when resuming mid-game)
+• not right after a rewarded / interstitial ad closed
+• ad already loaded (preloaded, expires after 4 h)
+• ads allowed by consent
+
+Shown over Home (or over the splash on cold start). On close → Home.
+Session · a new session = cold start, or foreground after ≥ 30 min in background. sessionCount stored in DataStore.
+Back · handled by the ad SDK.
+23g
+Blitz – flash (0.6 s, no tap-1)
+Blitz · Level 8
+Starts when they hide
+11.6 s
+Watch! 0.6 s
+1
+2
+3
+4
+5
+6
+7
+8
+Steal his banana
+2
+or
+Rules · numbers show for 0.6 s then ALL hide (including 1). No "tap 1 to start". Then RECALL: tap 1 … N, timer 2.0 s + 1.2 s × N starts at the moment they hide. Lives, fail, level clear, power-ups as Endless.
+Motion · deal 240 ms → 0.6 s visible → stickers flip to hidden 120 ms, all at once.
+Haptic / sound · tick when they hide · sfx_blitz_hide.
+23h
+Reverse – memorize (tap 8 to start)
+Reverse · Level 8
+11.6 s
+Tap 8 to start
+1
+2
+3
+4
+5
+6
+7
+8
+Steal his banana
+2
+or
+Rules · tap N → 1. MEMORIZE ends when the player taps N; then tap N−1 … 1. Everything else as Endless.
+23i
+Colour-blind assist on – recall
+Level 8
+5.8 s
+1
+2
+3
+4
+Steal his banana
+2
+or
+Rule · every visible number gets its shape below it (dot, bar, triangle, square, diamond, plus, ring, chevron, star; 10+ = shape of (n−1) mod 9 + 1 with an underline). Shapes are #6B3E1F on the white sticker. Board state never relies on colour alone: hidden = green tip + no sticker; peeled = open flaps + 60 %.
+23j
+Home at 320 dp wide (small phone)
+23
+Nine is my number. Yours is eight.
+Your best 8
+Kiki 9
+Peel!
+Endless
+Daily Bunch
+4
+Blitz · 10
+Reverse · 10
+Play
+Records
+Closet
+Check · same composable, no fixed widths. Chips wrap to 2 rows. Kiki art scales with available height (weight). At font scale 1.3× the "Your best · Kiki" card wraps onto 2 lines and PEEL! grows to fit (min height 72 dp, not fixed). Bottom 24 dp stays free.
+2 · LOGIC board
+
+The source of truth. If a screen disagrees with this board, this board wins.
+
+The rule
+Numbers hide under bananas. Peel them in order before Kiki finishes his snack. Kiki's banana is the timer.
+Kiki's line is 9. Reaching N = 8: Kiki is nervous. Clearing N = 9 for the first time ever in a mode: Kiki drops his banana (signature screen 12, share card "I beat Kiki: 10 vs 9").
+Play field
+Fixed grid of 5 columns × 7 rows = 35 slots (64 dp each) inside the play area (320 × 448 dp).
+Each tile sits centred in its slot with a random offset of up to 4 dp (dx, dy ∈ −4…+4 dp, integers).
+Numbers go into random distinct slots, using a seeded RNG.
+Each tile has a fixed rotation −15°…+15° (integer), set when the board is generated.
+Touch box 56 × 56 dp, banana art ≈ 52 × 34 dp.
+Small phones: slot = min(64 dp, playWidth / 5, playHeight / 7); tile = slot × 0.875, never below 48 dp.
+State machine · Endless (Blitz / Reverse share it)
+START
+N = 4, lives 3
+→
+MEMORIZE
+all N visible, no limit
+tap 1
+→
+RECALL
+timer 2.0 + 1.2 × N s
+all N
+→
+LEVEL_CLEAR
+0.6 s
+N + 1
+→
+MEMORIZE
+RECALL
+wrong tap / time 0
+→
+FAIL_REVEAL
+lives − 1, show all 1.2 s
+lives > 0
+→
+MEMORIZE
+SAME N, new layout
+FAIL_REVEAL
+lives = 0
+→
+GAME_OVER
+score = highest N cleared
+Second chance
+→
+MEMORIZE
+same N, lives = 1
+State	Event	Next	Effects
+MEMORIZE	tap tile 1 (Reverse: tile N)	RECALL	tile peels, rest hide, timer starts, tick
+MEMORIZE	tap other tile	MEMORIZE	nothing
+MEMORIZE (Blitz)	0.6 s elapsed	RECALL	all hide incl. 1, timer starts, tick
+RECALL	tap expected	RECALL / LEVEL_CLEAR	peel + tick; next = +1 (Reverse −1)
+RECALL	tap wrong hidden tile	FAIL_REVEAL	splat + heavy
+RECALL	timer = 0	FAIL_REVEAL	heavy, "Kiki ate it all!"
+RECALL	Steal his banana	RECALL	timer paused in sheet; reveal 0.8 s
+LEVEL_CLEAR	N = 9 first time in mode	KIKI_DROPS (12)	+5 peels, then Keep going → N = 10
+LEVEL_CLEAR	0.6 s	MEMORIZE (N + 1)	double tick
+FAIL_REVEAL	1.2 s, lives > 0	MEMORIZE (same N)	Kiki laughs
+FAIL_REVEAL	lives = 0	GAME_OVER	heavy
+GAME_OVER	Second chance (unused)	MEMORIZE (same N)	lives = 1, −3 peels or rewarded ad
+GAME_OVER	Play again / Home / Back	START / Home	save RunResult, interstitial check
+any in-run	Back / pause / app resumed	PAUSED (23d)	timer stops, board covered
+Timer
+time = 2.0 s + 1.2 s × N, linear, starts on entering RECALL. Kiki (Eating pose) eats the banana as time runs out. Bar turns pink below 25 % remaining.
+N	4	5	6	7	8	9	10	11	12	13	14	15
+seconds	6.8	8.0	9.2	10.4	11.6	12.8	14.0	15.2	16.4	17.6	18.8	20.0
+Modes
+Mode	Rules
+ENDLESS (main)	Start at N = 4 numbers. Lives: 3, shown as 3 small bananas. MEMORIZE: all N visible, no time limit; ends when the player taps "1". RECALL: tile 1 peels and the rest hide; tap 2, 3 … N in order. Wrong tap or timer runs out: lose 1 life, all numbers revealed 1.2 s, Kiki laughs, then the SAME N is replayed on a new layout. All N tapped: level clear (0.6 s), then N + 1. 0 lives: game over. Score = highest N cleared.
+DAILY BUNCH	5 boards with N = 5, 6, 7, 8, 9. Layouts seeded by the date: every player gets the same boards, offline. 1 life per board, no continues, once a day. A failed board is marked missed and the next board starts. No power-ups. Result = boards cleared + total time. Share card. +3 peels when completed.
+BLITZ (unlock 10 peels)	Numbers show for only 0.6 s, then hide automatically. There is no "tap 1 to start". Rest as Endless.
+REVERSE (unlock 10 peels)	Tap N → 1. Everything else as Endless.
+Cap	N max = 35 (all slots). Clearing 35 replays 35.
+Power-ups (once per level each)
+Power-up	Effect	Cost
+Steal his banana	Shows all unpeeled numbers again for 0.8 s. Recall only. Timer paused while the sheet is open.	2 peels or a rewarded ad
+Second chance	After the last life is lost, continue with 1 life at the same N. Once per run. Not in Daily Bunch.	3 peels or a rewarded ad
+If a rewarded ad fails or is closed early: no effect, power-up not consumed.
+Economy · currency PEELS
+Earn	Peels	Ledger reason
+First open each day	+2	daily_open
+New personal best (per run)	+1	new_best
+First time you beat Kiki, each mode	+5	beat_kiki_{mode}
+Completing Daily Bunch	+3	daily_complete
+Rewarded ad, first of the day	+3	ad_reward
+Rewarded ad, after that	+2	ad_reward
+Spend	Peels	Ledger reason
+Steal his banana	−2	steal
+Second chance	−3	second_chance
+Unlock Blitz	−10	unlock_blitz
+Unlock Reverse	−10	unlock_reverse
+Each Kiki outfit	−8	outfit_{id}
+The currency is a ledger (amount, reason, timestamp); balance = sum of the ledger. No purchases, no "premium", no "remove ads" anywhere.
+Ads · placements + studio rules
+Format	Where	Rules
+UMP consent	03 → 04	Runs before any ad request. MobileAds.initialize() only after canRequestAds().
+Interstitial	Game over only (11c)	After every 3rd game over; ≥ 3 min apart; never in the first session; never within 60 s after a rewarded ad; never over gameplay; never on the Daily result.
+Banner	Records only (16)	One adaptive anchored banner above the nav bar. Never on the play screen.
+Rewarded	10, 11a, 18	Steal his banana, Second chance, "+3 peels". Only after an explicit tap. Max 5 per day, 3 min apart. Peels ad pays +3 first of the day, then +2.
+App-open	23f	From the 3rd session, max once per 4 h, never when resuming mid-game.
+Every placement is drawn on the canvas as a dashed pink box. The only network use is AdMob.
+Daily seed + board generation
+// Daily seed = hash(dateIso) → RNG; same seed gives the same 5 layouts.
+// sc-camel-date-iso = local date "YYYY-MM-DD". hash = FNV-1a 64-bit over UTF-8 bytes.
+fun fnv1a64(s: String): Long {
+  var h = -0x340d631b7bdddcdbL            // 0xcbf29ce484222325
+  for (b in s.encodeToByteArray()) { h = h xor (b.toLong() and 0xff); h *= 0x100000001b3L }
+  return h
+}
+class SplitMix64(var s: Long) {          // pinned algorithm, never kotlin.random
+  fun next(): Long { s += -0x61c8864680b583ebL; var z = s
+    z = (z xor (z ushr 30)) * -0x40a7b892e31b1a47L
+    z = (z xor (z ushr 27)) * -0x6b2fb644ecceee15L
+    return z xor (z ushr 31) }
+  fun nextInt(bound: Int) = ((next() ushr 1) % bound).toInt()
+}
+fun board(rng: SplitMix64, n: Int): List<Tile> {
+  val slots = (0 until 35).toMutableList()
+  for (i in 34 downTo 1) { val j = rng.nextInt(i + 1); slots[i] = slots[j].also { slots[j] = slots[i] } }
+  return (1..n).map { k -> Tile(number = k, slot = slots[k - 1],
+    dx = rng.nextInt(9) - 4, dy = rng.nextInt(9) - 4, rot = rng.nextInt(31) - 15) }
+}
+// Daily: val rng = SplitMix64(fnv1a64(dateIso)); boards = listOf(5,6,7,8,9).map { board(rng, it) }
+// Endless/Blitz/Reverse: new SplitMix64(System.nanoTime()) per board (seed logged).
+// Slot centre: x = (slot % 5) * 64 + 32 + dx, y = (slot / 5) * 64 + 32 + dy  (dp)
+Data shapes
+RunResult   { mode, score, durationMs, livesLeft, dateIso }
+DailyState  { dateIso, boardsCleared, totalMs, completed }
+LedgerEntry { amount, reason, timeMs }
+Unlocks     { modes[], outfits[], equippedOutfit }
+
+// also needed for the ad rules (DataStore)
+AdState { sessionCount, lastInterstitialMs, gameOversSinceInterstitial,
+          rewardedDateIso, rewardedTodayCount, lastRewardedMs, lastAppOpenMs }
+Settings { sound, music, haptics, colourBlindAssist }
+
+enum Mode { ENDLESS, DAILY, BLITZ, REVERSE }
+balance = ledger.sumOf { it.amount }
+Stats: best per mode, games played, average score, histogram of the last 50 scores, times you beat Kiki, daily streak. All derived from RunResult + DailyState.
+Kiki poses + mood
+Pose	When
+1 Idle	Home default, Closet, widget awake
+2 Taunt	Home while best < 9
+Grumpy face	Home when best > 9
+3 Eating	on the recall timer
+4 Nervous	N ≥ 8; Home when best = 9
+5 Shocked	first clear of 9 in a mode
+6 Laughing	wrong tap, timeout, game over
+7 Clapping	daily complete, new best
+8 Sleeping	widget, nothing played today
+Haptics
+Event	Haptic
+correct peel, tap 1, UI press	tick (EFFECT_TICK)
+level clear, unlock, buy, reward	double tick (EFFECT_DOUBLE_CLICK)
+wrong tap, timeout, game over, Kiki drops	heavy (EFFECT_HEAVY_CLICK)
+last 3 s of timer	tick each second
+All gated by Settings → Haptics.
+Back (predictive back)
+Screen	Back does
+01, 05 Home	leave app
+02 Tutorial	02b → 02a, 02a → 01
+06–10 in run	Leave this run? (23d), unless nothing would be lost
+10 sheet	close sheet, timer resumes
+11 Game over	save, → Home
+12 Kiki drops	= Keep going
+14 / Daily in progress	confirm leave (counts as played)
+15, 16, 17, 23b	→ Home / Play tab
+18, 19, dialogs	close
+Decisions made for this handoff
+"10 vs 9": the share card and screen 12 show the level reached after clearing 9 (10) vs Kiki's 9. Stored score is still the highest N cleared.
+Daily Bunch: a failed board is missed, the next board starts; all 5 are always played.
+Interstitial check runs when leaving Game over, so it never covers the Second chance offer.
+Kiki's timer is paused while the Steal sheet or pause dialog is open; the board is covered while paused.
+Kiki claps on Game over only for a new personal best.
+Small-phone slot fallback and N cap at 35 are additions, not in the original brief.
+Session = cold start or foreground after ≥ 30 min in background.
+3 · Tokens
+Colour
+banana / sunny
+#FFD23F
+Home, Closet, Daily bg, tile fill
+jungle
+#146B45
+play field bg, icon bg, switch on
+leaf
+#2FA35A
+hidden tip, decor
+pink action
+#FF5D8F
+primary buttons, streak, timer low
+Kiki brown
+#6B3E1F
+fur, numbers, secondary text
+peach
+#F2C9A0
+Kiki face, hands
+cream
+#FFF8E1
+surfaces, nav bar, text on green
+ink
+#2A1708
+text, outlines, shadows
+banana shade
+#E8B21F
+banana inner curve
+banana flesh
+#FFF3C4
+peeled banana
+unripe
+#9BCB3C
+hidden tile band
+splat
+#8A5A2B
+wrong tile
+error ink
+#B0124A
+destructive, ad labels, errors
+disabled fill
+#E9DFC4
+disabled buttons
+disabled text
+#7A6448
+disabled labels
+muted
+#EFE6CC
+dividers, empty dots
+night
+#2C4A3A
+widget asleep
+sweat
+#8FD6F5
+Kiki sweat, tears
+Contrast (checked): ink on yellow 13:1 · ink on pink 6.3:1 · cream on jungle 6.4:1 · brown on yellow 6.3:1 · brown on cream 8.8:1 · error ink on cream 6.8:1. Muted alpha text is not used.
+Type scale (sp)
+Role	Family	Size	Weight	Line	Tracking	Sample
+Display XL	Luckiest Guy	96	400	96	0 sp	Peel 123
+Display L	Luckiest Guy	48	400	52	0 sp	Peel 123
+Headline	Luckiest Guy	36	400	40	0 sp	Peel 123
+Button XL (PEEL!)	Luckiest Guy	40	400	44	0.5 sp	Peel 123
+Button L	Luckiest Guy	28	400	32	0.5 sp	Peel 123
+Title	Luckiest Guy	24	400	28	0 sp	Peel 123
+Tile number	Luckiest Guy	22	400	22	0 sp	Peel 123
+Top app bar	Fredoka	22	600	28	0 sp	Peel 123
+Body L	Fredoka	17	500	24	0 sp	Peel 123
+Body	Fredoka	15	400	22	0 sp	Peel 123
+Label	Fredoka	14	600	20	0.1 sp	Peel 123
+Caption	Fredoka	13	500	18	0.2 sp	Peel 123
+Nav label	Fredoka	12	600	16	0.4 sp	Peel 123
+Luckiest Guy: uppercase-like glyphs, add 2 dp top padding to centre optically. Must survive font scale 1.3×: no fixed heights on text containers.
+Spacing (dp)
+4
+8
+12
+16
+20
+24
+32
+48
+Screen padding 16–20. Safe zones: top 32, bottom 24 (no taps). Touch ≥ 48.
+Corner radii (dp)
+8 · snackbar
+12 · chips
+16 · small btn
+20 · cards
+22 · buttons
+24 · PEEL!, widget
+28 · sheet, dialog
+full · pills, nav
+Elevation
+Token	Value
+chunky	solid ink offset y 5 dp, no blur (buttons, cards)
+chunky pressed	y 1 dp + translateY 4 dp
+small	y 4 dp (inner buttons)
+border	2–3 dp ink outline on all surfaces
+scrim	ink @ 55 % (sheets, dialogs), 70 % over play
+snackbar	M3 level 3
+No blurred shadows anywhere. Draw with Modifier.drawBehind (offset rounded rect).
+Motion
+Token	Value
+press	90 ms
+short	120–150 ms
+medium	200–250 ms
+long	300–400 ms
+celebrate	600–900 ms
+standard	cubic(0.2, 0, 0, 1)
+emph. decel.	cubic(0.05, 0.7, 0.1, 1)
+emph. accel.	cubic(0.3, 0, 0.8, 0.15)
+overshoot	cubic(0.34, 1.56, 0.64, 1)
+timer	linear
+Remove animations → durations 0, keep haptics.
+4 · Components
+Primary button (pink) · chunky
+Peel!
+default
+Peel!
+pressed
+Peel!
+disabled
+loading
+Secondary / ad button
+Watch an ad
+Free · 2 of 5 today
+default
+Loading ad…
+loading ad
+Watch an ad
+Next ad in 2:14
+cooldown
+Not now
+text button
+Icon button · peels chip
+default
+pressed
+on green
+23
+peels chip
+0
+peels chip 0
+Mode chips
+Endless
+selected
+Daily Bunch
+default
+Daily Bunch
+pressed
+Blitz · 10
+locked
+Daily done
+disabled (played)
+Banana tile · all states
+4
+showing
+hidden
+4
+peeling (flaps open)
+4
+peeled 60 %
+wrong (splat)
+4
+missed
+4
+colour-blind
+12
+10+
+pressed (scale .92)
+Lives · timer · power-up
+lives 3 / 2
+11.6 s
+5.8 s
+2.3 s
+Paused
+5.8 s
+timer full / half / low / paused
+Steal his banana
+2
+or
+Steal his banana
+Used this level
+Steal his banana
+2
+or
+power-up available / used / disabled
+Navigation bar (80 dp, pill indicator)
+Play
+Records
+Closet
+Play selected
+Play
+Records
+Closet
+Records selected
+Switch · list row · segmented
+on
+off
+disabled
+Haptics
+Vibrate on taps
+list row
+Endless
+Daily
+Blitz
+segmented
+Outfit card
+Crown
+✓ Wearing
+equipped
+Sunglasses
+Wear
+owned
+Party hat
+8
+for sale
+Lab coat
+8
+can't afford
+Feedback surfaces
+Nine is my number.
+speech bubble
+No ad right now, try again later
+OK
+snackbar
+REWARDED AD
+dashed pink = any ad placement
+ad placeholder
+M3 ModalBottomSheet (28 dp top corners, drag handle 32 × 4) and AlertDialog (28 dp, chunky shadow). See 10, 18, 19, 20b, 23d.
+sheet / dialog
+5 · Character sheet: Kiki
+
+Original character. Round head, big round ears, expressive eyebrows. Fur #6B3E1F, face #F2C9A0, outline #2A1708 at 3 dp on a 200 × 230 unit artboard (viewport 0, −24, 200, 230). Flat filled shapes and round-capped strokes only, no gradients or blur. Each pose is one ImageVector; outfits are extra path groups layered on the same skeleton (hats and glasses ride with the head group, coat recolours the sleeves, gloves replace hands).
+
+1 · Idle
+Arms crossed, holding a banana. Home default, Closet preview, onboarding.
+2 · Taunt
+Pointing, smirk. Home while your best < 9, onboarding.
+3 · Eating
+Banana half eaten. Sits on the recall timer.
+4 · Nervous
+Sweat drop. Play screen once N ≥ 8.
+5 · Shocked
+Banana falling, mouth open. First time you clear 9.
+6 · Laughing
+You failed: wrong tap, timeout, game over without a new best.
+7 · Clapping
+Daily Bunch complete; game over with a new best.
+8 · Sleeping
+Widget when nothing was played today.
+1b · Idle, grumpy face
+Home once your best in the selected mode is above 9.
+Outfits (on Idle) · 8 peels each
+Default (no outfit)
+Always owned.
+Party hat
+outfit_party_hat · rides with head group
+Sunglasses
+outfit_sunglasses · covers eyes, pose eyes hidden
+Lab coat
+outfit_lab_coat · body + sleeves #FFFFFF
+Boxing gloves
+outfit_boxing_gloves · hands → gloves #E5483B, no held banana
+Crown
+outfit_crown · rides with head group
+Bow tie
+outfit_bow_tie · on body, under arms
+6 · App icon
+
+Kiki's face peeking over a big banana with a "1" sticker, on jungle green. Adaptive icon = 108 dp canvas drawn at 432 × 432 units (4 units per dp). Visible viewport 72 dp (288 units). Keep all foreground art inside the 66 dp safe circle (264 units, dashed). Export as two vector drawables: ic_launcher_background, ic_launcher_foreground, plus ic_launcher_monochrome.
+
+Background layer · solid #146B45 + 2 leaf shapes #2FA35A @ 35%
+Foreground layer · 432 grid · pink = 66 dp safe circle · green = 72 dp viewport
+Monochrome (themed icon) · one colour, the system tints it
+Circle mask
+Squircle mask
+48 dp
+48 dp
+Themed
+Check: eyes, brows and ears read at 48 dp.
+Play Store icon · 512 × 512 px, full square, no mask (Play rounds it)
+BANANA
+BRAIN
+Peel them in order. Beat Kiki's 9.
+1
+9
+Feature graphic · 1024 × 500 px · flat shapes only · keep text out of the outer 5% on every side
+7 · UI icon set
+
+24 dp grid, 2 dp stroke, round caps and joins, 2 dp live-area padding. Single colour, tinted by the component (ink #2A1708 on light, cream #FFF8E1 on green). File name = ic_ + label. Shown at 2× on the grid, then at 1×.
+
+ic_play
+ic_pause
+ic_back
+ic_close
+ic_home
+ic_settings
+ic_records
+ic_closet
+ic_lock
+ic_peel
+ic_timer
+ic_ad
+ic_share
+ic_sound
+ic_music
+ic_haptics
+ic_eye
+ic_info
+ic_shield
+ic_reset
+ic_check
+ic_streak
+ic_daily
+ic_blitz
+ic_reverse
+ic_endless
+ic_steal
+ic_second
+ic_plus
+ic_star
+ic_chevron
+ic_external
+ic_hint
+ic_wifioff
+ic_peel_coin (colour)
+ic_life on / off
+img_finger_hint
+Colour-blind assist shapes (under each number)
+1
+dot
+2
+bar
+3
+triangle
+4
+square
+5
+diamond
+6
+plus
+7
+ring
+8
+chevron
+9
+star
+10
+n ≥ 10: shape of (n−1) mod 9 + underline
+10 · Store screenshots
+
+Four portrait frames at 9:16, exported at 1080 × 1920 px (each frame × 3). The signature moment comes first. Headlines are Luckiest Guy 36 sp at 1×, max 2 lines, and the screen inside is the real app UI scaled to 66 %. Don't show ad boxes, a status bar or a nav bar.
+
+Store 1
+Make Kiki drop his banana
+You beat Kiki!
+10
+vs
+9
+Store 2
+Numbers hide under bananas
+Level 8
+5.8 s
+1
+2
+3
+Store 3
+One Daily Bunch. Same for everyone.
+Bunch done!
+5
+6
+7
+8
+4/5 · 38.4 s
+5-day streak
+Store 4
+Dress Kiki up. Free, no purchases.
+Closet

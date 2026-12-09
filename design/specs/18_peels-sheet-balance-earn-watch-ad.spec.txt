@@ -1,0 +1,113 @@
+# 18 Peels sheet – balance, earn, watch ad
+# 360x800 dp frame; [x,y wxh] in dp relative to the frame
+[-10,-10 380x820] div bg=rgb(255, 210, 63) r=42px border=10px rgb(28, 23, 18)
+  [174,10 12x12] div bg=rgb(11, 11, 11) r=6px
+  [0,0 360x710] div
+    [16,32 328x56] div
+      [16,36 48x48] div bg=rgb(255, 248, 225) r=24px border=2px rgb(42, 23, 8)
+        [28,48 24x24] div
+          [28,48 24x24] div
+            [28,48 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [240,36 104x48] div bg=rgb(255, 248, 225) r=24px border=2px rgb(42, 23, 8)
+        [250,46 28x28] div
+          [250,46 28x28] div
+            [250,46 28x28] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+        [284,51 20x18] span font=Fredoka 18px w700 lh18px lsnormal color=rgb(42, 23, 8) text="23"
+        [310,51 18x18] div
+          [310,51 18x18] div
+            [310,51 18x18] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [35,92 289x44] div bg=rgb(255, 255, 255) r=20px border=3px rgb(42, 23, 8) font=Fredoka 17px w600 lh22.1px lsnormal color=rgb(42, 23, 8) text="Nine is my number. Yours is eight."
+    [16,136 200x230] div
+      [16,136 200x230] div
+        [16,136 200x230] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [16,370 328x53] div bg=rgb(255, 248, 225) r=20px border=3px rgb(42, 23, 8)
+      [68,383 135x27] span font="Luckiest Guy" 24px w400 lh24px lsnormal color=rgb(42, 23, 8) text="Your best 8"
+      [213,393 8x8] span bg=rgb(42, 23, 8) r=4px
+      [231,383 61x27] span font="Luckiest Guy" 24px w400 lh24px lsnormal color=rgb(107, 62, 31) text="Kiki 9"
+    [16,441 328x72] div bg=rgb(255, 93, 143) r=22px border=3px rgb(42, 23, 8) shadow=rgb(42, 23, 8) 0px 5px 0px 0px
+      [130,455 99x44] div
+        [130,455 99x44] span font="Luckiest Guy" 40px w400 lh40px lsnormal color=rgb(42, 23, 8) text="Peel!"
+    [16,531 328x88] div
+      [16,531 98x40] div bg=rgb(42, 23, 8) r=12px font=Fredoka 15px w600 lh15px lsnormal color=rgb(255, 248, 225) text="Endless"
+        [26,542 18x18] div
+          [26,542 18x18] div
+            [26,542 18x18] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [122,531 146x40] div bg=rgb(255, 248, 225) r=12px border=2px rgb(42, 23, 8) font=Fredoka 15px w600 lh15px lsnormal color=rgb(42, 23, 8) text="Daily Bunch"
+        [220,541 34x20] span bg=rgb(255, 93, 143) r=8px font=Fredoka 13px w700 lh13px lsnormal color=rgb(42, 23, 8) text="4"
+          [223,543 16x16] div
+            [223,543 16x16] div
+              [223,543 16x16] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [16,579 106x40] div bg=rgba(255, 248, 225, 0.55) r=12px border=2px rgb(107, 62, 31) font=Fredoka 15px w600 lh15px lsnormal color=rgb(107, 62, 31) text="Blitz · 10"
+        [28,590 18x18] div
+          [28,590 18x18] div
+            [28,590 18x18] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [130,579 128x40] div bg=rgba(255, 248, 225, 0.55) r=12px border=2px rgb(107, 62, 31) font=Fredoka 15px w600 lh15px lsnormal color=rgb(107, 62, 31) text="Reverse · 10"
+        [142,590 18x18] div
+          [142,590 18x18] div
+            [142,590 18x18] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+  [0,710 360x90] div bg=rgb(255, 248, 225) border=2px rgb(42, 23, 8)
+    [17,724 96x52] div
+      [33,724 64x32] div bg=rgb(255, 210, 63) r=16px border=2px rgb(42, 23, 8)
+        [53,728 24x24] div
+          [53,728 24x24] div
+            [53,728 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [53,760 24x16] span font=Fredoka 12px w700 lh15.96px lsnormal color=rgb(42, 23, 8) text="Play"
+    [132,724 96x52] div
+      [148,724 64x32] div r=16px
+        [168,728 24x24] div
+          [168,728 24x24] div
+            [168,728 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [158,760 43x16] span font=Fredoka 12px w500 lh15.96px lsnormal color=rgb(42, 23, 8) text="Records"
+    [247,724 96x52] div
+      [263,724 64x32] div r=16px
+        [283,728 24x24] div
+          [283,728 24x24] div
+            [283,728 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [277,760 35x16] span font=Fredoka 12px w500 lh15.96px lsnormal color=rgb(42, 23, 8) text="Closet"
+  [0,0 360x800] div bg=rgba(42, 23, 8, 0.55)
+  [0,84 360x716] div bg=rgb(255, 248, 225) r=28px 28px 0px 0px border=3px rgb(42, 23, 8)
+    [164,99 32x4] div bg=rgb(42, 23, 8) r=2px opacity=0.45
+    [23,121 314x67] div
+      [23,128 52x52] div
+        [23,128 52x52] div
+          [23,128 52x52] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [87,121 66x67] div
+        [87,121 66x17] span font=Fredoka 14px w600 lh16.8px lsnormal color=rgb(107, 62, 31) text="Your peels"
+        [87,138 66x50] span font="Luckiest Guy" 44px w400 lh44px lsnormal color=rgb(42, 23, 8) text="23"
+    [23,202 314x60] div bg=rgb(255, 93, 143) r=22px border=3px rgb(42, 23, 8) shadow=rgb(42, 23, 8) 0px 5px 0px 0px
+      [88,219 26x26] div
+        [88,219 26x26] div
+          [88,219 26x26] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [124,209 148x46] div
+        [124,209 148x30] span font="Luckiest Guy" 26px w400 lh26px lsnormal color=rgb(42, 23, 8) text="+3 Watch ad"
+        [163,241 70x14] span font=Fredoka 13px w600 lh14.3px lsnormal color=rgb(42, 23, 8) text="2 of 5 today"
+    [23,276 314x183] div
+      [23,276 314x34] div
+        [23,285 60x16] span font=Fredoka 16px w700 lh16px lsnormal color=rgb(42, 23, 8) text="+2"
+        [95,283 132x20] span font=Fredoka 15px w400 lh19.5px lsnormal color=rgb(42, 23, 8) text="First open each day"
+      [23,312 314x34] div
+        [23,321 60x16] span font=Fredoka 16px w700 lh16px lsnormal color=rgb(42, 23, 8) text="+1"
+        [95,319 125x20] span font=Fredoka 15px w400 lh19.5px lsnormal color=rgb(42, 23, 8) text="New personal best"
+      [23,348 314x34] div
+        [23,357 60x16] span font=Fredoka 16px w700 lh16px lsnormal color=rgb(42, 23, 8) text="+5"
+        [95,355 224x20] span font=Fredoka 15px w400 lh19.5px lsnormal color=rgb(42, 23, 8) text="First time you beat Kiki, per mode"
+      [23,384 314x34] div
+        [23,393 60x16] span font=Fredoka 16px w700 lh16px lsnormal color=rgb(42, 23, 8) text="+3"
+        [95,391 147x20] span font=Fredoka 15px w400 lh19.5px lsnormal color=rgb(42, 23, 8) text="Finish the Daily Bunch"
+      [23,420 314x39] div
+        [23,431 60x16] span font=Fredoka 16px w700 lh16px lsnormal color=rgb(42, 23, 8) text="+3 / +2"
+        [95,420 242x39] span font=Fredoka 15px w400 lh19.5px lsnormal color=rgb(42, 23, 8) text="Watch an ad: first of the day, then each next"
+    [23,473 314x57] div font=Fredoka 13px w500 lh18.85px lsnormal color=rgb(107, 62, 31) text="Spend: Steal his banana 2 · Second chance 3 · Blitz 10 · Reverse 10 · each outfit 8. There's nothing to buy with money."
+    [23,543 314x102] div bg=rgb(255, 255, 255) r=14px
+      [35,549 290x30] div
+        [35,557 30x14] span font=Fredoka 14px w700 lh14px lsnormal color=rgb(42, 23, 8) text="+1"
+        [75,557 207x14] span font=Fredoka 14px w500 lh14px lsnormal color=rgb(42, 23, 8) text="New best"
+        [292,557 33x14] span font=Fredoka 14px w500 lh14px lsnormal color=rgb(107, 62, 31) text="14:02"
+      [35,579 290x30] div
+        [35,587 30x14] span font=Fredoka 14px w700 lh14px lsnormal color=rgb(42, 23, 8) text="−2"
+        [75,587 208x14] span font=Fredoka 14px w500 lh14px lsnormal color=rgb(42, 23, 8) text="Steal his banana"
+        [293,587 32x14] span font=Fredoka 14px w500 lh14px lsnormal color=rgb(107, 62, 31) text="13:58"
+      [35,609 290x30] div
+        [35,617 30x14] span font=Fredoka 14px w700 lh14px lsnormal color=rgb(42, 23, 8) text="+2"
+        [75,617 210x14] span font=Fredoka 14px w500 lh14px lsnormal color=rgb(42, 23, 8) text="Daily open"
+        [295,617 30x14] span font=Fredoka 14px w500 lh14px lsnormal color=rgb(107, 62, 31) text="08:11"

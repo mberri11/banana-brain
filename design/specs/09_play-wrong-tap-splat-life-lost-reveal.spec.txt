@@ -1,0 +1,101 @@
+# 09 Play – wrong tap (splat, life lost, reveal)
+# 360x800 dp frame; [x,y wxh] in dp relative to the frame
+[-10,-10 380x820] div bg=rgb(20, 107, 69) r=42px border=10px rgb(28, 23, 18)
+  [174,10 12x12] div bg=rgb(11, 11, 11) r=6px
+  [0,0 360x88] div
+    [12,36 48x48] div bg=rgba(255, 248, 225, 0.12) r=24px border=2px rgba(255, 248, 225, 0.5)
+      [24,48 24x24] div
+        [24,48 24x24] div
+          [24,48 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [68,45 176x30] div font="Luckiest Guy" 26px w400 lh26px lsnormal color=rgb(255, 248, 225) text="Level 8"
+    [252,48 96x24] div
+      [254,48 30x24] div
+        [254,48 30x24] div
+          [254,48 30x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [286,48 30x24] div
+        [286,48 30x24] div
+          [286,48 30x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+      [318,48 30x24] div
+        [318,48 30x24] div
+          [318,48 30x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+  [323,84 17x22] div font="Luckiest Guy" 22px w400 lh22px lsnormal color=rgb(255, 93, 143) text="−1"
+  [0,88 360x75] div
+    [16,94 60x69] div
+      [16,94 60x69] div
+        [16,94 60x69] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [84,112 206x34] div bg=rgba(0, 0, 0, 0.28) r=15px border=2px rgb(42, 23, 8)
+      [86,114 73x30] div bg=rgb(255, 210, 63) r=0px 13px 13px 0px shadow=rgb(107, 62, 31) -6px 0px 0px 0px inset
+    [298,121 46x16] div font=Fredoka 16px w700 lh16px lsnormal color=rgb(255, 248, 225) text="4.2 s"
+  [34,171 291x37] div bg=rgb(255, 210, 63) r=18px border=2px rgb(42, 23, 8) font=Fredoka 16px w700 lh19.2px lsnormal color=rgb(42, 23, 8) text="Wrong banana! Same 8, new layout."
+  [20,216 320x448] div bg=rgba(255, 248, 225, 0.07) r=20px
+    [86,277 64x64] div transform=matrix(1, 0, 0, 1, 2, -3)
+      [90,281 56x56] div
+        [90,281 56x56] div
+          [86,278 63x63] div opacity=0.6 transform=matrix(0.990268, -0.139173, 0.139173, 0.990268, 0, 0)
+            [86,278 63x63] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+            [103,302 32x32] div bg=rgb(255, 255, 255) r=14px border=2px rgb(42, 23, 8)
+              [114,308 12x23] span font="Luckiest Guy" 22px w400 lh22px lsnormal color=rgb(107, 62, 31) text="1"
+    [273,218 64x64] div transform=matrix(1, 0, 0, 1, -3, 2)
+      [277,222 56x56] div
+        [277,222 56x56] div
+          [272,217 66x66] div opacity=0.6 transform=matrix(0.978148, 0.207912, -0.207912, 0.978148, 0, 0)
+            [272,217 66x66] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+            [287,242 33x33] div bg=rgb(255, 255, 255) r=14px border=2px rgb(42, 23, 8)
+              [295,249 16x24] span font="Luckiest Guy" 22px w400 lh22px lsnormal color=rgb(107, 62, 31) text="2"
+    [21,411 64x64] div transform=matrix(1, 0, 0, 1, 1, 3)
+      [25,415 56x56] div
+        [25,415 56x56] div
+          [19,409 68x68] div opacity=0.6 transform=matrix(0.970296, -0.241922, 0.241922, 0.970296, 0, 0)
+            [19,409 68x68] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+            [38,435 34x34] div bg=rgb(255, 255, 255) r=14px border=2px rgb(42, 23, 8)
+              [47,441 17x24] span font="Luckiest Guy" 22px w400 lh22px lsnormal color=rgb(107, 62, 31) text="3"
+    [210,343 64x64] div transform=matrix(1, 0, 0, 1, -2, -1)
+      [214,347 56x56] div
+        [214,347 56x56] div
+          [214,347 56x56] div r=14px border=2px rgb(255, 248, 225)
+          [211,344 62x62] div transform=matrix(0.994522, 0.104528, -0.104528, 0.994522, 0, 0)
+            [211,344 62x62] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+            [226,369 31x31] div bg=rgb(255, 255, 255) r=14px border=2px rgb(42, 23, 8)
+              [234,374 14x23] span font="Luckiest Guy" 22px w400 lh22px lsnormal color=rgb(107, 62, 31) text="4"
+    [151,474 64x64] div transform=matrix(1, 0, 0, 1, 3, 2)
+      [155,478 56x56] div
+        [155,478 56x56] div
+          [155,478 56x56] div r=14px border=2px rgb(255, 248, 225)
+          [153,476 60x60] div transform=matrix(0.997564, -0.0697565, 0.0697565, 0.997564, 0, 0)
+            [153,476 60x60] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+            [169,500 30x30] div bg=rgb(255, 255, 255) r=14px border=2px rgb(42, 23, 8)
+              [177,505 13x23] span font="Luckiest Guy" 22px w400 lh22px lsnormal color=rgb(107, 62, 31) text="5"
+    [275,533 64x64] div transform=matrix(1, 0, 0, 1, -1, -3)
+      [279,537 56x56] div
+        [279,537 56x56] div
+          [275,533 65x65] div transform=matrix(0.984808, 0.173648, -0.173648, 0.984808, 0, 0)
+            [275,533 65x65] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [86,601 64x64] div transform=matrix(1, 0, 0, 1, 2, 1)
+      [90,605 56x56] div
+        [90,605 56x56] div
+          [90,605 56x56] div r=14px border=2px rgb(255, 248, 225)
+          [85,600 66x66] div transform=matrix(0.978148, -0.207912, 0.207912, 0.978148, 0, 0)
+            [85,600 66x66] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+            [103,625 33x33] div bg=rgb(255, 255, 255) r=14px border=2px rgb(42, 23, 8)
+              [112,632 15x24] span font="Luckiest Guy" 22px w400 lh22px lsnormal color=rgb(107, 62, 31) text="7"
+    [209,600 64x64] div transform=matrix(1, 0, 0, 1, -3, 0)
+      [213,604 56x56] div
+        [213,604 56x56] div
+          [213,604 56x56] div r=14px border=2px rgb(255, 248, 225)
+          [207,598 68x68] div transform=matrix(0.970296, 0.241922, -0.241922, 0.970296, 0, 0)
+            [207,598 68x68] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+            [222,624 34x34] div bg=rgb(255, 255, 255) r=14px border=2px rgb(42, 23, 8)
+              [230,630 18x24] span font="Luckiest Guy" 22px w400 lh22px lsnormal color=rgb(107, 62, 31) text="8"
+  [16,680 328x62] div bg=rgba(255, 248, 225, 0.25) r=20px border=3px rgb(42, 23, 8) shadow=rgb(42, 23, 8) 0px 0px 0px 0px opacity=0.75
+    [33,699 24x24] div
+      [33,699 24x24] div
+        [33,699 24x24] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [67,702 151x19] span font=Fredoka 16px w700 lh19.2px lsnormal color=rgb(42, 23, 8) text="Steal his banana"
+    [228,696 49x30] span bg=rgb(255, 210, 63) r=12px border=2px rgb(42, 23, 8) font=Fredoka 15px w700 lh15px lsnormal color=rgb(42, 23, 8) text="2"
+      [234,701 20x20] div
+        [234,701 20x20] div
+          [234,701 20x20] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
+    [286,705 13x13] span font=Fredoka 13px w600 lh13px lsnormal color=rgb(42, 23, 8) text="or"
+    [309,700 22x22] div
+      [309,700 22x22] div
+        [309,700 22x22] img src=data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A
