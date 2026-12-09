@@ -11,14 +11,14 @@
             android:strokeWidth="2"
             android:strokeLineCap="round"
             android:strokeLineJoin="round"
-            android:pathData="M22 36Q10 40 5 52 16 50 26 42Z"/>
+            android:pathData="M22 36Q10 40 5 52Q16 50 26 42Z"/>
         <path
             android:fillColor="#FFFFD23F"
             android:strokeColor="#FF2A1708"
             android:strokeWidth="2"
             android:strokeLineCap="round"
             android:strokeLineJoin="round"
-            android:pathData="M34 36Q46 40 51 52 40 50 30 42Z"/>
+            android:pathData="M34 36Q46 40 51 52Q40 50 30 42Z"/>
         <path
             android:fillColor="#FFE8B21F"
             android:strokeColor="#FF2A1708"
@@ -32,6 +32,6 @@
             android:strokeWidth="2.5"
             android:strokeLineCap="round"
             android:strokeLineJoin="round"
-            android:pathData="M8 18C12 44 44 44 48 16 40 32 16 34 8 18Z"/>
+            android:pathData="M8 18C12 44 44 44 48 16C40 32 16 34 8 18Z"/>
     </group>
 </vector>

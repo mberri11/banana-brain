@@ -3,10 +3,12 @@
     android:height="11dp"
     android:viewportWidth="16"
     android:viewportHeight="11">
-    <path
-        android:strokeColor="#FF6B3E1F"
-        android:strokeWidth="2"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M3.5 1.5L8 6 12.5 1.5"/>
+    <group>
+        <path
+            android:strokeColor="#FF6B3E1F"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M3.5 1.5L8 6L12.5 1.5"/>
+    </group>
 </vector>

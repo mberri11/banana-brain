@@ -62,23 +62,22 @@ class DrawableResolutionTest {
         }
     }
 
-    /**
-     * Kit defect, reported to Simo: the SVG → VectorDrawable export dropped <circle> elements, so
-     * these two files are an empty <group> (the framework refuses them: "no path defined"; Compose
-     * draws nothing). design/svg/ still has the circles. When the kit is fixed this list must be
-     * emptied, and this test fails until it is.
-     */
+    /** An empty vector inflates to nothing (framework: "no path defined"). Every file draws something. */
     @Test
-    fun onlyTheKnownKitDefectsHaveNoArtwork() {
-        val empty = resDrawable.listFiles().orEmpty()
-            .filter { it.extension == "xml" && "<vector" in it.readText() && "<path" !in it.readText() }
-            .map { it.name }
-            .toSet()
-        assertEquals(KNOWN_EMPTY_KIT_VECTORS, empty)
+    fun noVectorIsEmpty() {
+        val vectors = resDrawable.listFiles().orEmpty().filter { it.extension == "xml" && "<vector" in it.readText() }
+        assertTrue("no vectors found", vectors.isNotEmpty())
+        val empty = vectors.filter { "<path" !in it.readText() }.map { it.name }
+        assertTrue("Vectors without a path: $empty", empty.isEmpty())
     }
 
-    private companion object {
-        val KNOWN_EMPTY_KIT_VECTORS = setOf("cb_1_dot.xml", "cb_7_ring.xml")
+    /** design/svg is the art source (converted by tools/svg2vd.py): each SVG has its drawable. */
+    @Test
+    fun everyDesignSvgHasADrawable() {
+        val svgs = File("../design/svg").list().orEmpty().filter { it.endsWith(".svg") }
+        assertTrue("design/svg not found", svgs.isNotEmpty())
+        val missing = svgs.map { it.removeSuffix(".svg") }.filterNot { File(resDrawable, "$it.xml").isFile }
+        assertTrue("SVGs without a drawable: $missing", missing.isEmpty())
     }
 
     @Test
