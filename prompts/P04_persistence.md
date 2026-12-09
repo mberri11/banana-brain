@@ -1,10 +1,10 @@
 # P04 — Persistence
 Read: docs/LOGIC.md (data shapes / saved state section).
-Scope: `core/data`. Storage: DataStore (Settings, AdState, Unlocks) + Room (run_result, daily_state, ledger).
+Scope: `core/data`. Storage: DataStore (Settings, AdState, Unlocks = equippedOutfit only) + Room (run_result, daily_state, ledger). Owned modes and outfits are derived from unlock_* / outfit_* ledger rows.
 
 Do:
 1. Entities/DAOs/DataStore keys exactly as LOGIC — no extra fields unless the screens need them (list any you add).
-2. Ledger: insert-only; balance = SUM(amount). Spending = one transaction that checks balance ≥ cost, writes the entry and the unlock. Never negative.
+2. Ledger: insert-only; balance = SUM(amount). Spending = one transaction that checks balance ≥ cost, writes the entry. Never negative.
 3. Repositories exposing Flows; daily-open bonus once per local calendar day (injected Clock + ZoneId).
 4. Session counter: cold start or foreground after ≥ 30 min in background (ProcessLifecycleOwner).
 5. Reset progress (Settings) wipes Room + DataStore except consent and sound settings.
