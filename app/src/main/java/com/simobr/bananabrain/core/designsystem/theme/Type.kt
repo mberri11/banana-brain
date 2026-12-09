@@ -1,0 +1,161 @@
+package com.simobr.bananabrain.core.designsystem.theme
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.sp
+import com.simobr.bananabrain.R
+
+/** Luckiest Guy: display, buttons, tile numbers. One weight (400). */
+val LuckiestGuy = FontFamily(Font(R.font.luckiest_guy_regular, FontWeight.Normal))
+
+/** Fredoka: everything else. Static TTFs per weight; a missing weight would be synthesised silently. */
+val Fredoka = FontFamily(
+    Font(R.font.fredoka_regular, FontWeight.Normal),
+    Font(R.font.fredoka_medium, FontWeight.Medium),
+    Font(R.font.fredoka_semibold, FontWeight.SemiBold),
+    Font(R.font.fredoka_bold, FontWeight.Bold),
+)
+
+/**
+ * A family plus its natural line height in em: (hhea ascender − descender) / unitsPerEm of the
+ * TTF. FontResolutionTest checks these numbers against the TTFs.
+ */
+enum class TypeFace(val family: FontFamily, val naturalEm: Float?) {
+    /** Luckiest Guy: hhea 1440 / −608, unitsPerEm 2048 → 1.0 em. */
+    Luckiest(LuckiestGuy, naturalEm = 1.0f),
+    /** Fredoka (all four weights): hhea 974 / −236, unitsPerEm 1000 → 1.21 em. */
+    Fredoka(com.simobr.bananabrain.core.designsystem.theme.Fredoka, naturalEm = 1.21f),
+    /** Platform monospace (ad placeholder label only). Metrics vary by device. */
+    Mono(FontFamily.Monospace, naturalEm = null),
+}
+
+/*
+ * Line heights, fixed once here. Measured in LineHeightTest (Compose ui-text 1.13.1):
+ * - Compose never draws a line shorter than the font's natural height unless the style asks for
+ *   Mode.Tight; Trim.Both alone still rendered e.g. "chip" (15 sp) at 18.3 dp.
+ * - The default style (Proportional, Trim.Both) trims a single line back to the natural height
+ *   even when the token is taller ("displayL" 52 sp rendered 48 dp), so those styles get
+ *   Center + Trim.None: the CSS line box, half-leading above and below.
+ */
+
+/** Token line height below the font's natural height: Center, Trim.Both, Mode.Tight. */
+val TightLineHeight = LineHeightStyle(
+    alignment = LineHeightStyle.Alignment.Center,
+    trim = LineHeightStyle.Trim.Both,
+    mode = LineHeightStyle.Mode.Tight,
+)
+
+/** Token line height at or above the natural height: Center, no trim (CSS line box). */
+val TokenLineHeight = LineHeightStyle(
+    alignment = LineHeightStyle.Alignment.Center,
+    trim = LineHeightStyle.Trim.None,
+)
+
+/** True when [lineSp] is shorter than the natural line of [face] at [sizeSp]. */
+fun isBelowNatural(face: TypeFace, sizeSp: Float, lineSp: Float): Boolean =
+    face.naturalEm != null && lineSp < sizeSp * face.naturalEm
+
+/** The line-height style for a token: tight only below the natural height. */
+fun lineHeightStyleFor(face: TypeFace, sizeSp: Float, lineSp: Float): LineHeightStyle =
+    if (isBelowNatural(face, sizeSp, lineSp)) TightLineHeight else TokenLineHeight
+
+fun bananaTextStyle(
+    face: TypeFace,
+    sizeSp: Float,
+    weight: FontWeight,
+    lineSp: Float,
+    trackingSp: Float = 0f,
+): TextStyle = TextStyle(
+    fontFamily = face.family,
+    fontWeight = weight,
+    fontSize = sizeSp.sp,
+    lineHeight = lineSp.sp,
+    letterSpacing = trackingSp.sp,
+    platformStyle = PlatformTextStyle(includeFontPadding = false),
+    lineHeightStyle = lineHeightStyleFor(face, sizeSp, lineSp),
+)
+
+/**
+ * Type scale, exactly from TOKENS.md (sp, weight, line, tracking), then the component text
+ * styles of the Components board (CSS font shorthand, e.g. "600 15px/1" → 15 sp, line 15 sp).
+ */
+@Immutable
+data class BananaTypography(
+    // ---- Type scale (Tokens board) ----
+    val displayXl: TextStyle = bananaTextStyle(TypeFace.Luckiest, 96f, FontWeight.Normal, 96f),
+    val displayL: TextStyle = bananaTextStyle(TypeFace.Luckiest, 48f, FontWeight.Normal, 52f),
+    val headline: TextStyle = bananaTextStyle(TypeFace.Luckiest, 36f, FontWeight.Normal, 40f),
+    val buttonXl: TextStyle = bananaTextStyle(TypeFace.Luckiest, 40f, FontWeight.Normal, 44f, 0.5f),
+    val buttonL: TextStyle = bananaTextStyle(TypeFace.Luckiest, 28f, FontWeight.Normal, 32f, 0.5f),
+    val title: TextStyle = bananaTextStyle(TypeFace.Luckiest, 24f, FontWeight.Normal, 28f),
+    val tileNumber: TextStyle = bananaTextStyle(TypeFace.Luckiest, 22f, FontWeight.Normal, 22f),
+    val topAppBar: TextStyle = bananaTextStyle(TypeFace.Fredoka, 22f, FontWeight.SemiBold, 28f),
+    val bodyL: TextStyle = bananaTextStyle(TypeFace.Fredoka, 17f, FontWeight.Medium, 24f),
+    val body: TextStyle = bananaTextStyle(TypeFace.Fredoka, 15f, FontWeight.Normal, 22f),
+    val label: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.SemiBold, 20f, 0.1f),
+    val caption: TextStyle = bananaTextStyle(TypeFace.Fredoka, 13f, FontWeight.Medium, 18f, 0.2f),
+    val navLabel: TextStyle = bananaTextStyle(TypeFace.Fredoka, 12f, FontWeight.SemiBold, 16f, 0.4f),
+
+    // ---- Component text (Components board CSS) ----
+    /** Banana sticker, numbers 10+: Luckiest 18px/1. */
+    val tileNumberTwoDigit: TextStyle = bananaTextStyle(TypeFace.Luckiest, 18f, FontWeight.Normal, 18f),
+    /** Secondary button sub-label "Free · 2 of 5 today": 600 13px/1.1. */
+    val buttonSubLabel: TextStyle = bananaTextStyle(TypeFace.Fredoka, 13f, FontWeight.SemiBold, 14.3f),
+    /** "Loading ad…": 700 15px/1. */
+    val buttonLoading: TextStyle = bananaTextStyle(TypeFace.Fredoka, 15f, FontWeight.Bold, 15f),
+    /** Text button "Not now": 600 16px/1.2. */
+    val textButton: TextStyle = bananaTextStyle(TypeFace.Fredoka, 16f, FontWeight.SemiBold, 19.2f),
+    /** Peels chip count: 700 18px/1. */
+    val peelsCount: TextStyle = bananaTextStyle(TypeFace.Fredoka, 18f, FontWeight.Bold, 18f),
+    /** Mode chip: 600 15px/1. */
+    val chip: TextStyle = bananaTextStyle(TypeFace.Fredoka, 15f, FontWeight.SemiBold, 15f),
+    /** Power-up bar title: 700 16px/1.2. */
+    val powerUp: TextStyle = bananaTextStyle(TypeFace.Fredoka, 16f, FontWeight.Bold, 19.2f),
+    /** Cost pill "2": 700 15px/1. */
+    val costPill: TextStyle = bananaTextStyle(TypeFace.Fredoka, 15f, FontWeight.Bold, 15f),
+    /** Small 600 13px/1: "or", "Used this level", "Paused". */
+    val small: TextStyle = bananaTextStyle(TypeFace.Fredoka, 13f, FontWeight.SemiBold, 13f),
+    /** Timer seconds: 700 16px/1. */
+    val timerLabel: TextStyle = bananaTextStyle(TypeFace.Fredoka, 16f, FontWeight.Bold, 16f),
+    /** Nav label selected / unselected: 700 / 500 12px/1.33. */
+    val navSelected: TextStyle = bananaTextStyle(TypeFace.Fredoka, 12f, FontWeight.Bold, 16f),
+    val navUnselected: TextStyle = bananaTextStyle(TypeFace.Fredoka, 12f, FontWeight.Medium, 16f),
+    /** List row: title 500 16px/1.4, subtitle 400 14px/1.4. */
+    val listTitle: TextStyle = bananaTextStyle(TypeFace.Fredoka, 16f, FontWeight.Medium, 22.4f),
+    val listSubtitle: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.Normal, 19.6f),
+    /** Segmented control: 600 13px/1. */
+    val segment: TextStyle = bananaTextStyle(TypeFace.Fredoka, 13f, FontWeight.SemiBold, 13f),
+    /** Outfit card: name 600 13px/1.2, status / Wear 700 12px/1, price 700 13px/1. */
+    val outfitName: TextStyle = bananaTextStyle(TypeFace.Fredoka, 13f, FontWeight.SemiBold, 15.6f),
+    val outfitStatus: TextStyle = bananaTextStyle(TypeFace.Fredoka, 12f, FontWeight.Bold, 12f),
+    val outfitPrice: TextStyle = bananaTextStyle(TypeFace.Fredoka, 13f, FontWeight.Bold, 13f),
+    /** Speech bubble: 600 17px/1.3. */
+    val bubble: TextStyle = bananaTextStyle(TypeFace.Fredoka, 17f, FontWeight.SemiBold, 22.1f),
+    /** Snackbar: message 500 14px/1.4, action 700 14px/1. */
+    val snackbar: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.Medium, 19.6f),
+    val snackbarAction: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.Bold, 14f),
+    /** Ad placeholder: label mono 700 13px/1.2 +0.4px, caption 500 12px/1.35. */
+    val adLabel: TextStyle = bananaTextStyle(TypeFace.Mono, 13f, FontWeight.Bold, 15.6f, 0.4f),
+    val adCaption: TextStyle = bananaTextStyle(TypeFace.Fredoka, 12f, FontWeight.Medium, 16.2f),
+) {
+    /** Every style by name, for the line-height and font-resolution tests. */
+    fun all(): Map<String, TextStyle> = linkedMapOf(
+        "displayXl" to displayXl, "displayL" to displayL, "headline" to headline,
+        "buttonXl" to buttonXl, "buttonL" to buttonL, "title" to title, "tileNumber" to tileNumber,
+        "topAppBar" to topAppBar, "bodyL" to bodyL, "body" to body, "label" to label,
+        "caption" to caption, "navLabel" to navLabel,
+        "tileNumberTwoDigit" to tileNumberTwoDigit, "buttonSubLabel" to buttonSubLabel,
+        "buttonLoading" to buttonLoading, "textButton" to textButton, "peelsCount" to peelsCount,
+        "chip" to chip, "powerUp" to powerUp, "costPill" to costPill, "small" to small,
+        "timerLabel" to timerLabel, "navSelected" to navSelected, "navUnselected" to navUnselected,
+        "listTitle" to listTitle, "listSubtitle" to listSubtitle, "segment" to segment,
+        "outfitName" to outfitName, "outfitStatus" to outfitStatus, "outfitPrice" to outfitPrice,
+        "bubble" to bubble, "snackbar" to snackbar, "snackbarAction" to snackbarAction,
+        "adLabel" to adLabel, "adCaption" to adCaption,
+    )
+}
