@@ -131,7 +131,24 @@ android {
         getByName("test") {
             resources.directories.add(rootProject.file("tools/ref").path)
         }
+        // MigrationTestHelper reads the exported Room schemas from assets. Robolectric unit tests
+        // only see the debug variant's merged assets (test-source-set assets are not merged), so
+        // the schemas go into debug assets. Release never carries them.
+        getByName("debug") {
+            assets.directories.add(file("schemas").path)
+        }
     }
+}
+
+// Room exports every schema version to app/schemas/ (committed). Every schema change needs a migration.
+class RoomSchemaArgProvider(
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) val schemaDir: File,
+) : CommandLineArgumentProvider {
+    override fun asArguments(): Iterable<String> = listOf("room.schemaLocation=${schemaDir.path}")
+}
+
+ksp {
+    arg(RoomSchemaArgProvider(file("schemas").apply { mkdirs() }))
 }
 
 kotlin {
@@ -180,7 +197,7 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
-    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.datastore)
     implementation(libs.kotlinx.serialization.json)
 
     implementation(libs.androidx.glance.appwidget)
