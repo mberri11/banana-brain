@@ -3,6 +3,7 @@ package com.simobr.bananabrain.feature.play
 import com.simobr.bananabrain.core.designsystem.component.KikiPose
 import com.simobr.bananabrain.core.designsystem.component.PowerUpState
 import com.simobr.bananabrain.core.designsystem.component.TileState
+import com.simobr.bananabrain.core.designsystem.component.TileTransition
 import com.simobr.bananabrain.core.domain.Logic
 import com.simobr.bananabrain.core.domain.model.Mode
 import com.simobr.bananabrain.core.domain.run.FailCause
@@ -142,5 +143,36 @@ class PlayUiMapperTest {
         assertEquals(1, t.copy(leftMs = 1).tenthsLeft)
         assertEquals(0, t.copy(leftMs = 0).tenthsLeft)
         assertEquals(0.5f, t.copy(leftMs = 5_800).fraction, 1e-6f)
+    }
+
+    @Test
+    fun tileTransition_blitzFlips_stealRevealFadesOnlyOnItsLayout_elseSnaps() {
+        assertEquals(TileTransition.Snap, DesignBoard.memorize().toPlayUi(rules, extras).tileTransition)
+        assertEquals(TileTransition.Flip, DesignBoard.memorize(Mode.BLITZ).toPlayUi(rules, extras).tileTransition)
+        val stolen = DesignBoard.recall().copy(stealUsedThisLevel = true, stealRevealLeftMs = 500)
+        assertEquals(TileTransition.Fade, stolen.toPlayUi(rules, extras, stealRevealedHere = true).tileTransition)
+        // A replay after a fail keeps "used this level" but is a new layout: Blitz flips it again.
+        val replay = DesignBoard.memorize(Mode.BLITZ).copy(stealUsedThisLevel = true)
+        assertEquals(TileTransition.Flip, replay.toPlayUi(rules, extras, stealRevealedHere = false).tileTransition)
+    }
+
+    @Test
+    fun kikiChews_onlyWhileTheRecallTimerRuns() {
+        assertTrue(DesignBoard.recall().toPlayUi(rules, extras).kikiChewing)
+        assertFalse(DesignBoard.memorize().toPlayUi(rules, extras).kikiChewing)
+        assertFalse(DesignBoard.recall().copy(paused = true).toPlayUi(rules, extras).kikiChewing)
+        assertFalse(DesignBoard.recall().copy(stealSheetOpen = true).toPlayUi(rules, extras).kikiChewing)
+        assertFalse(DesignBoard.recall().copy(stealRevealLeftMs = 500, stealUsedThisLevel = true).toPlayUi(rules, extras).kikiChewing)
+        assertFalse(DesignBoard.levelClear().toPlayUi(rules, extras).kikiChewing)
+    }
+
+    @Test
+    fun theMapperNeverDrawsJustPeeled_soNoHiddenNumberShows() {
+        val states = listOf(DesignBoard.memorize(), DesignBoard.recall(), DesignBoard.levelClear(), DesignBoard.wrongTap())
+            .flatMap { run -> run.toPlayUi(rules, extras).tiles.map { it.state } }
+        assertFalse(TileState.JustPeeled in states)
+        // In recall only peeled tiles carry a sticker; the next one (4) stays hidden.
+        val recall = DesignBoard.recall().toPlayUi(rules, extras).tiles.associate { it.number to it.state }
+        assertEquals(TileState.Hidden, recall[4])
     }
 }

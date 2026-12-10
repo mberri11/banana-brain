@@ -13,19 +13,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -34,7 +40,10 @@ import com.simobr.bananabrain.core.designsystem.modifier.ChunkySurface
 import com.simobr.bananabrain.core.designsystem.modifier.rounded
 import com.simobr.bananabrain.core.designsystem.theme.BananaAlpha
 import com.simobr.bananabrain.core.designsystem.theme.BananaColors
+import com.simobr.bananabrain.core.designsystem.theme.BananaMotion
 import com.simobr.bananabrain.core.designsystem.theme.BananaTheme
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 
 /** Lives: [max] small bananas, the first [lives] full, the rest dashed outlines. */
 @Composable
@@ -100,6 +109,7 @@ fun TimerBar(
     low: () -> Boolean = { false },
     caption: String? = null,
     outfit: KikiOutfit = KikiOutfit.None,
+    chewing: Boolean = false,
 ) {
     val sizes = BananaTheme.sizes
     val type = BananaTheme.type
@@ -115,7 +125,18 @@ fun TimerBar(
             top = sizes.timerRowPaddingTop,
         ),
     ) {
-        KikiImage(pose, Modifier.size(sizes.timerKikiWidth, sizes.timerKikiHeight), outfit, contentDescription = null)
+        val chew = rememberChew(chewing, low)
+        KikiImage(
+            pose,
+            Modifier
+                .size(sizes.timerKikiWidth, sizes.timerKikiHeight)
+                .graphicsLayer {
+                    transformOrigin = TransformOrigin(CHEW_ORIGIN_X, CHEW_ORIGIN_Y)
+                    scaleY = if (chew.intValue == 1) BananaMotion.kikiChewSquash else 1f
+                },
+            outfit,
+            contentDescription = null,
+        )
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
@@ -159,6 +180,31 @@ fun TimerBar(
         TimerLabel(secondsLabel)
     }
 }
+
+/**
+ * 07 Kiki eats the banana: the single eating frame alternates with a squashed one, 240 ms a
+ * frame, 120 ms below 25 % (caption: chews faster, frame swap 120 ms). [low] is read once a
+ * frame swap, the frame only while drawing. Off when motion is reduced or the timer stops.
+ */
+@Composable
+private fun rememberChew(chewing: Boolean, low: () -> Boolean): MutableIntState {
+    val motion = BananaTheme.motion
+    val frame = remember { mutableIntStateOf(0) }
+    val currentLow by rememberUpdatedState(low)
+    LaunchedEffect(chewing, motion.kikiChew) {
+        frame.intValue = 0
+        if (!chewing || motion.kikiChew == 0) return@LaunchedEffect
+        while (isActive) {
+            delay((if (currentLow()) motion.kikiChewFast else motion.kikiChew).toLong())
+            frame.intValue = 1 - frame.intValue
+        }
+    }
+    return frame
+}
+
+/** Kiki chews from his feet: bottom centre of the art. */
+private const val CHEW_ORIGIN_X = 0.5f
+private const val CHEW_ORIGIN_Y = 1f
 
 @Composable
 private fun TimerLabel(secondsLabel: () -> String) {

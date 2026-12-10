@@ -192,7 +192,8 @@ data class BoardTile(val tile: Tile, val state: TileState) {
  * h / 7), tile = slot × .875, never below 48), cream 7 % with radius 20. A tile reacts on finger
  * DOWN; one finger at a time (a second finger is ignored until all are up); where turned touch
  * boxes overlap, the nearest tile centre wins. Deals with scale 0 → 1 + rotate to the angle,
- * 240 ms overshoot, 25 ms stagger in number order, whenever [dealKey] changes.
+ * 240 ms overshoot, 25 ms stagger in number order, whenever [dealKey] changes. [transition] says
+ * how tiles go between showing and hidden (23g flip, 10 steal fade).
  */
 @Composable
 fun BananaBoard(
@@ -203,6 +204,7 @@ fun BananaBoard(
     modifier: Modifier = Modifier,
     colourBlind: Boolean = false,
     inputEnabled: Boolean = true,
+    transition: TileTransition = TileTransition.Snap,
     fadeOut: Boolean = false,
 ) {
     val motion = BananaTheme.motion
@@ -291,6 +293,7 @@ fun BananaBoard(
                         rotationDegrees = t.rot.toFloat(),
                         colourBlind = colourBlind,
                         forcePressed = pressed == bt.number,
+                        transition = transition,
                     )
                 }
             }
@@ -323,10 +326,11 @@ fun LevelClearBanner(title: String, next: String, modifier: Modifier = Modifier)
         verticalArrangement = Arrangement.spacedBy(sizes.celebrateGap),
         modifier = modifier,
     ) {
-        Text(
+        OutlinedDisplayText(
             title,
             style = BananaTheme.type.celebrate,
             color = BananaColors.Banana,
+            outline = BananaTheme.textOutlines.celebrate,
             textAlign = TextAlign.Center,
             modifier = Modifier.graphicsLayer {
                 scaleX = scale.value

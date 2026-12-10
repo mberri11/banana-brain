@@ -5,6 +5,7 @@ import com.simobr.bananabrain.core.designsystem.component.KikiOutfit
 import com.simobr.bananabrain.core.designsystem.component.KikiPose
 import com.simobr.bananabrain.core.designsystem.component.PowerUpState
 import com.simobr.bananabrain.core.designsystem.component.TileState
+import com.simobr.bananabrain.core.designsystem.component.TileTransition
 import com.simobr.bananabrain.core.domain.model.Mode
 import com.simobr.bananabrain.core.domain.rules.RunRules
 import com.simobr.bananabrain.core.domain.run.FailCause
@@ -23,7 +24,11 @@ data class PlayExtras(
 private const val MS_PER_TENTH = 100L
 
 /** Pure: run state → what the play screen draws (06–10, 23d, 23g–i). */
-fun RunState.toPlayUi(rules: RunRules, extras: PlayExtras): PlayUiState = PlayUiState(
+/**
+ * [stealRevealedHere]: Steal was used on this very layout, so its reveal fades in and out (10). A
+ * replay after a fail keeps "used this level" but deals a new layout, which Blitz flips again.
+ */
+fun RunState.toPlayUi(rules: RunRules, extras: PlayExtras, stealRevealedHere: Boolean = false): PlayUiState = PlayUiState(
     mode = mode,
     n = n,
     lives = lives,
@@ -58,6 +63,13 @@ fun RunState.toPlayUi(rules: RunRules, extras: PlayExtras): PlayUiState = PlayUi
     colourBlind = extras.colourBlind,
     inputEnabled = !paused && !stealSheetOpen && !stealRevealing &&
         (phase == Phase.MEMORIZE || phase == Phase.RECALL),
+    // 10: the steal reveal fades in and out; 23g: Blitz flips its tiles to hidden; else at once.
+    tileTransition = when {
+        stealRevealedHere -> TileTransition.Fade
+        mode == Mode.BLITZ -> TileTransition.Flip
+        else -> TileTransition.Snap
+    },
+    kikiChewing = phase == Phase.RECALL && !paused && !stealSheetOpen && !stealRevealing,
 )
 
 /** Tile looks per LOGIC + captions; while paused the board is covered (nothing to peek at). */

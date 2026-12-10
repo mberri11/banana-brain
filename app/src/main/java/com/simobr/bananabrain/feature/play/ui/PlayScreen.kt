@@ -133,6 +133,7 @@ fun PlayScreen(
                     null -> null
                 },
                 outfit = state.outfit,
+                chewing = state.kikiChewing,
             )
             Box(
                 contentAlignment = Alignment.Center,
@@ -158,6 +159,7 @@ fun PlayScreen(
                     colourBlind = state.colourBlind,
                     inputEnabled = state.inputEnabled,
                     fadeOut = state.levelClear != null,
+                    transition = state.tileTransition,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = sizes.playFieldPaddingH),
@@ -270,7 +272,7 @@ private fun rememberTileWords(): (BoardTile) -> String {
             when (t.state) {
                 TileState.Showing -> String.format(showing, t.number)
                 TileState.Hidden -> hidden
-                TileState.Peeling, TileState.Peeled -> String.format(peeled, t.number)
+                TileState.JustPeeled, TileState.Peeling, TileState.Peeled -> String.format(peeled, t.number)
                 TileState.Wrong -> wrong
                 TileState.Missed -> String.format(missed, t.number)
             }
@@ -374,9 +376,10 @@ private fun LeaveRunDialog(leave: LeaveUi, actions: PlayActions) {
         DialogSurface {
             Column(
                 verticalArrangement = Arrangement.spacedBy(sizes.dialogGap),
+                // Spec 23d: 24 dp inside the 3 dp border (card 209 high, title at x51 y287).
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(sizes.dialogPadding),
+                    .padding(sizes.dialogPadding + BananaTheme.borders.thick),
             ) {
                 Text(stringResource(R.string.play_leave_title), style = type.dialogTitle, color = BananaColors.Ink)
                 Text(

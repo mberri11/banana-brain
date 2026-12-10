@@ -67,6 +67,22 @@ object BananaElevation {
     val small: Dp = 4.dp
 }
 
+/**
+ * Display text with an ink outline and a solid ink drop shadow (CSS `-webkit-text-stroke` +
+ * `text-shadow: 0 y 0`, no blur). The stroke is centred on the glyph edge and drawn over the fill.
+ */
+@Immutable
+data class TextOutline(val stroke: Dp, val shadowY: Dp)
+
+/** Outlined display text styles from design/source (BB Screens B–C). */
+@Immutable
+object BananaTextOutlines {
+    /** 08 "8 cleared!": -webkit-text-stroke 2px #2A1708; text-shadow 0 4px 0 #2A1708. */
+    val celebrate: TextOutline = TextOutline(stroke = 2.dp, shadowY = 4.dp)
+    /** 11 / 15 big numbers: -webkit-text-stroke 3px #2A1708; text-shadow 0 6px 0 #2A1708. */
+    val bigNumber: TextOutline = TextOutline(stroke = 3.dp, shadowY = 6.dp)
+}
+
 /** Ink outlines: 2–3 dp on all surfaces; 4 dp marks the equipped outfit. */
 @Immutable
 object BananaBorders {
@@ -138,7 +154,7 @@ data class BananaMotion(val reduced: Boolean = false) {
     val pillPulse: Int get() = d(1200)
 
     /** 07 peel: flaps 220 ms, sticker pop .8 → 1 120 ms, then alpha → 60 % 160 ms. */
-    val peelFlaps: Int get() = d(220)
+    val peelFlaps: Int get() = d(PEEL_FLAPS_MS)
     val stickerPop: Int get() = d(120)
     val peelFade: Int get() = d(160)
     val stickerPopFrom: Float get() = 0.8f
@@ -167,9 +183,33 @@ data class BananaMotion(val reduced: Boolean = false) {
     /** 23g Blitz: stickers flip to hidden 120 ms, all at once. */
     val blitzFlip: Int get() = d(120)
 
+    /** 10: on use, stickers show 0.8 s, fade in 100 ms / out 150 ms. */
+    val stealRevealIn: Int get() = d(100)
+    val stealRevealOut: Int get() = d(150)
+
+    /**
+     * 07 peel step 1 (23i tile 4): the tapped banana holds its sticker on the closed art for the
+     * 220 ms the flaps take, then the art swaps to the open flaps. A state, so it is held even
+     * when motion is reduced (P06: peels still show their states, without the motion).
+     */
+    val peelFlapsHold: Int get() = PEEL_FLAPS_MS
+
+    /**
+     * 07 Kiki chewing on the single eating frame: 120 ms per frame below 25 % (caption "chews
+     * faster (frame swap 120 ms)"), 2× that otherwise. 0 = no chewing (reduced motion).
+     */
+    val kikiChew: Int get() = d(KIKI_CHEW_FAST_MS * 2)
+    val kikiChewFast: Int get() = d(KIKI_CHEW_FAST_MS)
+
     private fun d(ms: Int) = if (reduced) 0 else ms
 
     companion object {
+        private const val PEEL_FLAPS_MS = 220
+        private const val KIKI_CHEW_FAST_MS = 120
+
+        /** The chew "frame": the eating art squashed to 95 % from its feet (no second frame exists). */
+        const val kikiChewSquash: Float = 0.95f
+
         val standard: Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
         val emphasizedDecelerate: Easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
         val emphasizedAccelerate: Easing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)

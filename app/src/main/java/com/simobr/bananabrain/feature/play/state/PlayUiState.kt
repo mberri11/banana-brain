@@ -5,6 +5,7 @@ import com.simobr.bananabrain.core.designsystem.component.BoardTile
 import com.simobr.bananabrain.core.designsystem.component.KikiOutfit
 import com.simobr.bananabrain.core.designsystem.component.KikiPose
 import com.simobr.bananabrain.core.designsystem.component.PowerUpState
+import com.simobr.bananabrain.core.designsystem.component.TileTransition
 import com.simobr.bananabrain.core.domain.model.Mode
 import com.simobr.bananabrain.core.domain.run.Phase
 import kotlin.math.ceil
@@ -67,6 +68,10 @@ data class PlayUiState(
     val leave: LeaveUi?,
     val colourBlind: Boolean,
     val inputEnabled: Boolean,
+    /** How tiles go between showing and hidden: 23g Blitz flip, 10 steal fade, else at once. */
+    val tileTransition: TileTransition = TileTransition.Snap,
+    /** Kiki chews while the recall timer runs (not paused, no sheet, no steal reveal). */
+    val kikiChewing: Boolean = false,
 )
 
 /**

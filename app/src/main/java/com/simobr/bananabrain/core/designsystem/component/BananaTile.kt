@@ -1,12 +1,8 @@
 package com.simobr.bananabrain.core.designsystem.component
 
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.core.animateFloatAsState
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -23,8 +19,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -41,14 +41,26 @@ import com.simobr.bananabrain.core.designsystem.theme.BananaAlpha
 import com.simobr.bananabrain.core.designsystem.theme.BananaColors
 import com.simobr.bananabrain.core.designsystem.theme.BananaMotion
 import com.simobr.bananabrain.core.designsystem.theme.BananaTheme
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
-/** Banana tile states (Components board "Banana tile · all states"). */
-enum class TileState { Showing, Hidden, Peeling, Peeled, Wrong, Missed }
+/**
+ * Banana tile states (Components board "Banana tile · all states"). [JustPeeled]: a correct tap's
+ * first step, the closed banana with its sticker at full opacity (23i tile 4, source state
+ * "showing"); a tile reaches it only on its way to [Peeled], so no hidden number ever shows.
+ */
+enum class TileState { Showing, Hidden, JustPeeled, Peeling, Peeled, Wrong, Missed }
 
-/** Tile art per state: peeling and peeled share the open-flaps art (peeled at 60 %). */
+/**
+ * How a tile goes between [TileState.Showing] and [TileState.Hidden]: [Flip] = 23g Blitz (rotationY
+ * 0 → 90 → 0, art swapped at 90°), [Fade] = 10 steal reveal (stickers fade in / out), [Snap] = at once.
+ */
+enum class TileTransition { Snap, Flip, Fade }
+
+/** Tile art per state: peeling and peeled share the open-flaps art (peeled at 60 %); just peeled is still closed. */
 @DrawableRes
 fun tileDrawable(state: TileState): Int = when (state) {
-    TileState.Showing -> R.drawable.tile_showing
+    TileState.Showing, TileState.JustPeeled -> R.drawable.tile_showing
     TileState.Hidden -> R.drawable.tile_hidden
     TileState.Peeling, TileState.Peeled -> R.drawable.tile_peeled
     TileState.Wrong -> R.drawable.tile_wrong
@@ -81,6 +93,7 @@ fun BananaTile(
     colourBlind: Boolean = false,
     contentDescription: String? = null,
     forcePressed: Boolean = false,
+    transition: TileTransition = TileTransition.Snap,
     onClick: (() -> Unit)? = null,
 ) {
     val sizes = BananaTheme.sizes
@@ -91,9 +104,7 @@ fun BananaTile(
         animationSpec = tween(BananaTheme.motion.press, easing = BananaMotion.standard),
         label = "tileScale",
     )
-    val sticker = state == TileState.Showing || state == TileState.Peeling ||
-        state == TileState.Peeled || state == TileState.Missed
-    val anim = rememberTileMotion(state)
+    val anim = rememberTileMotion(state, transition)
     val click = if (onClick != null) {
         Modifier.clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
     } else {
@@ -118,16 +129,21 @@ fun BananaTile(
                 .fillMaxSize()
                 .graphicsLayer {
                     rotationZ = rotationDegrees
+                    rotationY = anim.flip.value
                     alpha = anim.alpha.value
                     scaleX = anim.squashX.value
                     scaleY = anim.squashY.value
                     translationX = anim.shake.value * density
                 },
         ) {
-            // While a wrong tap squashes, the banana it was still shows; then the splat.
-            val art = if (state == TileState.Wrong && !anim.splatShown) TileState.Hidden else state
+            // While a wrong tap squashes, the banana it was still shows; then the splat. A flip,
+            // a fade-out or a peel's first step draw the art the tile is leaving.
+            val art = when {
+                state == TileState.Wrong && !anim.splatShown -> TileState.Hidden
+                else -> anim.artOverride ?: state
+            }
             BananaArt(tileDrawable(art), Modifier.fillMaxSize())
-            if (sticker) {
+            if (art.hasSticker()) {
                 Box(
                     Modifier.graphicsLayer {
                         scaleX = anim.sticker.value
@@ -140,9 +156,15 @@ fun BananaTile(
     }
 }
 
+private fun TileState.hasSticker(): Boolean =
+    this == TileState.Showing || this == TileState.JustPeeled || this == TileState.Peeling ||
+        this == TileState.Peeled || this == TileState.Missed
+
 /** Motion state of one tile; every value ends where the static state draws it. */
 private class TileMotion(initialAlpha: Float) {
     val alpha = Animatable(initialAlpha)
+    val flip = Animatable(0f)
+    var artOverride by mutableStateOf<TileState?>(null)
     val sticker = Animatable(1f)
     val stickerAlpha = Animatable(1f)
     val squashX = Animatable(1f)
@@ -152,27 +174,36 @@ private class TileMotion(initialAlpha: Float) {
 }
 
 /**
- * 07 peel: sticker pops .8 → 1, then the tile fades to 60 %. 09 wrong: squash, then the splat art
- * shakes ±6 dp × 3; missed stickers fade in. Reduced motion: every duration is 0, so the tile
- * jumps to the state it ends in.
+ * 07 peel (from hidden): the closed banana shows its sticker, popping .8 → 1, for the 220 ms the
+ * flaps take (23i tile 4); then the open-flaps art, fading to 60 %. 09 wrong: squash, then the
+ * splat art shakes ±6 dp × 3; missed stickers fade in. Showing ↔ hidden follows [transition]:
+ * 23g flip (rotationY 0 → 90, art swap, 90 → 0) or 10 steal reveal (sticker fade 100 / 150 ms).
+ * Reduced motion: every animation takes 0 ms; the peel's first step is still held.
  */
 @Composable
-private fun rememberTileMotion(state: TileState): TileMotion {
+private fun rememberTileMotion(state: TileState, transition: TileTransition): TileMotion {
     val motion = BananaTheme.motion
     val shakeDp = BananaTheme.sizes.splatShake.value
     val m = remember { TileMotion(if (state == TileState.Peeled) BananaAlpha.peeledTile else 1f) }
     var previous by remember { mutableStateOf(state) }
+    val currentTransition by rememberUpdatedState(transition)
     LaunchedEffect(state) {
         val from = previous
         previous = state
         val fresh = from != state
+        // A new state cancels whatever the last one was still doing.
+        m.artOverride = null
+        m.flip.snapTo(0f)
         when (state) {
-            TileState.Peeled -> if (fresh && from != TileState.Peeling) {
+            TileState.Peeled -> if (fresh && from != TileState.Peeling && from != TileState.JustPeeled) {
+                m.alpha.snapTo(1f)
+                m.artOverride = TileState.JustPeeled
                 launch {
                     m.sticker.snapTo(motion.stickerPopFrom)
                     m.sticker.animateTo(1f, tween(motion.stickerPop, easing = BananaMotion.emphasizedDecelerate))
                 }
-                m.alpha.animateTo(1f, tween(motion.stickerPop))
+                delay(motion.peelFlapsHold.toLong())
+                m.artOverride = null
                 m.alpha.animateTo(BananaAlpha.peeledTile, tween(motion.peelFade))
             } else if (fresh) {
                 m.alpha.animateTo(BananaAlpha.peeledTile, tween(motion.peelFade))
@@ -203,11 +234,36 @@ private fun rememberTileMotion(state: TileState): TileMotion {
                 m.stickerAlpha.snapTo(1f)
                 m.shake.snapTo(0f)
                 m.splatShown = true
+                val showToHide = fresh && from == TileState.Showing && state == TileState.Hidden
+                val hideToShow = fresh && from == TileState.Hidden && state == TileState.Showing
+                when {
+                    showToHide && currentTransition == TileTransition.Flip -> {
+                        val half = motion.blitzFlip / 2
+                        m.artOverride = TileState.Showing
+                        m.flip.animateTo(QUARTER_TURN, tween(half, easing = BananaMotion.standard))
+                        m.artOverride = null
+                        m.flip.snapTo(-QUARTER_TURN)
+                        m.flip.animateTo(0f, tween(half, easing = BananaMotion.standard))
+                    }
+                    showToHide && currentTransition == TileTransition.Fade -> {
+                        m.artOverride = TileState.Showing
+                        m.stickerAlpha.animateTo(0f, tween(motion.stealRevealOut))
+                        m.artOverride = null
+                        m.stickerAlpha.snapTo(1f)
+                    }
+                    hideToShow && currentTransition == TileTransition.Fade -> {
+                        m.stickerAlpha.snapTo(0f)
+                        m.stickerAlpha.animateTo(1f, tween(motion.stealRevealIn))
+                    }
+                }
             }
         }
     }
     return m
 }
+
+/** 90°: the flip's edge-on moment, where the number swaps for the banana. */
+private const val QUARTER_TURN = 90f
 
 @Composable
 private fun NumberSticker(number: Int, colourBlind: Boolean) {

@@ -92,11 +92,14 @@ class PlayScreenshotTest {
     @Test
     fun frame23h() = shoot("23h_reverse-memorize-tap-8-to-start", ui(DesignBoard.memorize(Mode.REVERSE)), total)
 
-    /** 1–3 peeled, 4 just peeled (sticker still up). */
+    /**
+     * Source 23i: tiles 1–3 "peeled", 4 "showing", 5–8 "hidden", cb on. In recall a number shows
+     * only once peeled, so this is 4's first peel step: [TileState.JustPeeled] (closed art + sticker).
+     */
     @Test
     fun frame23i() {
         val base = ui(DesignBoard.recall().copy(peeled = setOf(1, 2, 3, 4), expected = 5), DesignBoard.extras.copy(colourBlind = true))
-        val state = base.copy(tiles = base.tiles.map { if (it.number == 4) it.copy(state = TileState.Peeling) else it })
+        val state = base.copy(tiles = base.tiles.map { if (it.number == 4) it.copy(state = TileState.JustPeeled) else it })
         shoot("23i_colour-blind-assist-on-recall", state, 5_800)
     }
 }
