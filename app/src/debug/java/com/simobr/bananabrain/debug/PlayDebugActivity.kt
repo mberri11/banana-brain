@@ -9,11 +9,16 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.union
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -132,15 +137,18 @@ private fun BoxScope.DebugOverlay(state: PlayUiState, timer: () -> TimerSnapshot
             ((t.totalMs - t.leftMs) / MS_PER_TENTH) to (t.totalMs / MS_PER_TENTH)
         }
     }
-    Column(
-        verticalArrangement = Arrangement.spacedBy(spacing.s4),
-        horizontalAlignment = Alignment.End,
+    // Top-left, right under the header (status bar + 4 + 48 + 4 dp): the strip above Kiki's timer
+    // row holds no button. Not in the status-bar band (the system clock draws over it), not at the
+    // bottom (the Steal bar).
+    val sizes = BananaTheme.sizes
+    Box(
         modifier = Modifier
-            .align(Alignment.BottomEnd)
-            .safeDrawingPadding()
-            .padding(spacing.s8)
-            .background(BananaColors.Ink.copy(alpha = OVERLAY_ALPHA))
-            .padding(spacing.s4),
+            .align(Alignment.TopStart)
+            .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)))
+            .padding(
+                start = sizes.playHeaderPaddingH,
+                top = sizes.playHeaderPaddingTop + sizes.playHeaderHeight + sizes.playHeaderPaddingBottom,
+            ),
     ) {
         Text(
             stringResource(
@@ -152,6 +160,10 @@ private fun BoxScope.DebugOverlay(state: PlayUiState, timer: () -> TimerSnapshot
             ),
             style = BananaTheme.type.caption,
             color = BananaColors.Cream,
+            maxLines = 1,
+            modifier = Modifier
+                .background(BananaColors.Ink)
+                .padding(horizontal = spacing.s4),
         )
     }
 }
@@ -161,4 +173,3 @@ private const val NANOS_PER_S = 1_000_000_000.0
 private const val LATE_FACTOR = 1.5
 private const val MS_PER_TENTH = 100L
 private const val TENTHS = 10.0
-private const val OVERLAY_ALPHA = 0.7f
