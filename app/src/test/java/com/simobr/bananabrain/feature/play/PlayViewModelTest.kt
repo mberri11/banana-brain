@@ -339,12 +339,13 @@ class PlayViewModelTest {
         assertEquals(10, ui(vm).n)
         assertEquals(Phase.MEMORIZE, ui(vm).phase)
         assertEquals(MusicScene.BOARD, scenes.last())
-        // beat_kiki is written with the run, not before.
-        assertTrue(runBlocking { env.ledger.all() }.none { it.reason == "beat_kiki_endless" })
+        // +5 beat_kiki was written when 12 showed, before any run end (no RunResult yet).
+        assertEquals(listOf(5 to "beat_kiki_endless"), runBlocking { env.ledger.all() }.map { it.amount to it.reason })
+        assertTrue(runBlocking { env.runs.results.first() }.isEmpty())
     }
 
     @Test
-    fun runEnd_after12_writesResult_newBest_andBeatKikiOnce_inOnePlace() {
+    fun runEnd_after12_writesResult_andNewBest_beatKikiAlreadyThere_once() {
         val vm = vm(n = 9)
         tapInOrder(vm, 1..9)
         frames(vm, 600)
@@ -355,7 +356,7 @@ class PlayViewModelTest {
         vm.onGameOverHome()
         awaitExit()
         val rows = runBlocking { env.ledger.all() }.map { it.amount to it.reason }
-        assertEquals(listOf(1 to "new_best", 5 to "beat_kiki_endless"), rows)
+        assertEquals(listOf(5 to "beat_kiki_endless", 1 to "new_best"), rows)
         assertEquals(9, runBlocking { env.runs.best(Mode.ENDLESS) })
         // 11c counter: one game over counted (no interstitial: none loaded, first session).
         assertEquals(1, runBlocking { env.adState.adState.first() }.gameOversSinceInterstitial)
@@ -364,7 +365,7 @@ class PlayViewModelTest {
     @Test
     fun kikiDrops_notAgain_whenTheLedgerHasTheRow() {
         runBlocking {
-            env.recorder.record(RunEnd(RunResult(Mode.ENDLESS, 9, 1, 0, "2026-12-09"), newBest = false, firstKikiWin = true))
+            env.recorder.recordKikiWin(Mode.ENDLESS)
         }
         val vm = vm(n = 9)
         tapInOrder(vm, 1..9)

@@ -272,7 +272,7 @@ class RunReducer(private val rules: RunRules, private val seeds: SeedSource) {
             livesLeft = s.lives,
             dateIso = dateIso,
         )
-        val end = RunEnd(result, newBest = s.isNewBest, firstKikiWin = s.kikiBeatenThisRun)
+        val end = RunEnd(result, newBest = s.isNewBest)
         return RunStep(s.copy(ended = true), listOf(RunEffect.RunEnded(end), RunEffect.InterstitialCheck(s.mode)))
     }
 

@@ -344,26 +344,15 @@ class RunReducerTest {
     }
 
     @Test
-    fun kikiDrops_theRunEndCarriesTheFirstWin_leaveAsWellAsGameOver() {
+    fun kikiDrops_onceInARun_theRunEndCarriesOnlyResultAndNewBest() {
         val nine = reducer.clearBoardOnly(start(startN = 9).state)
         val twelve = reducer.reduce(nine, Tick(600)).state
         assertTrue(twelve.kikiBeatenThisRun)
         val ten = reducer.reduce(twelve, RunEvent.KeepGoing).state
         val left = reducer.reduce(reducer.reduce(ten, RunEvent.Pause).state, RunEvent.Leave("2026-12-10"))
-        assertTrue(left.effects.filterIsInstance<RunEffect.RunEnded>().single().end.firstKikiWin)
+        assertEquals(RunEnd(RunResult(Mode.ENDLESS, 9, ten.durationMs, ten.lives, "2026-12-10"), newBest = true), left.effects.filterIsInstance<RunEffect.RunEnded>().single().end)
         val over = reducer.reduce(gameOverFrom(ten), RunEvent.Finish("2026-12-10"))
-        val end = over.effects.filterIsInstance<RunEffect.RunEnded>().single().end
-        assertTrue(end.firstKikiWin)
-        assertEquals(9, end.result.score)
-    }
-
-    @Test
-    fun noKikiWin_inTheRunEnd_whenBeatenBefore() {
-        val nine = reducer.clearBoardOnly(start(startN = 9, kikiBeatenBefore = true).state)
-        val ten = reducer.reduce(nine, Tick(600)).state
-        val end = reducer.reduce(gameOverFrom(ten), RunEvent.Finish("2026-12-10")).effects
-            .filterIsInstance<RunEffect.RunEnded>().single().end
-        assertFalse(end.firstKikiWin)
+        assertEquals(9, over.effects.filterIsInstance<RunEffect.RunEnded>().single().end.result.score)
     }
 
     @Test
@@ -484,7 +473,7 @@ class RunReducerTest {
         val step = reducer.reduce(s, RunEvent.Finish("2026-12-09"))
         assertEquals(
             listOf(
-                RunEffect.RunEnded(RunEnd(RunResult(Mode.ENDLESS, 4, s.durationMs, 0, "2026-12-09"), newBest = true, firstKikiWin = false)),
+                RunEffect.RunEnded(RunEnd(RunResult(Mode.ENDLESS, 4, s.durationMs, 0, "2026-12-09"), newBest = true)),
                 RunEffect.InterstitialCheck(Mode.ENDLESS),
             ),
             step.effects,
@@ -537,7 +526,7 @@ class RunReducerTest {
         val step = reducer.reduce(s, RunEvent.Leave("2026-12-09"))
         assertEquals(
             listOf(
-                RunEffect.RunEnded(RunEnd(RunResult(Mode.ENDLESS, 4, s.durationMs, 3, "2026-12-09"), newBest = true, firstKikiWin = false)),
+                RunEffect.RunEnded(RunEnd(RunResult(Mode.ENDLESS, 4, s.durationMs, 3, "2026-12-09"), newBest = true)),
                 RunEffect.InterstitialCheck(Mode.ENDLESS),
             ),
             step.effects,

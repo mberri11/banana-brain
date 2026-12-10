@@ -51,7 +51,7 @@ class LedgerRepositoryTest {
     fun balance_isTheSumOfTheRows() = runBlocking {
         assertEquals(0, ledger.balance.first())
         ledger.grantDailyOpenIfDue() // +2
-        env.recorder.record(RunEnd(RunResult(Mode.ENDLESS, 9, 1, 0, "2026-12-09"), newBest = false, firstKikiWin = true)) // +5
+        env.recorder.recordKikiWin(Mode.ENDLESS) // +5
         ledger.earnDailyComplete() // +3
         ledger.spend(Purchase.Steal) // −2
         assertEquals(8, ledger.balance.first())

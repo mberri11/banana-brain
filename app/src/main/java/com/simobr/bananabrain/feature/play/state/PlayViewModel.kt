@@ -19,7 +19,6 @@ import com.simobr.bananabrain.core.data.repo.SettingsRepository
 import com.simobr.bananabrain.core.data.repo.UnlocksRepository
 import com.simobr.bananabrain.core.designsystem.component.KikiOutfit
 import com.simobr.bananabrain.core.designsystem.theme.BananaMotion
-import com.simobr.bananabrain.core.domain.economy.LedgerReason
 import com.simobr.bananabrain.core.domain.economy.Purchase
 import com.simobr.bananabrain.core.domain.economy.SpendOutcome
 import com.simobr.bananabrain.core.domain.model.Mode
@@ -40,6 +39,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -50,6 +50,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Clock
 import com.simobr.bananabrain.core.haptics.HapticKind as DeviceHaptic
 
@@ -135,7 +136,7 @@ class PlayViewModel @AssistedInject constructor(
     private fun start() {
         viewModelScope.launch {
             val previousBest = runs.best(args.mode)
-            val beaten = ledger.all().any { it.reason == LedgerReason.beatKiki(args.mode) }
+            val beaten = recorder.kikiBeaten(args.mode)
             val startN = args.startN?.coerceIn(1, rules.run.nMax) ?: rules.run.startN
             stealRevealSeed = null
             pendingNanos = 0L
@@ -336,7 +337,11 @@ class PlayViewModel @AssistedInject constructor(
             RunEffect.LifeLost, RunEffect.KikiLaughs -> Unit // drawn from the state
             is RunEffect.LevelCleared -> feedback.event(sound = Sfx.CLEAR)
             RunEffect.StealRevealed -> feedback.event(sound = Sfx.STEAL)
-            is RunEffect.KikiDrops -> kikiDropsTimeline()
+            is RunEffect.KikiDrops -> {
+                // +5 now, in its own transaction; not cancelled if the screen goes away meanwhile.
+                viewModelScope.launch { withContext(NonCancellable) { recorder.recordKikiWin(e.mode) } }
+                kikiDropsTimeline()
+            }
             RunEffect.GameOver -> gameOverTimeline(after.isNewBest)
             // Written by endRun(), with the interstitial check that follows them.
             is RunEffect.RunEnded, is RunEffect.InterstitialCheck -> Unit

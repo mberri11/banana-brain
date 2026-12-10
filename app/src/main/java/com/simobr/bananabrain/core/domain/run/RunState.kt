@@ -59,11 +59,11 @@ data class RunState(
 }
 
 /**
- * What a finished run writes (P07, one transaction): the RunResult, +1 new_best when [newBest]
- * (at most once per run), and +5 beat_kiki_{mode} when [firstKikiWin] (first clear of N = 9
- * in this mode; the ledger row is the only record of it).
+ * What a finished run writes (P07, one transaction): the RunResult and +1 new_best when
+ * [newBest] (at most once per run). beat_kiki_{mode} is not here: it is written the moment 12
+ * shows ([RunEffect.KikiDrops]), so a killed app can never lose it or show 12 twice.
  */
-data class RunEnd(val result: RunResult, val newBest: Boolean, val firstKikiWin: Boolean)
+data class RunEnd(val result: RunResult, val newBest: Boolean)
 
 data class RunStep(val state: RunState, val effects: List<RunEffect> = emptyList())
 
@@ -105,7 +105,10 @@ sealed interface RunEffect {
     data class LevelCleared(val n: Int) : RunEffect
     data object StealRevealed : RunEffect
 
-    /** First clear of N = kikiLine in this mode: +5 peels, ledger beat_kiki_{mode}. */
+    /**
+     * First clear of N = kikiLine in this mode: 12 shows, and +5 beat_kiki_{mode} is written now,
+     * in its own transaction (not at run end).
+     */
     data class KikiDrops(val mode: Mode) : RunEffect
     data object KikiLaughs : RunEffect
     data object GameOver : RunEffect
