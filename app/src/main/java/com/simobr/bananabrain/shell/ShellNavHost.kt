@@ -1,17 +1,8 @@
 package com.simobr.bananabrain.shell
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
@@ -24,10 +15,10 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.toRoute
 import com.simobr.bananabrain.R
 import com.simobr.bananabrain.core.audio.MusicScene
-import com.simobr.bananabrain.core.designsystem.component.BananaSwitch
-import com.simobr.bananabrain.core.designsystem.theme.BananaColors
-import com.simobr.bananabrain.core.designsystem.theme.BananaTheme
 import com.simobr.bananabrain.core.domain.model.Mode
+import com.simobr.bananabrain.feature.play.state.PlayExit
+import com.simobr.bananabrain.feature.play.state.PlayRoute
+import com.simobr.bananabrain.feature.play.ui.PlayDestination
 
 /** Peels shown on placeholder chips until the real screens read the ledger. */
 private const val PLACEHOLDER_PEELS = 0
@@ -40,7 +31,13 @@ private val dialogProps = DialogProperties(usePlatformDefaultWidth = false, deco
  * predictive back-to-home animation plays).
  */
 @Composable
-fun ShellNavHost(navController: NavHostController, leaveApp: () -> Unit, modifier: Modifier = Modifier) {
+fun ShellNavHost(
+    navController: NavHostController,
+    leaveApp: () -> Unit,
+    modifier: Modifier = Modifier,
+    playContent: @Composable (route: PlayRoute, onExit: (PlayExit) -> Unit, onShown: () -> Unit) -> Unit =
+        { route, onExit, onShown -> PlayDestination(route, onExit, onShown) },
+) {
     val nav = navController
     NavHost(nav, startDestination = Routes.Home, modifier = modifier) {
         // ---- 01–03 first run -------------------------------------------------------------------
@@ -86,7 +83,7 @@ fun ShellNavHost(navController: NavHostController, leaveApp: () -> Unit, modifie
                 topBar = { PeelsTopBar(PLACEHOLDER_PEELS, { nav.navigate(Routes.PeelsSheet) }, { nav.navigate(Routes.Settings) }) },
                 bottomBar = { TabsBar(Tab.PLAY) { nav.goTab(it) } },
             ) {
-                GoButton("06", stringResource(R.string.btn_peel)) { nav.navigate(Routes.Play(Mode.ENDLESS)) }
+                GoButton("06", stringResource(R.string.btn_peel)) { nav.navigate(PlayRoute(Mode.ENDLESS)) }
                 GoButton("14", stringResource(R.string.mode_daily)) { nav.navigate(Routes.DailyIntro) }
                 GoButton("23b", stringResource(R.string.screen_23b)) { nav.navigate(Routes.DailyDone) }
                 GoButton("19a", stringResource(R.string.screen_19, stringResource(R.string.mode_blitz))) {
@@ -95,8 +92,8 @@ fun ShellNavHost(navController: NavHostController, leaveApp: () -> Unit, modifie
                 GoButton("19a", stringResource(R.string.screen_19, stringResource(R.string.mode_reverse))) {
                     nav.navigate(Routes.ModeUnlock(Mode.REVERSE))
                 }
-                GoButton("23g", stringResource(R.string.mode_blitz)) { nav.navigate(Routes.Play(Mode.BLITZ)) }
-                GoButton("23h", stringResource(R.string.mode_reverse)) { nav.navigate(Routes.Play(Mode.REVERSE)) }
+                GoButton("23g", stringResource(R.string.mode_blitz)) { nav.navigate(PlayRoute(Mode.BLITZ)) }
+                GoButton("23h", stringResource(R.string.mode_reverse)) { nav.navigate(PlayRoute(Mode.REVERSE)) }
             }
         }
         composable<Routes.Records> {
@@ -138,45 +135,20 @@ fun ShellNavHost(navController: NavHostController, leaveApp: () -> Unit, modifie
         }
 
         // ---- 06–12 a run ---------------------------------------------------------------------
-        composable<Routes.Play> { entry ->
-            val mode = entry.toRoute<Routes.Play>().mode
-            var freshRun by rememberSaveable { mutableStateOf(false) }
-            // Back opens 23d unless nothing would be lost (then straight Home). No back preview here.
-            BackHandler { if (freshRun) nav.goHome() else nav.navigate(Routes.LeaveRun) }
-            val id = when (mode) {
-                Mode.BLITZ -> "06–09 · 23g"
-                Mode.REVERSE -> "06–09 · 23h"
-                else -> "06–09"
-            }
-            Placeholder(id, stringResource(R.string.screen_06, modeName(mode)), stringResource(R.string.back_leave_run), MusicScene.BOARD) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(stringResource(R.string.btn_fresh_run), style = BananaTheme.type.body, color = BananaColors.Ink)
-                    BananaSwitch(checked = freshRun, onCheckedChange = { freshRun = it })
-                }
-                GoButton("10", stringResource(R.string.btn_steal)) { nav.navigate(Routes.StealSheet) }
-                GoButton("23d", stringResource(R.string.btn_pause)) { nav.navigate(Routes.LeaveRun) }
-                GoButton("11", stringResource(R.string.btn_lives_out)) {
-                    nav.navigate(Routes.GameOver(mode)) { popUpTo<Routes.Play> { inclusive = true } }
-                }
-                GoButton("12", stringResource(R.string.btn_clear_9)) { nav.navigate(Routes.KikiDrops(mode)) }
-            }
-        }
-        dialog<Routes.StealSheet>(dialogProperties = dialogProps) {
-            DialogPlaceholder("10", stringResource(R.string.screen_10), stringResource(R.string.back_close_sheet), overPlay = true) {
-                GoButton("07", stringResource(R.string.btn_use_2_peels)) { nav.popBackStack() }
-                GoButton("07", stringResource(R.string.btn_watch_ad)) { nav.popBackStack() }
-                GoButton("07", stringResource(R.string.btn_not_now)) { nav.popBackStack() }
-            }
-        }
-        dialog<Routes.LeaveRun>(dialogProperties = dialogProps) {
-            DialogPlaceholder("23d", stringResource(R.string.screen_23d), stringResource(R.string.back_close), overPlay = true) {
-                GoButton("05", stringResource(R.string.btn_leave)) { nav.goHome() }
-                GoButton("06", stringResource(R.string.btn_keep_playing)) { nav.popBackStack() }
-            }
+        composable<PlayRoute> { entry ->
+            val feedback = LocalFeedback.current
+            playContent(
+                entry.toRoute<PlayRoute>(),
+                { exit ->
+                    when (exit) {
+                        PlayExit.Home -> nav.goHome()
+                        is PlayExit.GameOver ->
+                            nav.navigate(Routes.GameOver(exit.mode)) { popUpTo<PlayRoute> { inclusive = true } }
+                        is PlayExit.KikiDrops -> nav.navigate(Routes.KikiDrops(exit.mode))
+                    }
+                },
+                { feedback.setMusicScene(MusicScene.BOARD) },
+            )
         }
         composable<Routes.GameOver> { entry ->
             val mode = entry.toRoute<Routes.GameOver>().mode
@@ -184,11 +156,11 @@ fun ShellNavHost(navController: NavHostController, leaveApp: () -> Unit, modifie
             Placeholder("11a / 11b", stringResource(R.string.screen_11, modeName(mode)), stringResource(R.string.back_save_home), MusicScene.MENU) {
                 if (mode != Mode.DAILY) {
                     GoButton("06", stringResource(R.string.btn_second_chance)) {
-                        nav.navigate(Routes.Play(mode)) { popUpTo<Routes.GameOver> { inclusive = true } }
+                        nav.navigate(PlayRoute(mode)) { popUpTo<Routes.GameOver> { inclusive = true } }
                     }
                 }
                 GoButton("06", stringResource(R.string.btn_play_again)) {
-                    nav.navigate(Routes.Play(mode)) { popUpTo<Routes.GameOver> { inclusive = true } }
+                    nav.navigate(PlayRoute(mode)) { popUpTo<Routes.GameOver> { inclusive = true } }
                 }
                 GoButton("05", stringResource(R.string.btn_home)) { nav.goHome() }
             }
@@ -257,7 +229,7 @@ fun ShellNavHost(navController: NavHostController, leaveApp: () -> Unit, modifie
             ) {
                 GoButton("13", stringResource(R.string.btn_share_result)) {}
                 GoButton("06", stringResource(R.string.btn_play_endless)) {
-                    nav.navigate(Routes.Play(Mode.ENDLESS)) { popUpTo<Routes.DailyDone> { inclusive = true } }
+                    nav.navigate(PlayRoute(Mode.ENDLESS)) { popUpTo<Routes.DailyDone> { inclusive = true } }
                 }
             }
         }
@@ -354,9 +326,9 @@ private fun NavController.keepGoing(mode: Mode) {
         navigate(Routes.DailyResult) {
             if (dailyBelow) popUpTo<Routes.DailyPlay> { inclusive = true } else popUpTo<Routes.KikiDrops> { inclusive = true }
         }
-    } else if (previousBackStackEntry?.destination?.hasRoute(Routes.Play::class) == true) {
+    } else if (previousBackStackEntry?.destination?.hasRoute(PlayRoute::class) == true) {
         popBackStack()
     } else {
-        navigate(Routes.Play(mode)) { popUpTo<Routes.KikiDrops> { inclusive = true } }
+        navigate(PlayRoute(mode)) { popUpTo<Routes.KikiDrops> { inclusive = true } }
     }
 }

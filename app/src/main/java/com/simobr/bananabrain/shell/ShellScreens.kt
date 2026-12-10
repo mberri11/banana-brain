@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.navigation.NavController
 import com.simobr.bananabrain.R
 import com.simobr.bananabrain.core.domain.model.Mode
+import com.simobr.bananabrain.feature.play.state.PlayRoute
 
 /**
  * One way into a route: its screen ID and the routes navigated from Home to reach it, so a sheet
@@ -19,13 +20,11 @@ object ShellScreens {
         ScreenEntry("02b", "02b", R.string.screen_02b, listOf(Routes.Onboarding, Routes.TutorialTap1, Routes.TutorialNext)),
         ScreenEntry("03", "03", R.string.screen_03, listOf(Routes.Onboarding, Routes.TutorialTap1, Routes.AdsExplainer)),
         ScreenEntry("05", "05", R.string.screen_05, emptyList()),
-        ScreenEntry("06", "06–09", R.string.mode_endless, listOf(Routes.Play(Mode.ENDLESS))),
-        ScreenEntry("23g", "23g", R.string.mode_blitz, listOf(Routes.Play(Mode.BLITZ))),
-        ScreenEntry("23h", "23h", R.string.mode_reverse, listOf(Routes.Play(Mode.REVERSE))),
-        ScreenEntry("10", "10", R.string.screen_10, listOf(Routes.Play(Mode.ENDLESS), Routes.StealSheet)),
-        ScreenEntry("23d", "23d", R.string.screen_23d, listOf(Routes.Play(Mode.ENDLESS), Routes.LeaveRun)),
+        ScreenEntry("06", "06–09", R.string.mode_endless, listOf(PlayRoute(Mode.ENDLESS))),
+        ScreenEntry("23g", "23g", R.string.mode_blitz, listOf(PlayRoute(Mode.BLITZ))),
+        ScreenEntry("23h", "23h", R.string.mode_reverse, listOf(PlayRoute(Mode.REVERSE))),
         ScreenEntry("11", "11a / 11b", R.string.mode_endless, listOf(Routes.GameOver(Mode.ENDLESS))),
-        ScreenEntry("12", "12", R.string.mode_endless, listOf(Routes.Play(Mode.ENDLESS), Routes.KikiDrops(Mode.ENDLESS))),
+        ScreenEntry("12", "12", R.string.mode_endless, listOf(PlayRoute(Mode.ENDLESS), Routes.KikiDrops(Mode.ENDLESS))),
         ScreenEntry("14", "14", R.string.screen_14, listOf(Routes.DailyIntro)),
         ScreenEntry("14p", "14 · play", R.string.screen_14_play, listOf(Routes.DailyPlay)),
         ScreenEntry("14l", "14 · leave", R.string.screen_14_leave, listOf(Routes.DailyPlay, Routes.LeaveDaily)),
