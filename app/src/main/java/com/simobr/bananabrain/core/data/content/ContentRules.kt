@@ -32,6 +32,9 @@ fun BananaContent.toGameRules(): GameRules {
             levelClearMs = LogicOnly.LEVEL_CLEAR_MS,
             failRevealMs = LogicOnly.FAIL_REVEAL_MS,
             dailyBoards = requireNotNull(mode(Mode.DAILY).boards) { "DAILY.boards" },
+            pinkBelowFraction = timer.pinkBelowFraction,
+            nervousFromN = nervousFromN,
+            touchDp = grid.touchDp,
         ),
         economy = EconomyRules(
             dailyOpen = ledger.dailyOpen,
