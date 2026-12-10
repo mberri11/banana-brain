@@ -1,0 +1,88 @@
+package com.simobr.bananabrain.feature.play.state
+
+import androidx.compose.runtime.Immutable
+import com.simobr.bananabrain.core.designsystem.component.BoardTile
+import com.simobr.bananabrain.core.designsystem.component.KikiOutfit
+import com.simobr.bananabrain.core.designsystem.component.KikiPose
+import com.simobr.bananabrain.core.designsystem.component.PowerUpState
+import com.simobr.bananabrain.core.domain.model.Mode
+import com.simobr.bananabrain.core.domain.run.Phase
+import kotlin.math.ceil
+
+/** The pill under the timer (06, 09, 23g, 23h). */
+sealed interface PillUi {
+    /** 06 / 23h "Tap 1 to start" / "Tap 8 to start" (cream, pulsing). */
+    data class TapToStart(val number: Int) : PillUi
+
+    /** 23g "Watch! 0.6 s" (banana). [tenths] = flash length in tenths of a second. */
+    data class Watch(val tenths: Int) : PillUi
+
+    /** 09 "Wrong banana! Same 8, new layout." (banana). [lastLife]: no replay follows. */
+    data class WrongTap(val n: Int, val lastLife: Boolean) : PillUi
+
+    /** 09 timeout: "Kiki ate it all!" (banana). */
+    data object TimeUp : PillUi
+}
+
+/** Words over the timer bar. */
+enum class TimerCaption { StartsWhenTheyHide, Paused }
+
+/** 08: "8 cleared!" and "Next: 9. That's Kiki's number." */
+data class LevelClearUi(val n: Int, val next: Int, val nextIsKikisNumber: Boolean)
+
+/** Rewarded ad offer on the Steal sheet. Ads arrive in P12; until then there is none. */
+sealed interface AdOfferUi {
+    data class Available(val usedToday: Int, val perDay: Int) : AdOfferUi
+    data object Unavailable : AdOfferUi
+}
+
+/** 10 Steal his banana sheet. [revealTenths]: "again for 0.8 s" (content steal.revealS). */
+data class StealSheetUi(val cost: Int, val balance: Int, val ad: AdOfferUi, val revealTenths: Int) {
+    val canPay: Boolean get() = balance >= cost
+}
+
+/** 23d "Leave this run?": "You're on level 8. Leaving ends the run with a score of 7." */
+data class LeaveUi(val level: Int, val score: Int)
+
+@Immutable
+data class PlayUiState(
+    val mode: Mode,
+    val n: Int,
+    val lives: Int,
+    val maxLives: Int,
+    val phase: Phase,
+    /** Changes with every new layout: the board deals again. */
+    val dealKey: Long,
+    val tiles: List<BoardTile>,
+    val pill: PillUi?,
+    val kiki: KikiPose,
+    val outfit: KikiOutfit,
+    val timerCaption: TimerCaption?,
+    /** Index of the life lost on this board (09 drop + "−1"), else null. */
+    val lostLife: Int?,
+    val levelClear: LevelClearUi?,
+    val stealBar: PowerUpState,
+    val stealCost: Int,
+    val stealSheet: StealSheetUi?,
+    val leave: LeaveUi?,
+    val colourBlind: Boolean,
+    val inputEnabled: Boolean,
+)
+
+/**
+ * Kiki's banana, read by the timer bar while drawing (never by the board): time left, total,
+ * and the pink threshold (LOGIC: pink below 25 % remaining).
+ */
+@Immutable
+data class TimerSnapshot(val leftMs: Long, val totalMs: Long, val pinkBelow: Double) {
+    val fraction: Float get() = if (totalMs <= 0L) 0f else (leftMs.toDouble() / totalMs).toFloat()
+    val low: Boolean get() = totalMs > 0L && leftMs.toDouble() / totalMs < pinkBelow
+
+    /** Seconds left in tenths, rounded up, so "0.0 s" only shows when the banana is gone. */
+    val tenthsLeft: Int get() = ceil(leftMs / MS_PER_TENTH).toInt()
+
+    companion object {
+        private const val MS_PER_TENTH = 100.0
+        val Empty = TimerSnapshot(0L, 0L, 0.0)
+    }
+}

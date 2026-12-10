@@ -5,4 +5,28 @@
         <item quantity="one">%1$d peel. Open your peels.</item>
         <item quantity="other">%1$d peels. Open your peels.</item>
     </plurals>
+
+    <!-- 10 sheet primary button: "Use 2 peels". -->
+    <plurals name="play_steal_use">
+        <item quantity="one">Use %1$d peel</item>
+        <item quantity="other">Use %1$d peels</item>
+    </plurals>
+
+    <!-- Lives row content description (play header). -->
+    <plurals name="play_cd_lives">
+        <item quantity="one">%1$d life left</item>
+        <item quantity="other">%1$d lives left</item>
+    </plurals>
+
+    <!-- 08 level clear title: "8 cleared!" (N = the level just cleared). -->
+    <plurals name="play_cleared">
+        <item quantity="one">%1$d cleared!</item>
+        <item quantity="other">%1$d cleared!</item>
+    </plurals>
+
+    <!-- 10 "Watch an ad" sub-label: "Free · 2 of 5 today" (quantity = the daily cap). -->
+    <plurals name="play_ad_free">
+        <item quantity="one">Free · %1$d of %2$d today</item>
+        <item quantity="other">Free · %1$d of %2$d today</item>
+    </plurals>
 </resources>
