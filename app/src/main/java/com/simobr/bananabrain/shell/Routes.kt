@@ -6,7 +6,8 @@ import kotlinx.serialization.Serializable
 /**
  * Every destination of the design, type-safe. Screens are `composable` destinations; sheets and
  * dialogs (18, 19, 20b, leave-daily) are `dialog` destinations over the screen below; the play
- * screen draws its own Steal sheet (10) and Leave dialog (23d), driven by the run state.
+ * screen draws its own Steal sheet (10), Leave dialog (23d), Game over (11) and, for Endless /
+ * Blitz / Reverse, Kiki drops his banana (12), driven by the run state.
  * Not routes: 04 (Google's UMP form over 03), 11c / 23f (ads over 11 / Home), 13 (share card
  * image), 22 (widget), 23a (snackbar), 23c / 23e / 23g–j (states of other routes).
  */
@@ -26,12 +27,10 @@ object Routes {
     /** 05a / 05b / 23c Home, the Play tab. Start destination. */
     @Serializable data object Home
 
-    // 06–10, 23d, 23g–i: feature.play.state.PlayRoute (Steal sheet and Leave dialog live in that screen).
+    // 06–12, 23d, 23g–i: feature.play.state.PlayRoute (10, 23d, 11 and 12 live in that screen;
+    // 11c's interstitial check runs when leaving 11).
 
-    /** 11a / 11b Game over (11c interstitial is shown when leaving it). */
-    @Serializable data class GameOver(val mode: Mode)
-
-    /** 12 Kiki drops his banana. */
+    /** 12 Kiki drops his banana in the Daily Bunch (after board 5, then 15); runs draw their own 12. */
     @Serializable data class KikiDrops(val mode: Mode)
 
     /** 14 Daily Bunch intro. */

@@ -28,5 +28,4 @@
 
     <!-- Play debug route overlay -->
     <string name="debug_play_overlay">N %1$d · recall %2$.1f / %3$.1f s · dropped %4$d</string>
-    <string name="debug_play_keep_going">Keep going (12 stand-in)</string>
 </resources>

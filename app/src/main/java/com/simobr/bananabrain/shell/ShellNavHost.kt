@@ -134,7 +134,7 @@ fun ShellNavHost(
             }
         }
 
-        // ---- 06–12 a run ---------------------------------------------------------------------
+        // ---- 06–12 a run (11 and 12 are drawn by the play screen) ----------------------------
         composable<PlayRoute> { entry ->
             val feedback = LocalFeedback.current
             playContent(
@@ -142,36 +142,18 @@ fun ShellNavHost(
                 { exit ->
                     when (exit) {
                         PlayExit.Home -> nav.goHome()
-                        is PlayExit.GameOver ->
-                            nav.navigate(Routes.GameOver(exit.mode)) { popUpTo<PlayRoute> { inclusive = true } }
-                        is PlayExit.KikiDrops -> nav.navigate(Routes.KikiDrops(exit.mode))
                     }
                 },
                 { feedback.setMusicScene(MusicScene.BOARD) },
             )
         }
-        composable<Routes.GameOver> { entry ->
-            val mode = entry.toRoute<Routes.GameOver>().mode
-            BackHandler { nav.goHome() } // save the run (P07), then Home; interstitial check (P12)
-            Placeholder("11a / 11b", stringResource(R.string.screen_11, modeName(mode)), stringResource(R.string.back_save_home), MusicScene.MENU) {
-                if (mode != Mode.DAILY) {
-                    GoButton("06", stringResource(R.string.btn_second_chance)) {
-                        nav.navigate(PlayRoute(mode)) { popUpTo<Routes.GameOver> { inclusive = true } }
-                    }
-                }
-                GoButton("06", stringResource(R.string.btn_play_again)) {
-                    nav.navigate(PlayRoute(mode)) { popUpTo<Routes.GameOver> { inclusive = true } }
-                }
-                GoButton("05", stringResource(R.string.btn_home)) { nav.goHome() }
-            }
-        }
         composable<Routes.KikiDrops> { entry ->
             val mode = entry.toRoute<Routes.KikiDrops>().mode
-            val keepGoing = { nav.keepGoing(mode) }
+            val keepGoing = { nav.keepGoingDaily() }
             BackHandler { keepGoing() }
             Placeholder("12", stringResource(R.string.screen_12, modeName(mode)), stringResource(R.string.back_keep_going), MusicScene.MENU) {
                 GoButton("13", stringResource(R.string.btn_share)) {}
-                GoButton(if (mode == Mode.DAILY) "15" else "06", stringResource(R.string.btn_keep_going), keepGoing)
+                GoButton("15", stringResource(R.string.btn_keep_going), keepGoing)
             }
         }
 
@@ -316,19 +298,10 @@ fun NavController.goTab(tab: Tab) {
     }
 }
 
-/**
- * 12 "Keep going" (and Back there). Endless / Blitz / Reverse: back to the run below (N = 10), or
- * into one if 12 was opened alone. Daily Bunch: 12 shows after board 5, then 15.
- */
-private fun NavController.keepGoing(mode: Mode) {
-    if (mode == Mode.DAILY) {
-        val dailyBelow = runCatching { getBackStackEntry<Routes.DailyPlay>() }.isSuccess
-        navigate(Routes.DailyResult) {
-            if (dailyBelow) popUpTo<Routes.DailyPlay> { inclusive = true } else popUpTo<Routes.KikiDrops> { inclusive = true }
-        }
-    } else if (previousBackStackEntry?.destination?.hasRoute(PlayRoute::class) == true) {
-        popBackStack()
-    } else {
-        navigate(PlayRoute(mode)) { popUpTo<Routes.KikiDrops> { inclusive = true } }
+/** 12 "Keep going" (and Back there) in the Daily Bunch: 12 shows after board 5, then 15. */
+private fun NavController.keepGoingDaily() {
+    val dailyBelow = runCatching { getBackStackEntry<Routes.DailyPlay>() }.isSuccess
+    navigate(Routes.DailyResult) {
+        if (dailyBelow) popUpTo<Routes.DailyPlay> { inclusive = true } else popUpTo<Routes.KikiDrops> { inclusive = true }
     }
 }
