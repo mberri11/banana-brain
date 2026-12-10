@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug only: Sound lab and route list (never in release). -->
+<resources>
+    <string name="lab_title">Sound lab</string>
+    <string name="lab_section_sfx">Sound effects</string>
+    <string name="lab_section_peel">sfx_peel at rate</string>
+    <string name="lab_section_music">Music · music_jungle_loop</string>
+    <string name="lab_section_settings">Settings (real)</string>
+    <string name="lab_section_haptics">Haptics</string>
+    <string name="lab_rate">×%1$s</string>
+    <string name="lab_music_play">Play</string>
+    <string name="lab_music_stop">Stop</string>
+    <string name="lab_music_duck">Duck ×0.5 (play screen)</string>
+    <string name="lab_music_state">scene %1$s · playing %2$s · volume %3$s · focus %4$s</string>
+    <string name="lab_sound">Sound effects</string>
+    <string name="lab_music">Music</string>
+    <string name="lab_haptics">Haptics</string>
+    <string name="lab_tick">tick</string>
+    <string name="lab_double_tick">doubleTick</string>
+    <string name="lab_heavy">heavy</string>
+    <string name="lab_ringer">Ringer: %1$s (silent and vibrate mute sound effects)</string>
+    <string name="lab_loaded">%1$s · %2$s</string>
+    <string name="lab_loaded_yes">loaded</string>
+    <string name="lab_loaded_no">loading…</string>
+    <string name="routes_title">Routes</string>
+    <string name="routes_hint">Tap a route: it opens on top of Home. Press Back to check the LOGIC Back table.</string>
+    <string name="routes_row">%1$s · %2$s</string>
+</resources>

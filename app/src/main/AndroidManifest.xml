@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Haptics: predefined vibration effects (tick, double tick, heavy). Install-time permission. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <application
         android:name=".BananaBrainApp"
         android:enableOnBackInvokedCallback="true"

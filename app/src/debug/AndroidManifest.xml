@@ -8,5 +8,19 @@
             android:exported="true"
             android:screenOrientation="portrait"
             android:theme="@style/Theme.BananaBrain" />
+
+        <!-- Debug only: every sound, music controls, the real switches, haptics, ringer mode.
+             adb shell am start -n com.simobr.bananabrain/.debug.SoundLabActivity -->
+        <activity
+            android:name=".debug.SoundLabActivity"
+            android:exported="true"
+            android:theme="@style/Theme.BananaBrain" />
+
+        <!-- Debug only: every route of the shell, to walk each one and press Back.
+             adb shell am start -n com.simobr.bananabrain/.debug.RouteListActivity -->
+        <activity
+            android:name=".debug.RouteListActivity"
+            android:exported="true"
+            android:theme="@style/Theme.BananaBrain" />
     </application>
 </manifest>

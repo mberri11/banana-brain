@@ -2,6 +2,7 @@ package com.simobr.bananabrain.core.data.repo
 
 import androidx.datastore.core.DataStore
 import com.simobr.bananabrain.core.data.db.BananaDatabase
+import com.simobr.bananabrain.core.data.di.AppScope
 import com.simobr.bananabrain.core.data.db.toDomain
 import com.simobr.bananabrain.core.data.db.toEntity
 import com.simobr.bananabrain.core.data.store.StoredAdState
@@ -16,8 +17,12 @@ import com.simobr.bananabrain.core.domain.model.RunResult
 import com.simobr.bananabrain.core.domain.model.Settings
 import com.simobr.bananabrain.core.domain.model.Unlocks
 import com.simobr.bananabrain.core.domain.rules.GameRules
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -49,8 +54,14 @@ class DailyStateRepository @Inject constructor(db: BananaDatabase) {
 }
 
 @Singleton
-class SettingsRepository @Inject constructor(private val store: DataStore<StoredSettings>) {
+class SettingsRepository @Inject constructor(
+    private val store: DataStore<StoredSettings>,
+    @AppScope scope: CoroutineScope,
+) {
     val settings: Flow<Settings> = store.data.map { it.toDomain() }
+
+    /** Latest settings for synchronous gates (sound, music, haptics); defaults until the file is read. */
+    val current: StateFlow<Settings> = settings.stateIn(scope, SharingStarted.Eagerly, Settings())
 
     suspend fun update(transform: (Settings) -> Settings) {
         store.updateData { transform(it.toDomain()).toStored() }
