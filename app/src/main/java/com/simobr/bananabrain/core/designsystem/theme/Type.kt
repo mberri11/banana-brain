@@ -143,6 +143,30 @@ data class BananaTypography(
     /** Ad placeholder: label mono 700 13px/1.2 +0.4px, caption 500 12px/1.35. */
     val adLabel: TextStyle = bananaTextStyle(TypeFace.Mono, 13f, FontWeight.Bold, 15.6f, 0.4f),
     val adCaption: TextStyle = bananaTextStyle(TypeFace.Fredoka, 12f, FontWeight.Medium, 16.2f),
+
+    // ---- Play screens (P06 specs 06–10, 23d) ----
+    /** "Level 8" header: Luckiest 26px/26px. */
+    val playTitle: TextStyle = bananaTextStyle(TypeFace.Luckiest, 26f, FontWeight.Normal, 26f),
+    /** "Tap 1 to start" / "Wrong banana!…" pill: 700 16px/1.2. */
+    val pill: TextStyle = bananaTextStyle(TypeFace.Fredoka, 16f, FontWeight.Bold, 19.2f),
+    /** 08 "8 cleared!": Luckiest 56px/56px. */
+    val celebrate: TextStyle = bananaTextStyle(TypeFace.Luckiest, 56f, FontWeight.Normal, 56f),
+    /** 08 "Next: 9…" pill: 700 17px/1.2. */
+    val celebratePill: TextStyle = bananaTextStyle(TypeFace.Fredoka, 17f, FontWeight.Bold, 20.4f),
+    /** 10 sheet title: Luckiest 28px/28px. */
+    val sheetTitle: TextStyle = bananaTextStyle(TypeFace.Luckiest, 28f, FontWeight.Normal, 28f),
+    /** 10 sheet body: 400 15px/21px. */
+    val sheetBody: TextStyle = bananaTextStyle(TypeFace.Fredoka, 15f, FontWeight.Normal, 21f),
+    /** 10 "Kiki stops eating…" row: 500 14px/1.35. */
+    val infoRow: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.Medium, 18.9f),
+    /** 10 "Use 2 peels" / "Watch an ad": Luckiest 24px/24px. */
+    val buttonM: TextStyle = bananaTextStyle(TypeFace.Luckiest, 24f, FontWeight.Normal, 24f),
+    /** 23d "Keep playing": Luckiest 20px/20px. */
+    val buttonS: TextStyle = bananaTextStyle(TypeFace.Luckiest, 20f, FontWeight.Normal, 20f),
+    /** 23d dialog title: 600 24px/1.3. */
+    val dialogTitle: TextStyle = bananaTextStyle(TypeFace.Fredoka, 24f, FontWeight.SemiBold, 31.2f),
+    /** 23d dialog body: 400 16px/24px. */
+    val dialogBody: TextStyle = bananaTextStyle(TypeFace.Fredoka, 16f, FontWeight.Normal, 24f),
 ) {
     /** Every style by name, for the line-height and font-resolution tests. */
     fun all(): Map<String, TextStyle> = linkedMapOf(
@@ -158,5 +182,9 @@ data class BananaTypography(
         "outfitName" to outfitName, "outfitStatus" to outfitStatus, "outfitPrice" to outfitPrice,
         "bubble" to bubble, "snackbar" to snackbar, "snackbarAction" to snackbarAction,
         "adLabel" to adLabel, "adCaption" to adCaption,
+        "playTitle" to playTitle, "pill" to pill, "celebrate" to celebrate,
+        "celebratePill" to celebratePill, "sheetTitle" to sheetTitle, "sheetBody" to sheetBody,
+        "infoRow" to infoRow, "buttonM" to buttonM, "buttonS" to buttonS,
+        "dialogTitle" to dialogTitle, "dialogBody" to dialogBody,
     )
 }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Design-canvas ad placement markers (dashed pink boxes). Never shown in the app: screenshot tests only. -->
+<resources>
+    <string name="marker_rewarded_ad">REWARDED AD</string>
+    <string name="marker_rewarded_ad_steal">Loads only after \"Watch an ad\" is tapped. Full-screen, then back to this board with the reveal.</string>
+</resources>

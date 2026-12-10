@@ -28,6 +28,9 @@ import com.simobr.bananabrain.core.designsystem.theme.BananaTheme
  * Primary button (pink) · chunky: default, pressed, disabled, loading.
  * Min height 72, radius 22, 3 dp ink border, 5 dp ink offset; label Button XL.
  */
+/** Primary button sizes: Large (Home "Peel!", 72 / Luckiest 40), Medium (10 sheet, 60 / 24), Small (23d dialog, 48 / 20, radius 16). */
+enum class ButtonSize { Large, Medium, Small }
+
 @Composable
 fun PrimaryButton(
     text: String,
@@ -36,11 +39,25 @@ fun PrimaryButton(
     enabled: Boolean = true,
     loading: Boolean = false,
     forcePressed: Boolean = false,
+    size: ButtonSize = ButtonSize.Large,
+    subLabel: String? = null,
 ) {
     val sizes = BananaTheme.sizes
+    val type = BananaTheme.type
     val loadingLabel = stringResource(R.string.ds_loading_ad)
+    val minHeight = when (size) {
+        ButtonSize.Large -> sizes.primaryButtonMinHeight
+        ButtonSize.Medium -> sizes.sheetButtonMinHeight
+        ButtonSize.Small -> sizes.smallButtonMinHeight
+    }
+    val style = when (size) {
+        ButtonSize.Large -> type.buttonXl
+        ButtonSize.Medium -> type.buttonM
+        ButtonSize.Small -> type.buttonS
+    }
+    val radius = if (size == ButtonSize.Small) BananaTheme.radii.smallButton else BananaTheme.radii.button
     ChunkySurface(
-        shape = rounded(BananaTheme.radii.button),
+        shape = rounded(radius),
         fill = if (enabled) BananaColors.PinkAction else BananaColors.DisabledFill,
         borderColor = if (enabled) BananaColors.Ink else BananaColors.DisabledBorder,
         shadow = if (enabled) BananaTheme.elevation.chunky else BananaTheme.elevation.flat,
@@ -48,21 +65,30 @@ fun PrimaryButton(
         enabled = enabled,
         pressedOverride = forcePressed,
         modifier = modifier
-            .defaultMinSize(minHeight = sizes.primaryButtonMinHeight)
+            .defaultMinSize(minHeight = minHeight)
             .semantics { if (loading) stateDescription = loadingLabel },
     ) {
         if (loading) {
             BananaSpinner(color = BananaColors.Ink)
         } else {
-            Text(
-                text = text,
-                style = BananaTheme.type.buttonXl,
-                color = if (enabled) BananaColors.Ink else BananaColors.DisabledText,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .padding(horizontal = sizes.buttonPaddingH)
-                    .offset(y = sizes.luckiestOpticalOffset),
-            )
+            val content = if (enabled) BananaColors.Ink else BananaColors.DisabledText
+            // CSS border-box: 16 dp padding inside the 3 dp border (23d "Keep playing" 164 wide).
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(sizes.buttonLabelGap),
+                modifier = Modifier.padding(horizontal = sizes.buttonPaddingH + BananaTheme.borders.thick),
+            ) {
+                Text(
+                    text = text,
+                    style = style,
+                    color = content,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.offset(y = sizes.luckiestOpticalOffset),
+                )
+                if (subLabel != null) {
+                    Text(subLabel, style = type.buttonSubLabel, color = content, textAlign = TextAlign.Center)
+                }
+            }
         }
     }
 }
@@ -102,7 +128,7 @@ fun SecondaryButton(
         Row(
             horizontalArrangement = Arrangement.spacedBy(sizes.buttonGap),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = sizes.buttonPaddingH),
+            modifier = Modifier.padding(horizontal = sizes.buttonPaddingH + BananaTheme.borders.thick),
         ) {
             if (state == SecondaryButtonState.Loading) {
                 BananaSpinner(color = BananaColors.Ink)

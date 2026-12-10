@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- P06 play screens: copy from specs 06–10, 23d, 23g–i. -->
+<resources>
+    <string name="play_level">Level %1$d</string>
+    <string name="play_level_blitz">Blitz · Level %1$d</string>
+    <string name="play_level_reverse">Reverse · Level %1$d</string>
+    <string name="play_seconds">%1$s s</string>
+    <string name="play_tap_to_start">Tap %1$d to start</string>
+    <string name="play_watch">Watch! %1$s s</string>
+    <string name="play_starts_when_hide">Starts when they hide</string>
+    <string name="play_wrong">Wrong banana! Same %1$d, new layout.</string>
+    <!-- Last life: no replay follows, so only the first sentence of the 09 pill. -->
+    <string name="play_wrong_last">Wrong banana!</string>
+    <string name="play_time_up">Kiki ate it all!</string>
+    <string name="play_next">Next: %1$d.</string>
+    <string name="play_next_kiki">Next: %1$d. That\'s Kiki\'s number.</string>
+    <string name="play_life_lost">−1</string>
+
+    <string name="play_steal">Steal his banana</string>
+    <string name="play_steal_used">Used this level</string>
+    <string name="play_steal_body">See every unpeeled number again for %1$s s. Once per level.</string>
+    <string name="play_steal_kiki_waits">Kiki stops eating while you decide.</string>
+    <string name="play_you_have">You have %1$d</string>
+    <string name="play_watch_ad">Watch an ad</string>
+    <string name="play_not_now">Not now</string>
+
+    <string name="play_leave_title">Leave this run?</string>
+    <string name="play_leave_body">You\'re on level %1$d. Leaving ends the run with a score of %2$d.</string>
+    <string name="play_leave">Leave</string>
+    <string name="play_keep_playing">Keep playing</string>
+
+    <string name="play_cd_pause">Pause</string>
+    <string name="play_cd_tile_showing">Banana %1$d</string>
+    <string name="play_cd_tile_hidden">Hidden banana</string>
+    <string name="play_cd_tile_peeled">Banana %1$d, peeled</string>
+    <string name="play_cd_tile_wrong">Splat</string>
+    <string name="play_cd_tile_missed">Banana %1$d, missed</string>
+</resources>

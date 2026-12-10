@@ -93,6 +93,7 @@ object BananaTheme {
     val radii: BananaRadii get() = BananaRadii
     val elevation: BananaElevation get() = BananaElevation
     val borders: BananaBorders get() = BananaBorders
+    val textOutlines: BananaTextOutlines get() = BananaTextOutlines
     val sizes: BananaSizes get() = BananaSizes
     val alpha: BananaAlpha get() = BananaAlpha
 

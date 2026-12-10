@@ -109,7 +109,8 @@ fun AdPlaceholder(
                 weak = BananaColors.PinkAction.copy(alpha = BananaAlpha.adStripeWeak),
             )
             .dashedBorder(BananaTheme.borders.thick, BananaColors.PinkAction, shape)
-            .padding(sizes.adPlaceholderPadding),
+            // CSS border-box: 8 dp padding inside the 3 dp dashed border (spec 10: box 74 high).
+            .padding(sizes.adPlaceholderPadding + BananaTheme.borders.thick),
     ) {
         Text(label, style = BananaTheme.type.adLabel, color = BananaColors.ErrorInk, textAlign = TextAlign.Center)
         if (caption != null) {

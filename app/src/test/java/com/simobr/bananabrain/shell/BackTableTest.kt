@@ -3,10 +3,7 @@ package com.simobr.bananabrain.shell
 import android.app.Application
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.performClick
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
@@ -14,6 +11,11 @@ import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.simobr.bananabrain.core.audio.Feedback
 import com.simobr.bananabrain.core.audio.MusicScene
+import com.simobr.bananabrain.core.audio.Sfx
+import com.simobr.bananabrain.core.haptics.HapticKind
+import com.simobr.bananabrain.feature.play.state.PlayExit
+import com.simobr.bananabrain.feature.play.state.PlayRoute
+import androidx.compose.runtime.LaunchedEffect
 import com.simobr.bananabrain.core.designsystem.theme.BananaTheme
 import com.simobr.bananabrain.core.domain.model.Mode
 import org.junit.Assert.assertEquals
@@ -36,6 +38,7 @@ class BackTableTest {
 
     private lateinit var nav: NavHostController
     private var leftApp = 0
+    private var playExit: ((PlayExit) -> Unit)? = null
     private val scenes = mutableListOf<MusicScene>()
 
     @Before
@@ -45,12 +48,19 @@ class BackTableTest {
             override fun setMusicScene(scene: MusicScene) {
                 scenes += scene
             }
+
+            override fun setStingPlaying(playing: Boolean) = Unit
+            override fun event(sound: Sfx?, haptic: HapticKind?, rate: Float) = Unit
         }
         rule.setContent {
             BananaTheme(reduceMotion = true) {
                 CompositionLocalProvider(LocalFeedback provides feedback) {
                     nav = rememberNavController()
-                    ShellNavHost(nav, leaveApp = { leftApp++ })
+                    // The real play screen needs Hilt; here a stand-in hands its exits to the test.
+                    ShellNavHost(nav, leaveApp = { leftApp++ }, playContent = { _, onExit, onShown ->
+                        LaunchedEffect(Unit) { onShown() }
+                        playExit = onExit
+                    })
                 }
             }
         }
@@ -123,53 +133,46 @@ class BackTableTest {
         assertAt(Routes.TutorialTap1::class)
     }
 
-    // ---- 06–10, 23d in a run -----------------------------------------------------------------
+    // ---- 06–10, 23d in a run: Back inside the run is PlayViewModelTest; here, where a run leads ---
 
-    @Test
-    fun play_backAsksLeaveThisRun23d() {
-        for (mode in listOf(Mode.ENDLESS, Mode.BLITZ, Mode.REVERSE)) {
-            open(Routes.Play(mode))
-            back()
-            assertAt(Routes.LeaveRun::class)
-            back() // 23d: Back closes it (= Keep playing)
-            assertAt(Routes.Play::class)
-            rule.runOnUiThread { nav.goHome() }
-            rule.waitForIdle()
-        }
-    }
-
-    @Test
-    fun play_nothingToLose_backGoesHome() {
-        open(Routes.Play(Mode.ENDLESS))
-        rule.onNode(isToggleable()).performClick().assertIsOn()
-        back()
-        assertAt(Routes.Home::class)
-    }
-
-    @Test
-    fun stealSheet10_backClosesIt() {
-        open(Routes.Play(Mode.ENDLESS), Routes.StealSheet)
-        back()
-        assertAt(Routes.Play::class)
-    }
-
-    // ---- 11, 12 ----------------------------------------------------------------------------------
-
-    @Test
-    fun gameOver11_backSavesAndGoesHome() {
-        open(Routes.Play(Mode.ENDLESS))
-        rule.runOnUiThread { nav.navigate(Routes.GameOver(Mode.ENDLESS)) { popUpTo<Routes.Play> { inclusive = true } } }
+    private fun exitPlay(exit: PlayExit) {
+        rule.runOnUiThread { playExit!!(exit) }
         rule.waitForIdle()
+    }
+
+    @Test
+    fun play_leaveOrNothingToLose_goesHome() {
+        open(PlayRoute(Mode.ENDLESS))
+        exitPlay(PlayExit.Home)
+        assertAt(Routes.Home::class)
+        assertEquals(1, stack().size)
+    }
+
+    @Test
+    fun play_gameOver_replacesTheRunWith11_backSavesAndGoesHome() {
+        open(PlayRoute(Mode.REVERSE))
+        exitPlay(PlayExit.GameOver(Mode.REVERSE))
+        assertAt(Routes.GameOver::class)
+        assertFalse(stack().any { it?.contains("PlayRoute") == true })
         back()
         assertAt(Routes.Home::class)
         assertEquals(1, stack().size)
     }
 
     @Test
+    fun play_kikiDrops_opens12_overTheRun() {
+        open(PlayRoute(Mode.BLITZ))
+        exitPlay(PlayExit.KikiDrops(Mode.BLITZ))
+        assertAt(Routes.KikiDrops::class)
+        back() // = Keep going
+        assertAt(PlayRoute::class)
+    }
+
+    @Test
     fun kikiDrops12_backIsKeepGoing_backToTheRun() {
-        open(Routes.Play(Mode.ENDLESS), Routes.KikiDrops(Mode.ENDLESS))
+        open(PlayRoute(Mode.ENDLESS), Routes.KikiDrops(Mode.ENDLESS))
         back()
-        assertAt(Routes.Play::class)
+        assertAt(PlayRoute::class)
     }
 
     @Test
@@ -257,10 +260,21 @@ class BackTableTest {
     @Test
     fun music_menuOnHome_boardOnPlay() {
         assertEquals(MusicScene.MENU, scenes.last())
-        open(Routes.Play(Mode.ENDLESS))
+        open(PlayRoute(Mode.ENDLESS))
         assertEquals(MusicScene.BOARD, scenes.last())
-        open(Routes.StealSheet) // a sheet keeps the board's scene
-        assertEquals(MusicScene.BOARD, scenes.last())
+    }
+
+    @Test
+    fun music_everyNonPlayScreenAsksForMenu_playScreensForBoard() {
+        for (entry in ShellScreens.all) {
+            rule.runOnUiThread { ShellScreens.open(nav, entry) }
+            rule.waitForIdle()
+            val onBoard = entry.path.any { it is PlayRoute || it == Routes.DailyPlay }
+            // The screen under a sheet / dialog is the last one that set a scene.
+            val expected = if (onBoard && entry.path.last() !is Routes.KikiDrops) MusicScene.BOARD else MusicScene.MENU
+            assertEquals(entry.key, expected, scenes.last()) // the scene now in force
+        }
+        assertFalse(MusicScene.OFF in scenes)
     }
 
     @Test

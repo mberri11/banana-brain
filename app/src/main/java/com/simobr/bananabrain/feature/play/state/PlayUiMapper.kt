@@ -1,0 +1,125 @@
+package com.simobr.bananabrain.feature.play.state
+
+import com.simobr.bananabrain.core.designsystem.component.BoardTile
+import com.simobr.bananabrain.core.designsystem.component.KikiOutfit
+import com.simobr.bananabrain.core.designsystem.component.KikiPose
+import com.simobr.bananabrain.core.designsystem.component.PowerUpState
+import com.simobr.bananabrain.core.designsystem.component.TileState
+import com.simobr.bananabrain.core.designsystem.component.TileTransition
+import com.simobr.bananabrain.core.domain.model.Mode
+import com.simobr.bananabrain.core.domain.rules.RunRules
+import com.simobr.bananabrain.core.domain.run.FailCause
+import com.simobr.bananabrain.core.domain.run.Phase
+import com.simobr.bananabrain.core.domain.run.RunState
+
+/** What the run state alone does not know. */
+data class PlayExtras(
+    val balance: Int,
+    val stealCost: Int,
+    val colourBlind: Boolean,
+    val outfit: KikiOutfit,
+    val ad: AdOfferUi,
+)
+
+private const val MS_PER_TENTH = 100L
+
+/** Pure: run state → what the play screen draws (06–10, 23d, 23g–i). */
+/**
+ * [stealRevealedHere]: Steal was used on this very layout, so its reveal fades in and out (10). A
+ * replay after a fail keeps "used this level" but deals a new layout, which Blitz flips again.
+ */
+fun RunState.toPlayUi(rules: RunRules, extras: PlayExtras, stealRevealedHere: Boolean = false): PlayUiState = PlayUiState(
+    mode = mode,
+    n = n,
+    lives = lives,
+    maxLives = rules.lives,
+    phase = phase,
+    dealKey = seed,
+    tiles = board.map { BoardTile(it, tileState(it.number)) },
+    pill = pill(rules),
+    kiki = kikiPose(rules),
+    outfit = extras.outfit,
+    timerCaption = when {
+        paused -> TimerCaption.Paused
+        phase == Phase.MEMORIZE && mode == Mode.BLITZ -> TimerCaption.StartsWhenTheyHide
+        else -> null
+    },
+    // The banana that drops is the one just lost (index = lives left); "−1" shows under the last slot.
+    lostLife = if (phase == Phase.FAIL_REVEAL && !paused) lives.coerceIn(0, rules.lives - 1) else null,
+    levelClear = if (phase == Phase.LEVEL_CLEAR) {
+        val next = minOf(n + 1, rules.nMax)
+        LevelClearUi(n = n, next = next, nextIsKikisNumber = next == rules.kikiLine)
+    } else {
+        null
+    },
+    stealBar = stealBar(extras),
+    stealCost = extras.stealCost,
+    stealSheet = if (stealSheetOpen) {
+        StealSheetUi(extras.stealCost, extras.balance, extras.ad, (rules.stealRevealMs / MS_PER_TENTH).toInt())
+    } else {
+        null
+    },
+    leave = if (paused) LeaveUi(level = n, score = score) else null,
+    colourBlind = extras.colourBlind,
+    inputEnabled = !paused && !stealSheetOpen && !stealRevealing &&
+        (phase == Phase.MEMORIZE || phase == Phase.RECALL),
+    // 10: the steal reveal fades in and out; 23g: Blitz flips its tiles to hidden; else at once.
+    tileTransition = when {
+        stealRevealedHere -> TileTransition.Fade
+        mode == Mode.BLITZ -> TileTransition.Flip
+        else -> TileTransition.Snap
+    },
+    kikiChewing = phase == Phase.RECALL && !paused && !stealSheetOpen && !stealRevealing,
+)
+
+/** Tile looks per LOGIC + captions; while paused the board is covered (nothing to peek at). */
+fun RunState.tileState(number: Int): TileState {
+    val isPeeled = number in peeled
+    if (paused) return if (isPeeled) TileState.Peeled else TileState.Hidden
+    return when (phase) {
+        Phase.MEMORIZE -> TileState.Showing
+        Phase.RECALL -> when {
+            isPeeled -> TileState.Peeled
+            stealRevealing -> TileState.Showing
+            else -> TileState.Hidden
+        }
+        Phase.LEVEL_CLEAR, Phase.KIKI_DROPS -> TileState.Peeled
+        Phase.FAIL_REVEAL, Phase.GAME_OVER -> when {
+            isPeeled -> TileState.Peeled
+            number == wrongTile -> TileState.Wrong
+            else -> TileState.Missed
+        }
+    }
+}
+
+/** LOGIC "Kiki poses": eating on the timer, nervous from N = 8, laughing on a miss, shocked at 12. */
+fun RunState.kikiPose(rules: RunRules): KikiPose = when (phase) {
+    Phase.RECALL -> KikiPose.Eating
+    Phase.FAIL_REVEAL, Phase.GAME_OVER -> KikiPose.Laughing
+    Phase.KIKI_DROPS -> KikiPose.Shocked
+    Phase.MEMORIZE, Phase.LEVEL_CLEAR -> if (n >= rules.nervousFromN) KikiPose.Nervous else KikiPose.Idle
+}
+
+private fun RunState.pill(rules: RunRules): PillUi? {
+    if (paused) return null
+    return when (phase) {
+        Phase.MEMORIZE -> if (mode == Mode.BLITZ) {
+            PillUi.Watch((rules.blitzFlashMs / MS_PER_TENTH).toInt())
+        } else {
+            PillUi.TapToStart(if (mode == Mode.REVERSE) n else 1)
+        }
+        Phase.FAIL_REVEAL -> when (failCause) {
+            FailCause.TIME_UP -> PillUi.TimeUp
+            FailCause.WRONG_TAP -> PillUi.WrongTap(n, lastLife = lives == 0)
+            null -> null
+        }
+        else -> null
+    }
+}
+
+private fun RunState.stealBar(extras: PlayExtras): PowerUpState = when {
+    stealUsedThisLevel && phase == Phase.RECALL -> PowerUpState.Used
+    phase != Phase.RECALL || paused || stealRevealing -> PowerUpState.Disabled
+    extras.balance >= extras.stealCost || extras.ad is AdOfferUi.Available -> PowerUpState.Available
+    else -> PowerUpState.Disabled
+}

@@ -25,6 +25,9 @@ object Logic {
         levelClearMs = 600,
         failRevealMs = 1_200,
         dailyBoards = listOf(5, 6, 7, 8, 9),
+        pinkBelowFraction = 0.25,
+        nervousFromN = 8,
+        touchDp = 56,
     )
 
     val economy = EconomyRules(

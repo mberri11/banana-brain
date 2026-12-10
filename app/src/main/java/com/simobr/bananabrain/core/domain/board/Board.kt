@@ -22,6 +22,10 @@ data class Tile(val number: Int, val slot: Int, val dx: Int, val dy: Int, val ro
     /** Slot centre in dp: (slot % 5) * slot + slot / 2 + dx. Default = the 64 dp grid of LOGIC. */
     fun centerX(slotDp: Int = Grid.SLOT_DP): Int = col * slotDp + slotDp / 2 + dx
     fun centerY(slotDp: Int = Grid.SLOT_DP): Int = row * slotDp + slotDp / 2 + dy
+
+    /** Same centre for any slot size (small phones: slot < 64 dp). Equal to [centerX] at 64. */
+    fun centerXDp(slotDp: Double): Double = col * slotDp + slotDp / 2 + dx
+    fun centerYDp(slotDp: Double): Double = row * slotDp + slotDp / 2 + dy
 }
 
 /** board(rng, n) exactly as docs/LOGIC.md: Fisher–Yates over 35 slots, then dx, dy, rot per tile. */

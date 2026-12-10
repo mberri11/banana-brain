@@ -27,6 +27,12 @@ data class RunRules(
     val levelClearMs: Long,
     val failRevealMs: Long,
     val dailyBoards: List<Int>,
+    /** Timer bar turns pink below this fraction of time left (LOGIC "Bar turns pink below 25 %"). */
+    val pinkBelowFraction: Double,
+    /** Kiki is nervous from this N (LOGIC "Reaching N = 8: Kiki is nervous"). */
+    val nervousFromN: Int,
+    /** Touch box per tile, dp (LOGIC "Touch box 56 × 56 dp"). */
+    val touchDp: Int,
 ) {
     /** time = base + perNumber × N, in ms (2.0 s + 1.2 s × N). */
     fun recallMs(n: Int): Long = timerBaseMs + timerPerNumberMs * n
