@@ -25,4 +25,8 @@
     <string name="routes_title">Routes</string>
     <string name="routes_hint">Tap a route: it opens on top of Home. Press Back to check the LOGIC Back table.</string>
     <string name="routes_row">%1$s · %2$s</string>
+
+    <!-- Play debug route overlay -->
+    <string name="debug_play_overlay">N %1$d · recall %2$.1f / %3$.1f s · dropped %4$d</string>
+    <string name="debug_play_keep_going">Keep going (12 stand-in)</string>
 </resources>

@@ -22,5 +22,12 @@
             android:name=".debug.RouteListActivity"
             android:exported="true"
             android:theme="@style/Theme.BananaBrain" />
+
+        <!-- Debug only: the real play screen, any mode at any N with a fixed seed, + overlay.
+             Extras mode (ENDLESS|BLITZ|REVERSE), n (int), seed (long): the adb line is in PlayDebugActivity. -->
+        <activity
+            android:name=".debug.PlayDebugActivity"
+            android:exported="true"
+            android:theme="@style/Theme.BananaBrain" />
     </application>
 </manifest>
