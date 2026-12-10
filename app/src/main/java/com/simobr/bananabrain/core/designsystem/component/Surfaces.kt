@@ -41,7 +41,8 @@ fun SheetHandle(modifier: Modifier = Modifier) {
     val sizes = BananaTheme.sizes
     Box(
         modifier
-            .padding(top = sizes.handleTop)
+            // CSS: the handle sits 12 dp inside the 3 dp border (spec 10: sheet y286, handle y301).
+            .padding(top = BananaTheme.borders.thick + sizes.handleTop)
             .size(sizes.handleWidth, sizes.handleHeight)
             .background(BananaColors.Ink.copy(alpha = BananaAlpha.sheetHandle), rounded(BananaTheme.radii.handle)),
     )

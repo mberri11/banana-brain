@@ -72,10 +72,11 @@ fun PrimaryButton(
             BananaSpinner(color = BananaColors.Ink)
         } else {
             val content = if (enabled) BananaColors.Ink else BananaColors.DisabledText
+            // CSS border-box: 16 dp padding inside the 3 dp border (23d "Keep playing" 164 wide).
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(sizes.buttonLabelGap),
-                modifier = Modifier.padding(horizontal = sizes.buttonPaddingH),
+                modifier = Modifier.padding(horizontal = sizes.buttonPaddingH + BananaTheme.borders.thick),
             ) {
                 Text(
                     text = text,
@@ -127,7 +128,7 @@ fun SecondaryButton(
         Row(
             horizontalArrangement = Arrangement.spacedBy(sizes.buttonGap),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = sizes.buttonPaddingH),
+            modifier = Modifier.padding(horizontal = sizes.buttonPaddingH + BananaTheme.borders.thick),
         ) {
             if (state == SecondaryButtonState.Loading) {
                 BananaSpinner(color = BananaColors.Ink)
