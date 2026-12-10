@@ -22,6 +22,8 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.roborazziSystemPropertyOutputDirectory
 import com.simobr.bananabrain.core.audio.Feedback
 import com.simobr.bananabrain.core.audio.MusicScene
+import com.simobr.bananabrain.core.audio.Sfx
+import com.simobr.bananabrain.core.haptics.HapticKind
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -42,6 +44,7 @@ class SmokeScreenshotTest {
         override fun uiTap() = Unit
         override fun setMusicScene(scene: MusicScene) = Unit
         override fun setStingPlaying(playing: Boolean) = Unit
+        override fun event(sound: Sfx?, haptic: HapticKind?, rate: Float) = Unit
     }
 
     /** The shell at its start destination (05 Home placeholder). */
