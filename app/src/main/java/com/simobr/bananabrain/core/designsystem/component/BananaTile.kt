@@ -2,6 +2,11 @@ package com.simobr.bananabrain.core.designsystem.component
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -88,6 +93,7 @@ fun BananaTile(
     )
     val sticker = state == TileState.Showing || state == TileState.Peeling ||
         state == TileState.Peeled || state == TileState.Missed
+    val anim = rememberTileMotion(state)
     val click = if (onClick != null) {
         Modifier.clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
     } else {
@@ -112,13 +118,95 @@ fun BananaTile(
                 .fillMaxSize()
                 .graphicsLayer {
                     rotationZ = rotationDegrees
-                    alpha = if (state == TileState.Peeled) BananaAlpha.peeledTile else 1f
+                    alpha = anim.alpha.value
+                    scaleX = anim.squashX.value
+                    scaleY = anim.squashY.value
+                    translationX = anim.shake.value * density
                 },
         ) {
-            BananaArt(tileDrawable(state), Modifier.fillMaxSize())
-            if (sticker) NumberSticker(number, colourBlind)
+            // While a wrong tap squashes, the banana it was still shows; then the splat.
+            val art = if (state == TileState.Wrong && !anim.splatShown) TileState.Hidden else state
+            BananaArt(tileDrawable(art), Modifier.fillMaxSize())
+            if (sticker) {
+                Box(
+                    Modifier.graphicsLayer {
+                        scaleX = anim.sticker.value
+                        scaleY = anim.sticker.value
+                        alpha = anim.stickerAlpha.value
+                    },
+                ) { NumberSticker(number, colourBlind) }
+            }
         }
     }
+}
+
+/** Motion state of one tile; every value ends where the static state draws it. */
+private class TileMotion(initialAlpha: Float) {
+    val alpha = Animatable(initialAlpha)
+    val sticker = Animatable(1f)
+    val stickerAlpha = Animatable(1f)
+    val squashX = Animatable(1f)
+    val squashY = Animatable(1f)
+    val shake = Animatable(0f)
+    var splatShown by mutableStateOf(true)
+}
+
+/**
+ * 07 peel: sticker pops .8 → 1, then the tile fades to 60 %. 09 wrong: squash, then the splat art
+ * shakes ±6 dp × 3; missed stickers fade in. Reduced motion: every duration is 0, so the tile
+ * jumps to the state it ends in.
+ */
+@Composable
+private fun rememberTileMotion(state: TileState): TileMotion {
+    val motion = BananaTheme.motion
+    val shakeDp = BananaTheme.sizes.splatShake.value
+    val m = remember { TileMotion(if (state == TileState.Peeled) BananaAlpha.peeledTile else 1f) }
+    var previous by remember { mutableStateOf(state) }
+    LaunchedEffect(state) {
+        val from = previous
+        previous = state
+        val fresh = from != state
+        when (state) {
+            TileState.Peeled -> if (fresh && from != TileState.Peeling) {
+                launch {
+                    m.sticker.snapTo(motion.stickerPopFrom)
+                    m.sticker.animateTo(1f, tween(motion.stickerPop, easing = BananaMotion.emphasizedDecelerate))
+                }
+                m.alpha.animateTo(1f, tween(motion.stickerPop))
+                m.alpha.animateTo(BananaAlpha.peeledTile, tween(motion.peelFade))
+            } else if (fresh) {
+                m.alpha.animateTo(BananaAlpha.peeledTile, tween(motion.peelFade))
+            } else {
+                m.alpha.snapTo(BananaAlpha.peeledTile)
+            }
+            TileState.Wrong -> if (fresh) {
+                m.splatShown = false
+                launch { m.squashX.animateTo(motion.splatSquashX, tween(motion.splatSquash)) }
+                m.squashY.animateTo(motion.splatSquashY, tween(motion.splatSquash))
+                m.splatShown = true
+                m.squashX.snapTo(1f)
+                m.squashY.snapTo(1f)
+                val step = motion.splatShake / (motion.splatShakeCount * 2).coerceAtLeast(1)
+                repeat(motion.splatShakeCount) {
+                    m.shake.animateTo(shakeDp, tween(step))
+                    m.shake.animateTo(-shakeDp, tween(step))
+                }
+                m.shake.animateTo(0f, tween(step))
+            }
+            TileState.Missed -> if (fresh) {
+                m.stickerAlpha.snapTo(0f)
+                m.stickerAlpha.animateTo(1f, tween(motion.revealFade))
+            }
+            else -> {
+                m.alpha.snapTo(1f)
+                m.sticker.snapTo(1f)
+                m.stickerAlpha.snapTo(1f)
+                m.shake.snapTo(0f)
+                m.splatShown = true
+            }
+        }
+    }
+    return m
 }
 
 @Composable

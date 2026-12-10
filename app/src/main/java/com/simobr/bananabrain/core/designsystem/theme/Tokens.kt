@@ -49,6 +49,8 @@ object BananaRadii {
     val tileOutline: Dp = 14.dp    // missed tile dashed outline
     val outfitCard: Dp = 18.dp
     val handle: Dp = 2.dp          // sheet drag handle
+    val statusPill: Dp = 18.dp     // play status pills (06–09, 23g/h)
+    val infoRow: Dp = 14.dp        // 10 "Kiki stops eating…" row
 }
 
 /** Elevation is a solid ink offset, never a blur (TOKENS.md Elevation). */
@@ -90,6 +92,12 @@ object BananaAlpha {
     const val powerUpInactive = 0.75f
     /** timer track: black @ 28 %. */
     const val timerTrack = 0.28f
+
+    /** Play field: cream 7 % (specs 06–10 "[20,216 320x448] bg=rgba(255, 248, 225, 0.07)"). */
+    const val playField = 0.07f
+
+    /** "Tap 1 to start" pill pulse: alpha 1 → .6 (06 caption). */
+    const val pillPulseLow = 0.6f
     /** peeled tile: 60 %. */
     const val peeledTile = 0.6f
     /** missed life outline: cream @ 60 % (drawn in life_off). Can't-afford outfit card: 70 %. */
@@ -120,6 +128,44 @@ data class BananaMotion(val reduced: Boolean = false) {
     /** 00 splash exit: icon scale 1 → [splashExitScale] + alpha 1 → 0, emphasized accelerate. */
     val splashExit: Int get() = d(220)
     val splashExitScale: Float get() = 1.15f
+
+    // ---- Play screens: numbers from the 06–10, 23d, 23g captions ----
+    /** 06 board deal: scale 0 → 1 + rotate to the fixed angle, 240 ms overshoot, 25 ms stagger. */
+    val deal: Int get() = d(240)
+    val dealStagger: Int get() = d(25)
+
+    /** 06 "Tap 1 to start" pill pulse loop (0 = no loop when motion is reduced). */
+    val pillPulse: Int get() = d(1200)
+
+    /** 07 peel: flaps 220 ms, sticker pop .8 → 1 120 ms, then alpha → 60 % 160 ms. */
+    val peelFlaps: Int get() = d(220)
+    val stickerPop: Int get() = d(120)
+    val peelFade: Int get() = d(160)
+    val stickerPopFrom: Float get() = 0.8f
+
+    /** 08 level clear: title .6 → 1.1 → 1 300 ms; leaves fall 40 dp 600 ms; board fades 150 ms at 450 ms. */
+    val clearTitle: Int get() = d(300)
+    val clearTitleFrom: Float get() = 0.6f
+    val leavesFall: Int get() = d(600)
+    val boardFadeOut: Int get() = d(150)
+    val boardFadeDelay: Int get() = d(450)
+
+    /** 09 wrong tap: squash 120 ms, shake ±6 dp × 3 300 ms, life drops 24 dp 400 ms, reveal fade 150 ms. */
+    val splatSquash: Int get() = d(120)
+    val splatShake: Int get() = d(300)
+    val lifeDrop: Int get() = d(400)
+    val revealFade: Int get() = d(150)
+    val splatSquashY: Float get() = 0.4f
+    val splatSquashX: Float get() = 1.3f
+    val splatShakeCount: Int get() = 3
+
+    /** 10 sheet: rises 300 ms, scrim 150 ms, drops 200 ms. */
+    val sheetRise: Int get() = d(300)
+    val sheetScrim: Int get() = d(150)
+    val sheetDrop: Int get() = d(200)
+
+    /** 23g Blitz: stickers flip to hidden 120 ms, all at once. */
+    val blitzFlip: Int get() = d(120)
 
     private fun d(ms: Int) = if (reduced) 0 else ms
 
@@ -203,7 +249,8 @@ object BananaSizes {
     val timerRowGap: Dp = 8.dp
 
     // Power-up bar
-    val powerUpMinHeight: Dp = 56.dp
+    /** Play frames 06–09, 23g–i: [16,680 328x62], border included. */
+    val powerUpMinHeight: Dp = 62.dp
     val powerUpPaddingStart: Dp = 14.dp
     val powerUpPaddingEnd: Dp = 10.dp
     val powerUpGap: Dp = 10.dp
@@ -272,4 +319,61 @@ object BananaSizes {
     val handleHeight: Dp = 4.dp
     val handleTop: Dp = 12.dp
     val dialogMarginH: Dp = 24.dp
+
+    // ---- Play screens (specs 06–10, 23d, 23g–i) ----
+    /** Header row [12,36 → 348] under the 32 dp safe zone: 4 dp down, 48 high, 4 dp below. */
+    val playHeaderPaddingTop: Dp = 4.dp
+    /** 23h: a two-line title ("Reverse · Level 8") overflows this row, centred; the row stays 48. */
+    val playHeaderHeight: Dp = 48.dp
+    val playHeaderPaddingBottom: Dp = 4.dp
+    val playHeaderPaddingH: Dp = 12.dp
+    val playHeaderGap: Dp = 8.dp
+
+    /** "−1" under the lost life: Luckiest 22, 12 dp below the lives row (09). */
+    val lifeLostGap: Dp = 12.dp
+    val lifeDropDistance: Dp = 24.dp
+
+    /** Status pill ("Tap 1 to start"): 37 high, radius 18, 2 dp border, 14 dp sides; 8 dp above and below. */
+    val pillMinHeight: Dp = 37.dp
+    val pillPaddingH: Dp = 14.dp
+    val pillGap: Dp = 8.dp
+
+    /** 08 "Next: 9…" pill: 42 high, 3 dp border; 12 dp under the 56 dp title. */
+    val celebratePillMinHeight: Dp = 42.dp
+    val celebrateGap: Dp = 12.dp
+
+    /** Play field: 20 dp sides, radius 20; power-up bar 16 dp below and 16 dp sides. */
+    val playFieldPaddingH: Dp = 20.dp
+    val playFieldToPowerUp: Dp = 16.dp
+    val powerUpPaddingH: Dp = 16.dp
+
+    /** 08 leaves: 28 × 46 dp art, fall 40 dp. */
+    val leafWidth: Dp = 28.dp
+    val leafHeight: Dp = 46.dp
+    val leafFall: Dp = 40.dp
+
+    /** 09 splat shake ±6 dp. */
+    val splatShake: Dp = 6.dp
+
+    /** 10 sheet: 20 dp sides (+3 border), 18 dp under the handle, 14 dp between blocks. */
+    val sheetPaddingH: Dp = 20.dp
+    val sheetPaddingTop: Dp = 18.dp
+    val sheetGap: Dp = 14.dp
+    val sheetKikiWidth: Dp = 53.dp
+    /** Spec 10 Kiki box [23,323 53x97]; the art fits it, the title + body column is centred on it. */
+    val sheetKikiHeight: Dp = 97.dp
+    val sheetTitleGap: Dp = 6.dp
+    val infoRowMinHeight: Dp = 36.dp
+    val infoRowPaddingH: Dp = 12.dp
+    val infoRowGap: Dp = 8.dp
+    val sheetButtonMinHeight: Dp = 60.dp
+
+    /** 23d dialog: 24 dp padding, 14 dp between blocks, 8 dp between the buttons; button 48 high. */
+    val dialogPadding: Dp = 24.dp
+    val dialogGap: Dp = 14.dp
+    val dialogButtonGap: Dp = 8.dp
+    val smallButtonMinHeight: Dp = 48.dp
+
+    /** 23d card top, from the top of the frame (spec [24,260 312x209]): not centred. */
+    val playDialogTop: Dp = 260.dp
 }

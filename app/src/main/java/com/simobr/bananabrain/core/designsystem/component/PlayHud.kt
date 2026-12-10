@@ -4,20 +4,24 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -25,7 +29,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.simobr.bananabrain.R
 import com.simobr.bananabrain.core.designsystem.modifier.ChunkySurface
 import com.simobr.bananabrain.core.designsystem.modifier.rounded
@@ -71,9 +74,38 @@ fun TimerBar(
     paused: Boolean = false,
     outfit: KikiOutfit = KikiOutfit.None,
 ) {
+    TimerBar(
+        fraction = { fraction },
+        secondsLabel = { secondsLabel },
+        pose = pose,
+        modifier = modifier,
+        low = { low },
+        caption = if (paused) stringResource(R.string.ds_timer_paused) else null,
+        outfit = outfit,
+    )
+}
+
+/**
+ * The same timer for a running board. [fraction] and [low] are read only while drawing, and
+ * [secondsLabel] only by the label, so a frame of the timer redraws the bar without recomposing
+ * anything else. [caption] sits over the bar ("Paused", 23g "Starts when they hide").
+ * The bar is 30 dp of fill inside a 2 dp border (specs 06–10: [84,112 206x34], fill 30 high).
+ */
+@Composable
+fun TimerBar(
+    fraction: () -> Float,
+    secondsLabel: () -> String,
+    pose: KikiPose,
+    modifier: Modifier = Modifier,
+    low: () -> Boolean = { false },
+    caption: String? = null,
+    outfit: KikiOutfit = KikiOutfit.None,
+) {
     val sizes = BananaTheme.sizes
     val type = BananaTheme.type
-    val barShape = rounded(sizes.timerBarHeight / 2)
+    val border = BananaTheme.borders.thin
+    val barHeight = sizes.timerBarHeight + border * 2
+    val barShape = rounded(barHeight / 2)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(sizes.timerRowGap),
@@ -88,41 +120,56 @@ fun TimerBar(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .weight(1f)
-                .height(sizes.timerBarHeight)
+                .height(barHeight)
                 .clip(barShape)
                 .background(Color.Black.copy(alpha = BananaAlpha.timerTrack), barShape)
-                .border(BananaTheme.borders.thin, BananaColors.Ink, barShape),
+                .border(border, BananaColors.Ink, barShape),
         ) {
-            BoxWithConstraints(Modifier.fillMaxSize().padding(BananaTheme.borders.thin)) {
-                val fillWidth = maxWidth * fraction.coerceIn(0f, 1f)
-                val end = (sizes.timerBarHeight / 2) - BananaTheme.borders.thin
-                val fillShape = RoundedCornerShape(topEnd = end, bottomEnd = end)
-                // Inner brown edge: the full fill in brown, the banana fill 6 dp shorter on top.
-                Box(
-                    Modifier
-                        .width(fillWidth)
-                        .fillMaxHeight()
-                        .background(BananaColors.KikiBrown, fillShape),
-                )
-                Box(
-                    Modifier
-                        .width((fillWidth - sizes.timerFillEdge).coerceAtLeast(0.dp))
-                        .fillMaxHeight()
-                        .background(if (low) BananaColors.PinkAction else BananaColors.Banana, fillShape),
-                )
-            }
-            if (paused) {
-                Text(stringResource(R.string.ds_timer_paused), style = type.small, color = BananaColors.Cream)
+            val edge = sizes.timerFillEdge
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(border)
+                    .drawBehind {
+                        val w = size.width * fraction().coerceIn(0f, 1f)
+                        if (w <= 0f) return@drawBehind
+                        val r = size.height / 2
+                        fun fill(width: Float, color: Color) {
+                            if (width <= 0f) return
+                            val path = Path().apply {
+                                addRoundRect(
+                                    RoundRect(
+                                        rect = Rect(0f, 0f, width, size.height),
+                                        topRight = CornerRadius(r),
+                                        bottomRight = CornerRadius(r),
+                                    ),
+                                )
+                            }
+                            drawPath(path, color)
+                        }
+                        // Inner brown edge: the full fill in brown, the banana fill 6 dp shorter on top.
+                        fill(w, BananaColors.KikiBrown)
+                        fill(w - edge.toPx(), if (low()) BananaColors.PinkAction else BananaColors.Banana)
+                    },
+            )
+            if (caption != null) {
+                Text(caption, style = type.small, color = BananaColors.Cream)
             }
         }
-        Text(
-            secondsLabel,
-            style = type.timerLabel,
-            color = BananaColors.Cream,
-            textAlign = TextAlign.End,
-            modifier = Modifier.defaultMinSize(minWidth = sizes.timerLabelMinWidth),
-        )
+        TimerLabel(secondsLabel)
     }
+}
+
+@Composable
+private fun TimerLabel(secondsLabel: () -> String) {
+    val text by remember(secondsLabel) { derivedStateOf(secondsLabel) }
+    Text(
+        text,
+        style = BananaTheme.type.timerLabel,
+        color = BananaColors.Cream,
+        textAlign = TextAlign.End,
+        modifier = Modifier.defaultMinSize(minWidth = BananaTheme.sizes.timerLabelMinWidth),
+    )
 }
 
 /** Power-up bar states: available (cost or ad), used this level, disabled (cannot afford / no ad). */
