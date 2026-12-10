@@ -46,28 +46,28 @@ fun ShellNavHost(navController: NavHostController, leaveApp: () -> Unit, modifie
         // ---- 01–03 first run -------------------------------------------------------------------
         composable<Routes.Onboarding> {
             BackHandler { leaveApp() }
-            Placeholder("01", stringResource(R.string.screen_01), stringResource(R.string.back_leave_app), MusicScene.OFF) {
+            Placeholder("01", stringResource(R.string.screen_01), stringResource(R.string.back_leave_app), MusicScene.MENU) {
                 GoButton("02a", stringResource(R.string.btn_show_me)) { nav.navigate(Routes.TutorialTap1) }
                 GoButton("03", stringResource(R.string.btn_skip)) { nav.navigate(Routes.AdsExplainer) }
             }
         }
         composable<Routes.TutorialTap1> {
             BackTo(nav, Routes.Onboarding)
-            Placeholder("02a", stringResource(R.string.screen_02a), stringResource(R.string.back_to_01), MusicScene.OFF) {
+            Placeholder("02a", stringResource(R.string.screen_02a), stringResource(R.string.back_to_01), MusicScene.MENU) {
                 GoButton("02b", stringResource(R.string.btn_tap_1)) { nav.navigate(Routes.TutorialNext) }
                 GoButton("03", stringResource(R.string.btn_skip)) { nav.navigate(Routes.AdsExplainer) }
             }
         }
         composable<Routes.TutorialNext> {
             BackTo(nav, Routes.TutorialTap1)
-            Placeholder("02b", stringResource(R.string.screen_02b), stringResource(R.string.back_to_02a), MusicScene.OFF) {
+            Placeholder("02b", stringResource(R.string.screen_02b), stringResource(R.string.back_to_02a), MusicScene.MENU) {
                 GoButton("03", stringResource(R.string.btn_tap_3)) { nav.navigate(Routes.AdsExplainer) }
                 GoButton("03", stringResource(R.string.btn_skip)) { nav.navigate(Routes.AdsExplainer) }
             }
         }
         composable<Routes.AdsExplainer> {
             BackTo(nav, Routes.TutorialTap1)
-            Placeholder("03", stringResource(R.string.screen_03), stringResource(R.string.back_to_02a), MusicScene.OFF) {
+            Placeholder("03", stringResource(R.string.screen_03), stringResource(R.string.back_to_02a), MusicScene.MENU) {
                 // 04 is Google's UMP form drawn over this screen (P12); either way → 05 Home.
                 GoButton("04 → 05", stringResource(R.string.btn_continue)) { nav.goHome() }
             }
@@ -181,7 +181,7 @@ fun ShellNavHost(navController: NavHostController, leaveApp: () -> Unit, modifie
         composable<Routes.GameOver> { entry ->
             val mode = entry.toRoute<Routes.GameOver>().mode
             BackHandler { nav.goHome() } // save the run (P07), then Home; interstitial check (P12)
-            Placeholder("11a / 11b", stringResource(R.string.screen_11, modeName(mode)), stringResource(R.string.back_save_home), MusicScene.OFF) {
+            Placeholder("11a / 11b", stringResource(R.string.screen_11, modeName(mode)), stringResource(R.string.back_save_home), MusicScene.MENU) {
                 if (mode != Mode.DAILY) {
                     GoButton("06", stringResource(R.string.btn_second_chance)) {
                         nav.navigate(Routes.Play(mode)) { popUpTo<Routes.GameOver> { inclusive = true } }
@@ -197,7 +197,7 @@ fun ShellNavHost(navController: NavHostController, leaveApp: () -> Unit, modifie
             val mode = entry.toRoute<Routes.KikiDrops>().mode
             val keepGoing = { nav.keepGoing(mode) }
             BackHandler { keepGoing() }
-            Placeholder("12", stringResource(R.string.screen_12, modeName(mode)), stringResource(R.string.back_keep_going), MusicScene.OFF) {
+            Placeholder("12", stringResource(R.string.screen_12, modeName(mode)), stringResource(R.string.back_keep_going), MusicScene.MENU) {
                 GoButton("13", stringResource(R.string.btn_share)) {}
                 GoButton(if (mode == Mode.DAILY) "15" else "06", stringResource(R.string.btn_keep_going), keepGoing)
             }
@@ -239,7 +239,7 @@ fun ShellNavHost(navController: NavHostController, leaveApp: () -> Unit, modifie
                 "15",
                 stringResource(R.string.screen_15),
                 stringResource(R.string.back_to_home),
-                MusicScene.OFF,
+                MusicScene.MENU,
                 topBar = { BackTopBar(stringResource(R.string.mode_daily)) { nav.backTo(Routes.Home) } },
             ) {
                 GoButton("13", stringResource(R.string.btn_share)) {}
@@ -252,7 +252,7 @@ fun ShellNavHost(navController: NavHostController, leaveApp: () -> Unit, modifie
                 "23b",
                 stringResource(R.string.screen_23b),
                 stringResource(R.string.back_to_home),
-                MusicScene.OFF,
+                MusicScene.MENU,
                 topBar = { BackTopBar(stringResource(R.string.mode_daily)) { nav.backTo(Routes.Home) } },
             ) {
                 GoButton("13", stringResource(R.string.btn_share_result)) {}
@@ -269,7 +269,7 @@ fun ShellNavHost(navController: NavHostController, leaveApp: () -> Unit, modifie
                 "20a",
                 stringResource(R.string.screen_20a),
                 stringResource(R.string.back_to_home),
-                MusicScene.OFF,
+                MusicScene.MENU,
                 topBar = { BackTopBar(stringResource(R.string.screen_20a)) { nav.backTo(Routes.Home) } },
             ) {
                 GoButton("02a", stringResource(R.string.btn_replay_tutorial)) { nav.navigate(Routes.TutorialTap1) }
@@ -289,7 +289,7 @@ fun ShellNavHost(navController: NavHostController, leaveApp: () -> Unit, modifie
                 "21",
                 stringResource(R.string.screen_21),
                 stringResource(R.string.back_to_settings),
-                MusicScene.OFF,
+                MusicScene.MENU,
                 topBar = { BackTopBar(stringResource(R.string.screen_21)) { nav.backTo(Routes.Settings) } },
             ) {}
         }

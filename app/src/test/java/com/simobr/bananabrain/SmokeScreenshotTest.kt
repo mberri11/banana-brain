@@ -41,6 +41,7 @@ class SmokeScreenshotTest {
     private val silent = object : Feedback {
         override fun uiTap() = Unit
         override fun setMusicScene(scene: MusicScene) = Unit
+        override fun setStingPlaying(playing: Boolean) = Unit
     }
 
     /** The shell at its start destination (05 Home placeholder). */

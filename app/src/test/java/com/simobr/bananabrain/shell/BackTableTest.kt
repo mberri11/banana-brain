@@ -45,6 +45,8 @@ class BackTableTest {
             override fun setMusicScene(scene: MusicScene) {
                 scenes += scene
             }
+
+            override fun setStingPlaying(playing: Boolean) = Unit
         }
         rule.setContent {
             BananaTheme(reduceMotion = true) {
@@ -261,6 +263,19 @@ class BackTableTest {
         assertEquals(MusicScene.BOARD, scenes.last())
         open(Routes.StealSheet) // a sheet keeps the board's scene
         assertEquals(MusicScene.BOARD, scenes.last())
+    }
+
+    @Test
+    fun music_everyNonPlayScreenAsksForMenu_playScreensForBoard() {
+        for (entry in ShellScreens.all) {
+            rule.runOnUiThread { ShellScreens.open(nav, entry) }
+            rule.waitForIdle()
+            val onBoard = entry.path.any { it is Routes.Play || it == Routes.DailyPlay }
+            // The screen under a sheet / dialog is the last one that set a scene.
+            val expected = if (onBoard && entry.path.last() !is Routes.KikiDrops) MusicScene.BOARD else MusicScene.MENU
+            assertEquals(entry.key, expected, scenes.last()) // the scene now in force
+        }
+        assertFalse(MusicScene.OFF in scenes)
     }
 
     @Test

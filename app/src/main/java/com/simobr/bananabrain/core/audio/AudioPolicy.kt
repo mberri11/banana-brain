@@ -4,13 +4,13 @@ import com.simobr.bananabrain.core.domain.model.Settings
 
 /** What the music should be doing for the current screen. */
 enum class MusicScene {
-    /** No music (screens not listed for music in SOUND.md). */
+    /** No screen asks for music (before the first screen; Sound lab "Stop"). */
     OFF,
 
-    /** Home, Records, Closet, Daily intro: full music volume. */
+    /** Every non-play screen, onboarding included: full music volume, never restarted between them. */
     MENU,
 
-    /** Play screen (the board): music ducked −6 dB. */
+    /** Play screens (the board): music ducked −6 dB. */
     BOARD,
 }
 
@@ -26,6 +26,8 @@ fun canPlaySfx(settings: Settings, ringer: Ringer): Boolean = settings.sound && 
 /**
  * Pure music rules (docs/SOUND.md): plays when a music scene is showing, the app is in the
  * foreground, no full-screen ad is up, the Music switch is on and audio focus is not lost.
+ * Under a sting (11 game over, 12 Kiki drops his banana) it pauses and keeps its place and its
+ * audio focus, then goes on where it stopped.
  */
 data class MusicConditions(
     val scene: MusicScene = MusicScene.OFF,
@@ -33,11 +35,13 @@ data class MusicConditions(
     val fullScreenAd: Boolean = false,
     val musicSetting: Boolean = true,
     val focus: FocusState = FocusState.NONE,
+    val sting: Boolean = false,
 ) {
     /** The player should want audio focus (and play once it has it). */
     val wanted: Boolean get() = scene != MusicScene.OFF && foreground && !fullScreenAd && musicSetting
 
-    val playing: Boolean get() = wanted && (focus == FocusState.HELD || focus == FocusState.TRANSIENT_LOSS)
+    val playing: Boolean
+        get() = wanted && !sting && (focus == FocusState.HELD || focus == FocusState.TRANSIENT_LOSS)
 
     /** 0.35, × 0.5 on the board, × 0.5 while another app holds focus for a moment. */
     val volume: Float

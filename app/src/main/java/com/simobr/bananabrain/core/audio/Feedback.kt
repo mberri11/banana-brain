@@ -13,6 +13,9 @@ interface Feedback {
     fun uiTap()
 
     fun setMusicScene(scene: MusicScene)
+
+    /** Music off under the 11 / 12 stings, back after. */
+    fun setStingPlaying(playing: Boolean)
 }
 
 @Singleton
@@ -27,4 +30,6 @@ class AppFeedback @Inject constructor(
     }
 
     override fun setMusicScene(scene: MusicScene) = music.setScene(scene)
+
+    override fun setStingPlaying(playing: Boolean) = music.setSting(playing)
 }

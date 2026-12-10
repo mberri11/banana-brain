@@ -66,6 +66,9 @@ class MusicPlayer @Inject constructor(
     /** Which music the current screen wants. */
     fun setScene(scene: MusicScene) = update { it.copy(scene = scene) }
 
+    /** True while an 11 / 12 sting plays: music pauses, then goes on where it stopped. */
+    fun setSting(playing: Boolean) = update { it.copy(sting = playing) }
+
     /** True while an interstitial / rewarded / app-open ad covers the screen (P12). */
     fun setFullScreenAdShowing(showing: Boolean) = update { it.copy(fullScreenAd = showing) }
 

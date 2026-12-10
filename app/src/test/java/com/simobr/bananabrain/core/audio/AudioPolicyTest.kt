@@ -80,6 +80,22 @@ class AudioPolicyTest {
     }
 
     @Test
+    fun music_offUnderASting_backAfter_keepsFocus() {
+        val sting = playing.copy(sting = true)
+        assertFalse(sting.playing)
+        assertTrue(sting.wanted) // focus is kept, so it comes back without asking again
+        assertTrue(sting.copy(sting = false).playing)
+        assertEquals(0.35f, sting.copy(sting = false).volume, 0f)
+    }
+
+    @Test
+    fun music_sameSceneOnEveryNonPlayScreen_soItNeverRestartsBetweenThem() {
+        // Settings, About, onboarding... all MENU: moving between them changes nothing.
+        assertEquals(playing, playing.copy(scene = MusicScene.MENU))
+        assertEquals(0.35f, playing.volume, 0f)
+    }
+
+    @Test
     fun soundPool_limits() {
         assertEquals(6, SoundLevels.MAX_STREAMS)
     }
