@@ -51,6 +51,8 @@ object BananaRadii {
     val handle: Dp = 2.dp          // sheet drag handle
     val statusPill: Dp = 18.dp     // play status pills (06–09, 23g/h)
     val infoRow: Dp = 14.dp        // 10 "Kiki stops eating…" row
+    val gameCard: Dp = 24.dp       // 11 score card, Second chance card
+    val shareIcon: Dp = 12.dp      // 13a app icon tile
 }
 
 /** Elevation is a solid ink offset, never a blur (TOKENS.md Elevation). */
@@ -201,9 +203,46 @@ data class BananaMotion(val reduced: Boolean = false) {
     val kikiChew: Int get() = d(KIKI_CHEW_FAST_MS * 2)
     val kikiChewFast: Int get() = d(KIKI_CHEW_FAST_MS)
 
+    // ---- 11a / 11b game over (captions) ----
+    /** Title drops in 24 dp, 300 ms emphasized decelerate. */
+    val gameOverTitleDrop: Int get() = d(300)
+    /** Score counts up 0 → score over 400 ms. */
+    val scoreCountUp: Int get() = d(SCORE_COUNT_UP_MS)
+    /** Second chance card slides up 250 ms after a 200 ms delay. */
+    val secondChanceSlide: Int get() = d(250)
+    val secondChanceDelay: Int get() = d(200)
+    /** 11b badge pops scale 0 → 1, 250 ms overshoot, after the count-up. */
+    val badgePop: Int get() = d(250)
+
+    // ---- 12 Kiki drops his banana (caption) ----
+    /** Freeze 150 ms, then a white flash 80 ms; 12 is drawn from the flash on. */
+    val kikiDropsFreeze: Int get() = d(KIKI_DROPS_FREEZE_MS)
+    val kikiDropsFlash: Int get() = d(KIKI_DROPS_FLASH_MS)
+    /** Burst: 360° per 12 000 ms, linear loop (0 = still). */
+    val burstTurn: Int get() = d(12_000)
+    /** Kiki springs up 300 ms overshoot. */
+    val kikiSpring: Int get() = d(300)
+    /** Banana falls 900 ms emphasized accelerate, bounces once 200 ms. */
+    val bananaFall: Int get() = d(BANANA_FALL_MS)
+    val bananaBounce: Int get() = d(200)
+    /** "10" slams scale 2 → 1, 250 ms overshoot, at 500 ms. */
+    val slam: Int get() = d(250)
+    val slamAt: Int get() = d(SLAM_AT_MS)
+    val slamFrom: Float get() = 2f
+
     private fun d(ms: Int) = if (reduced) 0 else ms
 
     companion object {
+        /**
+         * Caption moments the sounds and haptics follow too (they play even with reduced motion,
+         * from the ViewModel): 11 count-up end = badge pop; 12 freeze + flash, "10" slam, banana lands.
+         */
+        const val SCORE_COUNT_UP_MS = 400
+        const val KIKI_DROPS_FREEZE_MS = 150
+        const val KIKI_DROPS_FLASH_MS = 80
+        const val SLAM_AT_MS = 500
+        const val BANANA_FALL_MS = 900
+
         private const val PEEL_FLAPS_MS = 220
         private const val KIKI_CHEW_FAST_MS = 120
 
@@ -416,4 +455,85 @@ object BananaSizes {
 
     /** 23d card top, from the top of the frame (spec [24,260 312x209]): not centred. */
     val playDialogTop: Dp = 260.dp
+
+    // ---- 11a / 11b game over (specs; CSS padding 32 20 24, gap 12) ----
+    val gameOverPaddingTop: Dp = 32.dp
+    val gameOverGap: Dp = 12.dp
+    /** Title drops in 24 dp (caption); the Second chance card slides up the same 24 dp (P07 choice). */
+    val gameOverTitleDrop: Dp = 24.dp
+    val gameOverKikiWidth: Dp = 150.dp
+    val gameOverKikiHeight: Dp = 173.dp
+    /** Score card [20,285 320x119]: 14 / 16 dp inside the 3 dp border. */
+    val scoreCardPaddingV: Dp = 14.dp
+    val scoreCardPaddingH: Dp = 16.dp
+    val scoreCardGap: Dp = 12.dp
+    val scoreLabelGap: Dp = 2.dp
+    val scoreNumberTop: Dp = 6.dp
+    val scoreRightGap: Dp = 6.dp
+    /** 11b badge: 2 dp border, radius 12, 4 / 10 dp padding, star 16, peel 18, gap 6. */
+    val badgePaddingV: Dp = 4.dp
+    val badgePaddingH: Dp = 10.dp
+    val badgeGap: Dp = 6.dp
+    val badgeStar: Dp = 16.dp
+    val badgePeel: Dp = 18.dp
+    /** Second chance card [20,416 320x152]: 12 / 14 dp inside the border, 10 dp gaps, icon 28. */
+    val secondChancePaddingV: Dp = 12.dp
+    val secondChancePaddingH: Dp = 14.dp
+    val secondChanceGap: Dp = 10.dp
+    val secondChanceIcon: Dp = 28.dp
+    /** "3 peels" / "Watch ad": 54 high with the border (CSS min-height 48 + 2 × 3), icon 22, gap 6. */
+    val optionButtonMinHeight: Dp = 54.dp
+    val optionButtonGap: Dp = 6.dp
+    val optionButtonIcon: Dp = 22.dp
+    /** "Play again" [20,658 320x64]; 6 dp above "Home". */
+    val screenButtonMinHeight: Dp = 64.dp
+    val screenButtonsGap: Dp = 6.dp
+
+    // ---- 12 Kiki drops his banana (spec; CSS padding 40 20 24, gap 8) ----
+    val kikiDropsPaddingTop: Dp = 40.dp
+    val kikiDropsGap: Dp = 8.dp
+    val kikiDropsTitleTop: Dp = 8.dp
+    val kikiDropsKikiWidth: Dp = 250.dp
+    val kikiDropsKikiHeight: Dp = 288.dp
+    /** Burst [-220,-100 800x800] behind everything. */
+    val burst: Dp = 800.dp
+    val burstX: Dp = (-220).dp
+    val burstY: Dp = (-100).dp
+    val vsGap: Dp = 14.dp
+    val vsWordBottom: Dp = 30.dp
+    /** "+5 first win" pill [64,519 231x42]: 6 / 14 dp inside the border, peel 24, gap 6. */
+    val rewardPillPaddingV: Dp = 6.dp
+    val rewardPillPaddingH: Dp = 14.dp
+    val rewardPillGap: Dp = 6.dp
+    val rewardPillPeel: Dp = 24.dp
+    /** Share 64 high (icon 26, gap 10), 12 dp, Keep going 56 high. */
+    val kikiDropsButtonsGap: Dp = 12.dp
+    val shareButtonIcon: Dp = 26.dp
+    val keepGoingMinHeight: Dp = 56.dp
+    /** The banana falls 280 dp. */
+    val bananaFall: Dp = 280.dp
+    /** Its one bounce (caption: "bounces once 200 ms", no height given): 24 dp, P07 choice. */
+    val bananaBounce: Dp = 24.dp
+
+    // ---- 13a share card (BB Screens C: 360 × 640, exported × 3 = 1080 × 1920 px) ----
+    val shareCardWidth: Dp = 360.dp
+    val shareCardHeight: Dp = 640.dp
+    val shareCardPaddingTop: Dp = 36.dp
+    val shareCardPaddingH: Dp = 24.dp
+    val shareCardPaddingBottom: Dp = 24.dp
+    val shareCardGap: Dp = 4.dp
+    val shareBurstX: Dp = (-220).dp
+    val shareBurstY: Dp = (-180).dp
+    val shareNumbersTop: Dp = 6.dp
+    val shareNumbersGap: Dp = 12.dp
+    val shareVsBottom: Dp = 18.dp
+    val shareKikiWidth: Dp = 230.dp
+    val shareKikiHeight: Dp = 265.dp
+    val shareKikiTop: Dp = 8.dp
+    val shareFooterGap: Dp = 10.dp
+    val shareIcon: Dp = 44.dp
+    /** The icon art is 66 dp, moved −11 dp, inside the 44 dp tile. */
+    val shareIconArt: Dp = 66.dp
+    val shareIconArtOffset: Dp = (-11).dp
+    val shareAppNameTop: Dp = 2.dp
 }

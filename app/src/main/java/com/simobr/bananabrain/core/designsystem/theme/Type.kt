@@ -167,6 +167,50 @@ data class BananaTypography(
     val dialogTitle: TextStyle = bananaTextStyle(TypeFace.Fredoka, 24f, FontWeight.SemiBold, 31.2f),
     /** 23d dialog body: 400 16px/24px. */
     val dialogBody: TextStyle = bananaTextStyle(TypeFace.Fredoka, 16f, FontWeight.Normal, 24f),
+
+    // ---- Game over 11a / 11b, Kiki drops 12, share card 13a (P07, design/source BB Screens B–C) ----
+    /** 11 "Game over": Luckiest 44px/1. */
+    val gameOverTitle: TextStyle = bananaTextStyle(TypeFace.Luckiest, 44f, FontWeight.Normal, 44f),
+    /** 11 "Score": 600 14px/1.2. */
+    val scoreLabel: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.SemiBold, 16.8f),
+    /** 11 score "7": Luckiest 60px/1. */
+    val scoreNumber: TextStyle = bananaTextStyle(TypeFace.Luckiest, 60f, FontWeight.Normal, 60f),
+    /** 11 "Best 8 · Kiki 9": 600 16px/1.2. */
+    val scoreBest: TextStyle = bananaTextStyle(TypeFace.Fredoka, 16f, FontWeight.SemiBold, 19.2f),
+    /** 11 "Endless · 1 min 48 s": 500 14px/1.2. */
+    val scoreMeta: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.Medium, 16.8f),
+    /** 11b "New best · +1" badge: 700 14px/1. */
+    val newBestBadge: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.Bold, 14f),
+    /** 11a "Second chance": 700 17px/1.2; body 400 14px/1.35. */
+    val secondChanceTitle: TextStyle = bananaTextStyle(TypeFace.Fredoka, 17f, FontWeight.Bold, 20.4f),
+    val secondChanceBody: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.Normal, 18.9f),
+    /** 11a "3 peels" / "Watch ad": 700 16px/1. */
+    val optionButton: TextStyle = bananaTextStyle(TypeFace.Fredoka, 16f, FontWeight.Bold, 16f),
+    /** 11b "Second chance already used this run.": 500 14px/1.4. */
+    val usedLine: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.Medium, 19.6f),
+    /** 11 "Play again": Luckiest 30px/1. */
+    val playAgain: TextStyle = bananaTextStyle(TypeFace.Luckiest, 30f, FontWeight.Normal, 30f),
+    /** 12 "You beat Kiki!": Luckiest 48px/1. */
+    val kikiDropsTitle: TextStyle = bananaTextStyle(TypeFace.Luckiest, 48f, FontWeight.Normal, 48f),
+    /** 12 "you" / "Kiki" under the numbers: 700 15px/1. */
+    val vsLabel: TextStyle = bananaTextStyle(TypeFace.Fredoka, 15f, FontWeight.Bold, 15f),
+    /** 12 "vs": Luckiest 36px/1. */
+    val vsWord: TextStyle = bananaTextStyle(TypeFace.Luckiest, 36f, FontWeight.Normal, 36f),
+    /** 12 "+5 first win in Endless": 700 17px/1. */
+    val rewardPill: TextStyle = bananaTextStyle(TypeFace.Fredoka, 17f, FontWeight.Bold, 17f),
+    /** 12 "Share": Luckiest 28px/1. */
+    val shareButton: TextStyle = bananaTextStyle(TypeFace.Luckiest, 28f, FontWeight.Normal, 28f),
+    /** 13a "I beat Kiki": Luckiest 50px/1. */
+    val shareTitle: TextStyle = bananaTextStyle(TypeFace.Luckiest, 50f, FontWeight.Normal, 50f),
+    /** 13a "10" / "9": Luckiest 110px/0.9. */
+    val shareNumber: TextStyle = bananaTextStyle(TypeFace.Luckiest, 110f, FontWeight.Normal, 99f),
+    /** 13a "vs": Luckiest 34px/1. */
+    val shareVs: TextStyle = bananaTextStyle(TypeFace.Luckiest, 34f, FontWeight.Normal, 34f),
+    /** 13a "Endless · 29 Nov 2026": 600 15px/1.3. */
+    val shareDate: TextStyle = bananaTextStyle(TypeFace.Fredoka, 15f, FontWeight.SemiBold, 19.5f),
+    /** 13a footer "Banana Brain": Luckiest 18px/1; "Chimp Memory Test · on Google Play": 500 13px/1.2. */
+    val shareAppName: TextStyle = bananaTextStyle(TypeFace.Luckiest, 18f, FontWeight.Normal, 18f),
+    val shareTagline: TextStyle = bananaTextStyle(TypeFace.Fredoka, 13f, FontWeight.Medium, 15.6f),
 ) {
     /** Every style by name, for the line-height and font-resolution tests. */
     fun all(): Map<String, TextStyle> = linkedMapOf(
@@ -186,5 +230,13 @@ data class BananaTypography(
         "celebratePill" to celebratePill, "sheetTitle" to sheetTitle, "sheetBody" to sheetBody,
         "infoRow" to infoRow, "buttonM" to buttonM, "buttonS" to buttonS,
         "dialogTitle" to dialogTitle, "dialogBody" to dialogBody,
+        "gameOverTitle" to gameOverTitle, "scoreLabel" to scoreLabel, "scoreNumber" to scoreNumber,
+        "scoreBest" to scoreBest, "scoreMeta" to scoreMeta, "newBestBadge" to newBestBadge,
+        "secondChanceTitle" to secondChanceTitle, "secondChanceBody" to secondChanceBody,
+        "optionButton" to optionButton, "usedLine" to usedLine, "playAgain" to playAgain,
+        "kikiDropsTitle" to kikiDropsTitle, "vsLabel" to vsLabel, "vsWord" to vsWord,
+        "rewardPill" to rewardPill, "shareButton" to shareButton, "shareTitle" to shareTitle,
+        "shareNumber" to shareNumber, "shareVs" to shareVs, "shareDate" to shareDate,
+        "shareAppName" to shareAppName, "shareTagline" to shareTagline,
     )
 }
