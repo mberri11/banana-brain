@@ -5,6 +5,8 @@
 - Kiki art: every pose × outfit is a ready VectorDrawable: kiki_<pose>[_<outfit>].xml (9 poses × 7 looks = 63). Never recolour or redraw Kiki.
 - Colour-blind assist: shapes cb_1..cb_9 under numbers 1–9; 10+ = shape of (n−1) mod 9 + 1 with an underline (23i caption). Shapes #6B3E1F on the white sticker.
 - Unlocks (Data shapes): only equippedOutfit is stored (DataStore). Owned modes and outfits are derived from the unlock_* / outfit_* ledger rows, so a purchase is one ledger insert.
+- Rewarded with no ad loaded (P07 review): every rewarded button stays visible but disabled, with the sub-label "No ad right now" (the 23a caption wins over "hide").
+- timesBeatKiki (12 caption) is not a stored field: Records (P10) counts it from saved runs (run_result rows with score ≥ 9 in that mode).
 
 ## The LOGIC board, verbatim from the design
 ```
