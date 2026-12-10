@@ -9,6 +9,8 @@ import com.simobr.bananabrain.core.audio.Sfx
 import com.simobr.bananabrain.core.data.DataTestEnv
 import com.simobr.bananabrain.core.data.MutableClock
 import com.simobr.bananabrain.core.designsystem.component.PowerUpState
+import com.simobr.bananabrain.core.designsystem.component.TileState
+import com.simobr.bananabrain.core.designsystem.component.TileTransition
 import com.simobr.bananabrain.core.domain.Logic
 import com.simobr.bananabrain.core.domain.board.Boards
 import com.simobr.bananabrain.core.domain.model.Mode
@@ -192,10 +194,10 @@ class PlayViewModelTest {
     // ---- app resumed → PAUSED ------------------------------------------------------------------
 
     @Test
-    fun onStop_pausesTheRun_andFramesStopCounting() {
+    fun onAppPaused_pausesTheRun_andFramesStopCounting() {
         val vm = vm()
         vm.onTileDown(1)
-        vm.onStop()
+        vm.onAppPaused()
         val paused = ui(vm)
         assertNotNull(paused.leave)
         assertFalse(vm.needsFrames(paused))
@@ -270,13 +272,31 @@ class PlayViewModelTest {
     }
 
     @Test
-    fun kikiDrops_firstClearOf9_opens12_plus5Peels_onStopDoesNotPause_keepGoingN10() {
+    fun stealReveal_fadesOnItsLayout_thenANewLayoutDoesNot() {
+        val vm = vm(Mode.BLITZ)
+        runBlocking { repeat(3) { env.ledger.earnNewBest() } }
+        frames(vm, 700) // Blitz: 0.6 s flash, then recall
+        assertEquals(TileTransition.Flip, ui(vm).tileTransition)
+        awaitUi(vm) { it.stealBar == PowerUpState.Available }
+        vm.onStealBar()
+        vm.onStealUsePeels()
+        val revealing = awaitUi(vm) { it.stealSheet == null && it.tiles.any { t -> t.state == TileState.Showing } }
+        assertEquals(TileTransition.Fade, revealing.tileTransition)
+        frames(vm, 900) // the 0.8 s reveal ends (taps are ignored while it runs)
+        vm.onTileDown(4) // wrong (expects 1): new layout, same N
+        frames(vm, 1_300)
+        assertEquals(Phase.MEMORIZE, ui(vm).phase)
+        assertEquals(TileTransition.Flip, ui(vm).tileTransition)
+    }
+
+    @Test
+    fun kikiDrops_firstClearOf9_opens12_plus5Peels_appPauseDoesNotPause_keepGoingN10() {
         val vm = vm(n = 9)
         tapInOrder(vm, 1..9)
         frames(vm, 600)
         assertEquals(Phase.KIKI_DROPS, ui(vm).phase)
         assertEquals(PlayExit.KikiDrops(Mode.ENDLESS), exits.last())
-        vm.onStop() // 12 is on top; nothing to pause
+        vm.onAppPaused() // 12 is on top; nothing to pause
         assertNull(ui(vm).leave)
         vm.onBackFromKikiDrops()
         assertEquals(10, ui(vm).n)

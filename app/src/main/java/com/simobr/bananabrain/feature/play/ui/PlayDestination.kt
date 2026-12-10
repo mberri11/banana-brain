@@ -29,7 +29,8 @@ import kotlinx.coroutines.isActive
 /**
  * The play destination: its ViewModel, the frame clock, lifecycle and Back.
  * - Time: a withFrameNanos loop (monotonic frame time) while the run needs it, never wall-clock.
- * - ON_STOP (Home button, screen off) → PAUSED: 23d on return (LOGIC "app resumed").
+ * - ON_PAUSE (Home, recents, a call, split screen, screen off) → PAUSED: 23d on return
+ *   (LOGIC "app resumed").
  * - Back follows the LOGIC Back table in the ViewModel; no back preview on play screens (23d).
  * [onShown] runs each time the screen comes up (music scene). [overlay] = debug-only extras; its
  * last argument stands in for screen 12's "Keep going" where no 12 is on top.
@@ -54,18 +55,7 @@ fun PlayDestination(
     LaunchedEffect(Unit) { onShown() }
     LaunchedEffect(vm) { vm.exit.collect { exit(it) } }
 
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    DisposableEffect(lifecycle, vm) {
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_STOP -> vm.onStop()
-                Lifecycle.Event.ON_RESUME -> vm.onBackFromKikiDrops()
-                else -> Unit
-            }
-        }
-        lifecycle.addObserver(observer)
-        onDispose { lifecycle.removeObserver(observer) }
-    }
+    PlayLifecycle(onPaused = vm::onAppPaused, onResumed = vm::onBackFromKikiDrops)
 
     val ticking = vm.needsFrames(state)
     LaunchedEffect(ticking) {
@@ -102,5 +92,28 @@ fun PlayDestination(
             )
             overlay?.invoke(this, s, timer, vm::onBackFromKikiDrops)
         }
+    }
+}
+
+/**
+ * LOGIC "app resumed": the run pauses as soon as the screen loses the foreground (ON_PAUSE, which
+ * also comes with calls and split screen), not only when it is hidden (ON_STOP). ON_RESUME is
+ * the return from 12 ("Keep going").
+ */
+@Composable
+internal fun PlayLifecycle(onPaused: () -> Unit, onResumed: () -> Unit) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val paused by rememberUpdatedState(onPaused)
+    val resumed by rememberUpdatedState(onResumed)
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> paused()
+                Lifecycle.Event.ON_RESUME -> resumed()
+                else -> Unit
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
     }
 }

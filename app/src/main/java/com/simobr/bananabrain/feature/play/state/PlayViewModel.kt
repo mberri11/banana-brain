@@ -156,8 +156,11 @@ class PlayViewModel @AssistedInject constructor(
         exits.trySend(PlayExit.Home)
     }
 
-    /** App went to the background (ON_STOP / Home button): PAUSED, 23d on return. */
-    fun onStop() {
+    /**
+     * The screen lost the foreground (ON_PAUSE: Home, recents, a call, split screen, screen off):
+     * PAUSED, 23d on return (LOGIC "app resumed"). Not while 12 is on top: nothing runs then.
+     */
+    fun onAppPaused() {
         val s = run.value ?: return
         if (s.phase != Phase.KIKI_DROPS) dispatch(RunEvent.Pause)
     }
@@ -206,13 +209,18 @@ class PlayViewModel @AssistedInject constructor(
 
     private fun apply(step: RunStep, before: RunState?) {
         run.value = step.state
+        // Before publishing, so the reveal's first frame already fades in.
+        if (RunEffect.StealRevealed in step.effects) stealRevealSeed = step.state.seed
         publish()
         step.effects.forEach { effect(it, before, step.state) }
     }
 
+    /** Seed of the layout the steal reveal ran on: its tiles fade (10), a new layout's do not. */
+    private var stealRevealSeed: Long? = null
+
     private fun publish() {
         val s = run.value ?: return
-        _ui.update { s.toPlayUi(rules.run, extras.value) }
+        _ui.update { s.toPlayUi(rules.run, extras.value, stealRevealedHere = stealRevealSeed == s.seed) }
         _timer.value = TimerSnapshot(s.timerLeftMs, s.timerTotalMs, rules.run.pinkBelowFraction)
     }
 
