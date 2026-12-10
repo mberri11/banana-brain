@@ -80,7 +80,7 @@ class SessionAndResetTest {
     fun reset_wipesRoomAndUnlocks_keepsSettingsAndAdState() = runBlocking {
         // play a while
         env.sessions.onForeground()
-        repeat(20) { env.ledger.earnNewBest() }
+        env.fund(20)
         assertTrue(env.ledger.spend(Purchase.Outfit("crown")) is SpendOutcome.Spent)
         assertTrue(env.ledger.spend(Purchase.UnlockMode(Mode.BLITZ)) is SpendOutcome.Spent)
         assertTrue(env.unlocks.equip("crown"))

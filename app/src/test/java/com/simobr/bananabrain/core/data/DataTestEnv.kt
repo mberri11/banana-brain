@@ -4,10 +4,12 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.simobr.bananabrain.core.data.db.BananaDatabase
+import com.simobr.bananabrain.core.data.db.toEntity
 import com.simobr.bananabrain.core.data.repo.AdStateRepository
 import com.simobr.bananabrain.core.data.repo.DailyStateRepository
 import com.simobr.bananabrain.core.data.repo.LedgerRepository
 import com.simobr.bananabrain.core.data.repo.ProgressReset
+import com.simobr.bananabrain.core.data.repo.RunRecorder
 import com.simobr.bananabrain.core.data.repo.RunResultRepository
 import com.simobr.bananabrain.core.data.repo.SessionTracker
 import com.simobr.bananabrain.core.data.repo.SettingsRepository
@@ -68,8 +70,12 @@ class DataTestEnv(val dir: File, val clock: MutableClock) {
     val settings = SettingsRepository(settingsStore, appScope)
     val adState = AdStateRepository(adStateStore)
     val unlocks = UnlocksRepository(unlocksStore, ledger, economy, Logic.rules)
+    val recorder = RunRecorder(db, economy)
     val reset = ProgressReset(db, unlocksStore)
     val sessions = SessionTracker(pacing, adState, ledger, clock, appScope)
+
+    /** Test funding: [peels] rows of +1 new_best (the reason that never blocks a purchase). */
+    suspend fun fund(peels: Int) = repeat(peels) { db.ledgerDao().insert(economy.newBest().toEntity()) }
 
     fun close() {
         db.close()
