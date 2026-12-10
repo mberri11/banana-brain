@@ -7,7 +7,11 @@ import com.simobr.bananabrain.core.designsystem.component.TileTransition
 import com.simobr.bananabrain.core.domain.Logic
 import com.simobr.bananabrain.core.domain.model.Mode
 import com.simobr.bananabrain.core.domain.run.FailCause
+import com.simobr.bananabrain.core.domain.run.Phase
 import com.simobr.bananabrain.feature.play.state.AdOfferUi
+import com.simobr.bananabrain.feature.play.state.GameOverUi
+import com.simobr.bananabrain.feature.play.state.KikiDropsUi
+import com.simobr.bananabrain.feature.play.state.SecondChanceUi
 import com.simobr.bananabrain.feature.play.state.LevelClearUi
 import com.simobr.bananabrain.feature.play.state.LeaveUi
 import com.simobr.bananabrain.feature.play.state.PillUi
@@ -175,4 +179,45 @@ class PlayUiMapperTest {
         val recall = DesignBoard.recall().toPlayUi(rules, extras).tiles.associate { it.number to it.state }
         assertEquals(TileState.Hidden, recall[4])
     }
+
+    // ---- 11 / 12 ------------------------------------------------------------------------------
+
+    @Test
+    fun gameOver11a_scoreBestKiki_secondChanceOffer_payableWith3() {
+        val ui = DesignBoard.gameOver(score = 7, previousBest = 8, durationMs = 108_000, secondChanceUsed = false).toPlayUi(rules, extras)
+        assertEquals(
+            GameOverUi(
+                mode = Mode.ENDLESS,
+                score = 7,
+                best = 8,
+                kikiLine = 9,
+                durationMs = 108_000,
+                newBest = false,
+                newBestPeels = 1,
+                secondChance = SecondChanceUi.Offer(n = 8, lives = 1, cost = 3, canPay = true, ad = AdOfferUi.Available(2, 5)),
+            ),
+            ui.gameOver,
+        )
+        assertNull(ui.kikiDrops)
+        val poor = DesignBoard.gameOver(7, 8, 1, false).toPlayUi(rules, extras.copy(balance = 2, ad = AdOfferUi.Unavailable))
+        assertEquals(SecondChanceUi.Offer(8, 1, 3, canPay = false, ad = AdOfferUi.Unavailable), poor.gameOver!!.secondChance)
+    }
+
+    @Test
+    fun gameOver11b_newBest_bestIsTheNewScore_secondChanceUsed() {
+        val over = DesignBoard.gameOver(score = 8, previousBest = 7, durationMs = 132_000, secondChanceUsed = true).toPlayUi(rules, extras).gameOver!!
+        assertTrue(over.newBest)
+        assertEquals(8, over.best)
+        assertEquals(SecondChanceUi.Used, over.secondChance)
+    }
+
+    @Test
+    fun kikiDrops12_tenVsNine_plus5_today() {
+        val run = DesignBoard.levelClear().copy(phase = Phase.KIKI_DROPS, n = 9, score = 9)
+        val ui = run.toPlayUi(rules, extras)
+        assertEquals(KikiDropsUi(Mode.ENDLESS, you = 10, kiki = 9, reward = 5, date = extras.today), ui.kikiDrops)
+        assertNull(ui.gameOver)
+        assertFalse(ui.inputEnabled)
+    }
 }
+

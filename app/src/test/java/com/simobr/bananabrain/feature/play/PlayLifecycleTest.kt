@@ -29,18 +29,17 @@ class PlayLifecycleTest {
     }
 
     @Test
-    fun onPause_pauses_onceBeforeStop_onResume_returns() {
+    fun onPause_pauses_onceBeforeStop_resumeDoesNothing() {
         val owner = Owner()
         var paused = 0
-        var resumed = 0
         rule.runOnUiThread { owner.registry.currentState = Lifecycle.State.RESUMED }
         rule.setContent {
             CompositionLocalProvider(LocalLifecycleOwner provides owner) {
-                PlayLifecycle(onPaused = { paused++ }, onResumed = { resumed++ })
+                PlayLifecycle(onPaused = { paused++ })
             }
         }
         rule.waitForIdle()
-        val resumedOnStart = resumed // the observer sees the current RESUMED state on attach
+        assertEquals("attaching while RESUMED does not pause", 0, paused)
 
         rule.runOnUiThread { owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE) }
         assertEquals("ON_PAUSE alone pauses (split screen, a call)", 1, paused)
@@ -52,6 +51,7 @@ class PlayLifecycleTest {
             owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_START)
             owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
         }
-        assertEquals(resumedOnStart + 1, resumed)
+        // Coming back (also from the 12 Sharesheet) never resumes or skips anything by itself: 23d asks.
+        assertEquals(1, paused)
     }
 }

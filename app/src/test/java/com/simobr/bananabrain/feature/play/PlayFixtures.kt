@@ -10,6 +10,7 @@ import com.simobr.bananabrain.core.domain.run.RunReducer
 import com.simobr.bananabrain.core.domain.run.RunState
 import com.simobr.bananabrain.feature.play.state.AdOfferUi
 import com.simobr.bananabrain.feature.play.state.PlayExtras
+import java.time.LocalDate
 
 /**
  * The example board of 06–10 (N = 8), read from design/specs/06: slot box minus its translate
@@ -56,5 +57,22 @@ object DesignBoard {
         timerLeftMs = 4_200,
     )
 
-    val extras = PlayExtras(balance = 23, stealCost = 2, colourBlind = false, outfit = KikiOutfit.None, ad = AdOfferUi.Available(2, 5))
+    /** 11: lives gone at N = 8 after [durationMs] of play. */
+    fun gameOver(score: Int, previousBest: Int, durationMs: Long, secondChanceUsed: Boolean): RunState = memorize().copy(
+        phase = Phase.GAME_OVER,
+        lives = 0,
+        score = score,
+        previousBest = previousBest,
+        durationMs = durationMs,
+        secondChanceUsed = secondChanceUsed,
+    )
+
+    val extras = PlayExtras(
+        balance = 23,
+        economy = Logic.economy,
+        colourBlind = false,
+        outfit = KikiOutfit.None,
+        ad = AdOfferUi.Available(2, 5),
+        today = LocalDate.of(2026, 11, 29),
+    )
 }

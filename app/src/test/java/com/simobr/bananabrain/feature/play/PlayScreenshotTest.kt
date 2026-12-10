@@ -17,6 +17,7 @@ import com.simobr.bananabrain.core.designsystem.component.TileState
 import com.simobr.bananabrain.core.designsystem.theme.BananaTheme
 import com.simobr.bananabrain.core.domain.Logic
 import com.simobr.bananabrain.core.domain.model.Mode
+import com.simobr.bananabrain.core.domain.run.Phase
 import com.simobr.bananabrain.core.domain.run.RunState
 import com.simobr.bananabrain.feature.play.state.PlayExtras
 import com.simobr.bananabrain.feature.play.state.PlayUiState
@@ -30,7 +31,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** 06–10, 23d, 23g–i at 360×800 dp, 3×; file name = design frame name. Each frame's state from its spec. */
+/** 06–12, 23d, 23g–i at 360×800 dp, 3×; file name = design frame name. Each frame's state from its spec. */
 @OptIn(ExperimentalRoborazziApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -102,4 +103,28 @@ class PlayScreenshotTest {
         val state = base.copy(tiles = base.tiles.map { if (it.number == 4) it.copy(state = TileState.JustPeeled) else it })
         shoot("23i_colour-blind-assist-on-recall", state, 5_800)
     }
+
+    /** 11a: died on 8 (score 7), best 8, 1 min 48 s, Second chance not used, 23 peels, an ad ready. */
+    @Test
+    fun frame11a() = shoot(
+        "11a_game-over-kiki-laughing-second-chance-of",
+        ui(DesignBoard.gameOver(score = 7, previousBest = 8, durationMs = 108_000, secondChanceUsed = false)),
+        0,
+    )
+
+    /** 11b: score 8 beats the best 7 → "Best 8", 2 min 12 s, Second chance already used. */
+    @Test
+    fun frame11b() = shoot(
+        "11b_game-over-new-best-kiki-clapping",
+        ui(DesignBoard.gameOver(score = 8, previousBest = 7, durationMs = 132_000, secondChanceUsed = true)),
+        0,
+    )
+
+    /** 12: first clear of 9 in Endless, everything settled (motion reduced). */
+    @Test
+    fun frame12() = shoot(
+        "12_kiki-drops-his-banana-signature",
+        ui(DesignBoard.levelClear().copy(phase = Phase.KIKI_DROPS, n = 9, score = 9, kikiBeatenThisRun = true)),
+        3_100,
+    )
 }

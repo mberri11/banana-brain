@@ -4,18 +4,26 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.simobr.bananabrain.BuildConfig
+import com.simobr.bananabrain.core.ads.InterstitialCheck
+import com.simobr.bananabrain.core.ads.RewardedAds
+import com.simobr.bananabrain.core.ads.RewardedOffer
 import com.simobr.bananabrain.core.audio.Feedback
+import com.simobr.bananabrain.core.audio.MusicScene
 import com.simobr.bananabrain.core.audio.PlaySounds
 import com.simobr.bananabrain.core.audio.Sfx
+import com.simobr.bananabrain.core.audio.Stings
 import com.simobr.bananabrain.core.data.repo.LedgerRepository
+import com.simobr.bananabrain.core.data.repo.RunRecorder
 import com.simobr.bananabrain.core.data.repo.RunResultRepository
 import com.simobr.bananabrain.core.data.repo.SettingsRepository
 import com.simobr.bananabrain.core.data.repo.UnlocksRepository
 import com.simobr.bananabrain.core.designsystem.component.KikiOutfit
+import com.simobr.bananabrain.core.designsystem.theme.BananaMotion
 import com.simobr.bananabrain.core.domain.economy.LedgerReason
 import com.simobr.bananabrain.core.domain.economy.Purchase
 import com.simobr.bananabrain.core.domain.economy.SpendOutcome
 import com.simobr.bananabrain.core.domain.model.Mode
+import com.simobr.bananabrain.core.domain.model.localDate
 import com.simobr.bananabrain.core.domain.model.localDateIso
 import com.simobr.bananabrain.core.domain.rng.SplitMix64
 import com.simobr.bananabrain.core.domain.rules.GameRules
@@ -31,6 +39,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -44,11 +53,9 @@ import kotlinx.coroutines.launch
 import java.time.Clock
 import com.simobr.bananabrain.core.haptics.HapticKind as DeviceHaptic
 
-/** Where the play screen goes next. */
+/** Where the play screen goes next (11 and 12 are drawn by the play screen itself). */
 sealed interface PlayExit {
     data object Home : PlayExit
-    data class GameOver(val mode: Mode) : PlayExit
-    data class KikiDrops(val mode: Mode) : PlayExit
 }
 
 /**
@@ -66,6 +73,9 @@ class PlayViewModel @AssistedInject constructor(
     private val unlocks: UnlocksRepository,
     private val feedback: Feedback,
     private val clock: Clock,
+    private val recorder: RunRecorder,
+    private val interstitial: InterstitialCheck,
+    private val rewarded: RewardedAds,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -84,7 +94,7 @@ class PlayViewModel @AssistedInject constructor(
 
     private val run = MutableStateFlow<RunState?>(null)
     private val extras = MutableStateFlow(
-        PlayExtras(0, rules.economy.stealCost, colourBlind = false, outfit = KikiOutfit.None, ad = AdOfferUi.Unavailable),
+        PlayExtras(0, rules.economy, colourBlind = false, outfit = KikiOutfit.None, ad = AdOfferUi.Unavailable, today = clock.localDate()),
     )
 
     private val _ui = MutableStateFlow<PlayUiState?>(null)
@@ -103,20 +113,35 @@ class PlayViewModel @AssistedInject constructor(
     /** Frame time not yet handed to the reducer (below 1 ms). */
     private var pendingNanos = 0L
 
+    /** Set while a Second chance payment or the run end is in flight: a second tap does nothing. */
+    private var busy = false
+
+    /** The 11 / 12 sound timeline (sting, thud, fanfare, haptics); cancelled when the screen is left. */
+    private var timeline: Job? = null
+
     init {
+        start()
         viewModelScope.launch {
-            val previousBest = runs.best(args.mode)
-            val beaten = ledger.all().any { it.reason == LedgerReason.beatKiki(args.mode) }
-            val startN = args.startN?.coerceIn(1, rules.run.nMax) ?: rules.run.startN
-            apply(reducer.start(args.mode, previousBest, beaten, startN), before = null)
-        }
-        viewModelScope.launch {
-            combine(ledger.balance, settings.settings, unlocks.unlocks) { peels, s, u ->
-                PlayExtras(peels, rules.economy.stealCost, s.colourBlindAssist, kikiOutfit(u.equippedOutfit), AdOfferUi.Unavailable)
+            combine(ledger.balance, settings.settings, unlocks.unlocks, rewarded.offer) { peels, s, u, ad ->
+                PlayExtras(peels, rules.economy, s.colourBlindAssist, kikiOutfit(u.equippedOutfit), ad.toUi(), clock.localDate())
             }.collect { e ->
                 extras.value = e
                 publish()
             }
+        }
+    }
+
+    /** START: N = 4 (or the debug N), 3 lives; best and "Kiki beaten in this mode" read fresh. */
+    private fun start() {
+        viewModelScope.launch {
+            val previousBest = runs.best(args.mode)
+            val beaten = ledger.all().any { it.reason == LedgerReason.beatKiki(args.mode) }
+            val startN = args.startN?.coerceIn(1, rules.run.nMax) ?: rules.run.startN
+            stealRevealSeed = null
+            pendingNanos = 0L
+            busy = false
+            apply(reducer.start(args.mode, previousBest, beaten, startN), before = null)
+            feedback.setMusicScene(MusicScene.BOARD)
         }
     }
 
@@ -150,24 +175,63 @@ class PlayViewModel @AssistedInject constructor(
     /** 23d "Keep playing" or Back on the dialog. */
     fun onKeepPlaying() = dispatch(RunEvent.Resume)
 
-    /** 23d "Leave": saves the run (unless nothing would be lost), then Home. */
-    fun onLeave() {
-        dispatch(RunEvent.Leave(clock.localDateIso()))
-        exits.trySend(PlayExit.Home)
-    }
+    /** 23d "Leave": saves the run (unless nothing would be lost), interstitial check, then Home. */
+    fun onLeave() = endRun(RunEvent.Leave(clock.localDateIso())) { exits.trySend(PlayExit.Home) }
 
     /**
-     * The screen lost the foreground (ON_PAUSE: Home, recents, a call, split screen, screen off):
-     * PAUSED, 23d on return (LOGIC "app resumed"). Not while 12 is on top: nothing runs then.
+     * The screen lost the foreground (ON_PAUSE: Home, recents, a call, split screen, screen off,
+     * the Sharesheet): PAUSED, 23d on return (LOGIC "app resumed"). Not on 11 or 12: nothing runs
+     * there (the reducer ignores it).
      */
-    fun onAppPaused() {
-        val s = run.value ?: return
-        if (s.phase != Phase.KIKI_DROPS) dispatch(RunEvent.Pause)
+    fun onAppPaused() = dispatch(RunEvent.Pause)
+
+    // ---- 11 Game over --------------------------------------------------------------------------
+
+    /** "3 peels": one ledger insert (−3 second_chance) in a transaction, then MEMORIZE at the same N. */
+    fun onSecondChancePeels() {
+        if (!canStartSecondChance()) return
+        busy = true
+        viewModelScope.launch {
+            if (ledger.spend(Purchase.SecondChance) is SpendOutcome.Spent) secondChance()
+            busy = false
+        }
     }
 
-    /** Screen 12 "Keep going" brought the player back. */
-    fun onBackFromKikiDrops() {
-        if (run.value?.phase == Phase.KIKI_DROPS) dispatch(RunEvent.KeepGoing)
+    /** "Watch ad" (explicit tap): only a reward that paid out gives the Second chance. */
+    fun onSecondChanceWatchAd() {
+        if (!canStartSecondChance()) return
+        busy = true
+        viewModelScope.launch {
+            if (rewarded.show()) secondChance()
+            busy = false
+        }
+    }
+
+    /** "Play again": save the run, interstitial check, then a new run (START). */
+    fun onPlayAgain() = endRun(RunEvent.Finish(clock.localDateIso())) { start() }
+
+    /** "Home" and Back on 11: save the run, interstitial check, then Home. */
+    fun onGameOverHome() = endRun(RunEvent.Finish(clock.localDateIso())) { exits.trySend(PlayExit.Home) }
+
+    private fun canStartSecondChance(): Boolean {
+        val s = run.value ?: return false
+        return !busy && s.phase == Phase.GAME_OVER && !s.secondChanceUsed
+    }
+
+    private fun secondChance() {
+        stopTimeline()
+        dispatch(RunEvent.SecondChance)
+        feedback.setMusicScene(MusicScene.BOARD)
+    }
+
+    // ---- 12 Kiki drops his banana --------------------------------------------------------------
+
+    /** "Keep going" and Back on 12: N = 10. */
+    fun onKeepGoing() {
+        if (run.value?.phase != Phase.KIKI_DROPS) return
+        stopTimeline()
+        dispatch(RunEvent.KeepGoing)
+        feedback.setMusicScene(MusicScene.BOARD)
     }
 
     /**
@@ -177,6 +241,8 @@ class PlayViewModel @AssistedInject constructor(
     fun onBack() {
         val s = run.value ?: return
         when {
+            s.phase == Phase.GAME_OVER -> onGameOverHome() // LOGIC Back: 11 → save, Home
+            s.phase == Phase.KIKI_DROPS -> onKeepGoing() // LOGIC Back: 12 = Keep going
             s.paused -> dispatch(RunEvent.Resume)
             s.stealSheetOpen -> dispatch(RunEvent.CloseSteal)
             s.phase == Phase.LEVEL_CLEAR || s.phase == Phase.FAIL_REVEAL -> Unit
@@ -205,6 +271,28 @@ class PlayViewModel @AssistedInject constructor(
     private fun dispatch(event: RunEvent) {
         val s = run.value ?: return
         apply(reducer.reduce(s, event), before = s)
+    }
+
+    /**
+     * The run's end, in one place: the reducer's RunEnded (RunResult, new_best, beat_kiki) is
+     * written by [RunRecorder] in one transaction, then the interstitial check (11c / 23d), then
+     * [then] (Home or a new run). A second tap finds the run ended and does nothing.
+     */
+    private fun endRun(event: RunEvent, then: () -> Unit) {
+        val s = run.value ?: return
+        if (busy) return
+        val step = reducer.reduce(s, event)
+        if (step.state == s) return
+        busy = true
+        stopTimeline()
+        apply(step, before = s)
+        val end = step.effects.filterIsInstance<RunEffect.RunEnded>().firstOrNull()?.end
+        val check = step.effects.filterIsInstance<RunEffect.InterstitialCheck>().firstOrNull()
+        viewModelScope.launch {
+            if (end != null) recorder.record(end)
+            if (check != null) interstitial.afterGameOver(check.mode)
+            then()
+        }
     }
 
     private fun apply(step: RunStep, before: RunState?) {
@@ -248,19 +336,69 @@ class PlayViewModel @AssistedInject constructor(
             RunEffect.LifeLost, RunEffect.KikiLaughs -> Unit // drawn from the state
             is RunEffect.LevelCleared -> feedback.event(sound = Sfx.CLEAR)
             RunEffect.StealRevealed -> feedback.event(sound = Sfx.STEAL)
-            is RunEffect.KikiDrops -> {
-                viewModelScope.launch { ledger.earnBeatKikiOnce(e.mode) }
-                exits.trySend(PlayExit.KikiDrops(e.mode))
-            }
-            RunEffect.GameOver -> {
-                val best = after.score > after.previousBest
-                feedback.event(sound = if (best) Sfx.NEW_BEST else Sfx.GAME_OVER)
-                exits.trySend(PlayExit.GameOver(after.mode))
-            }
-            is RunEffect.SaveRun -> viewModelScope.launch { runs.save(e.result) }
-            is RunEffect.NewBest -> viewModelScope.launch { ledger.earnNewBest() }
-            is RunEffect.InterstitialCheck -> Unit // ad pacing arrives with the ads (P12)
+            is RunEffect.KikiDrops -> kikiDropsTimeline()
+            RunEffect.GameOver -> gameOverTimeline(after.isNewBest)
+            // Written by endRun(), with the interstitial check that follows them.
+            is RunEffect.RunEnded, is RunEffect.InterstitialCheck -> Unit
         }
+    }
+
+    /**
+     * 11 caption: heavy on entry (the reducer's haptic, same step) · sfx_game_over + sfx_kiki_laugh,
+     * or sfx_new_best + sfx_kiki_clap and a double tick when the badge pops after the count-up.
+     * Music: full (non-play screen), off while the sting plays, then back where it stopped.
+     */
+    private fun gameOverTimeline(newBest: Boolean) {
+        val sting = if (newBest) Sfx.NEW_BEST else Sfx.GAME_OVER
+        feedback.setMusicScene(MusicScene.MENU)
+        feedback.setStingPlaying(true)
+        feedback.event(sound = sting)
+        feedback.event(sound = if (newBest) Sfx.KIKI_CLAP else Sfx.KIKI_LAUGH)
+        timeline = viewModelScope.launch {
+            launch {
+                delay(Stings.lengthMs(sting))
+                feedback.setStingPlaying(false)
+            }
+            if (newBest) {
+                delay(BananaMotion.SCORE_COUNT_UP_MS.toLong())
+                feedback.event(haptic = DeviceHaptic.DOUBLE_TICK)
+            }
+        }
+    }
+
+    /**
+     * 12 caption + SOUND.md: heavy at the drop (the reducer's haptic) with sfx_kiki_shock on the
+     * first frame; music stops; double tick on the "10" slam; sfx_banana_thud when the banana
+     * lands; sting_fanfare after the thud; music back after the fanfare. Times are from 12's
+     * appearance after the 150 ms freeze + 80 ms flash.
+     */
+    private fun kikiDropsTimeline() {
+        feedback.setMusicScene(MusicScene.MENU)
+        feedback.setStingPlaying(true)
+        feedback.event(sound = Sfx.KIKI_SHOCK)
+        val shown = (BananaMotion.KIKI_DROPS_FREEZE_MS + BananaMotion.KIKI_DROPS_FLASH_MS).toLong()
+        timeline = viewModelScope.launch {
+            launch {
+                delay(shown + BananaMotion.SLAM_AT_MS)
+                feedback.event(haptic = DeviceHaptic.DOUBLE_TICK)
+            }
+            delay(shown + BananaMotion.BANANA_FALL_MS)
+            feedback.event(sound = Sfx.BANANA_THUD)
+            delay(Stings.BANANA_THUD_MS)
+            feedback.event(sound = Sfx.STING_FANFARE)
+            delay(Stings.FANFARE_MS)
+            feedback.setStingPlaying(false)
+        }
+    }
+
+    private fun stopTimeline() {
+        timeline?.cancel()
+        timeline = null
+        feedback.setStingPlaying(false)
+    }
+
+    override fun onCleared() {
+        feedback.setStingPlaying(false)
     }
 
     /** 09: sfx_kiki_laugh 300 ms after the splat (or the timeout). */
@@ -285,6 +423,11 @@ class PlayViewModel @AssistedInject constructor(
         const val LAUGH_DELAY_MS = 300L
 
         private val TIMED = setOf(Phase.MEMORIZE, Phase.RECALL, Phase.LEVEL_CLEAR, Phase.FAIL_REVEAL)
+
+        private fun RewardedOffer.toUi(): AdOfferUi = when (this) {
+            is RewardedOffer.Ready -> AdOfferUi.Available(usedToday, perDay)
+            RewardedOffer.NoAd -> AdOfferUi.Unavailable
+        }
 
         /** Content outfit id ("party_hat") → Kiki look; "default" and unknown ids → no outfit. */
         fun kikiOutfit(id: String?): KikiOutfit {
