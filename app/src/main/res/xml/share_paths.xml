@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 13a share card PNGs: cacheDir/share/ only. No storage permission is needed. -->
+<paths>
+    <cache-path name="share" path="share/" />
+</paths>
