@@ -35,7 +35,15 @@ import com.simobr.bananabrain.core.designsystem.theme.BananaTheme
  * Small (23d dialog, 48 / 20, radius 16), Screen (11 "Play again", 64 / 30), Share (12, 64 / 28),
  * Compact (12 "Keep going", 56 / 24).
  */
-enum class ButtonSize { Large, Medium, Small, Screen, Share, Compact }
+enum class ButtonSize {
+    Large, Medium, Small, Screen, Share, Compact,
+
+    /** 15 "Share": 60 / Luckiest 26. */
+    Result,
+
+    /** 23b "Play Endless": 56 / Luckiest 22. */
+    CompactS,
+}
 
 /** Fill of a primary-style button: pink action, or cream (12 "Keep going"). */
 enum class ButtonTone { Pink, Cream }
@@ -62,6 +70,8 @@ fun PrimaryButton(
         ButtonSize.Small -> sizes.smallButtonMinHeight
         ButtonSize.Screen, ButtonSize.Share -> sizes.screenButtonMinHeight
         ButtonSize.Compact -> sizes.keepGoingMinHeight
+        ButtonSize.Result -> sizes.sheetButtonMinHeight
+        ButtonSize.CompactS -> sizes.doneButtonMinHeight
     }
     val style = when (size) {
         ButtonSize.Large -> type.buttonXl
@@ -70,6 +80,8 @@ fun PrimaryButton(
         ButtonSize.Screen -> type.playAgain
         ButtonSize.Share -> type.shareButton
         ButtonSize.Compact -> type.buttonM
+        ButtonSize.Result -> type.buttonResult
+        ButtonSize.CompactS -> type.buttonCompactS
     }
     val radius = if (size == ButtonSize.Small) BananaTheme.radii.smallButton else BananaTheme.radii.button
     val fill = when (tone) {

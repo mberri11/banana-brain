@@ -63,6 +63,12 @@ fun Modifier.dashedBorder(width: Dp, color: Color, shape: Shape): Modifier = dra
     }
 }
 
+/** Solid bottom border only, inside the bounds (15 board rows: 1 dp muted line). */
+fun Modifier.bottomBorder(width: Dp, color: Color): Modifier = drawBehind {
+    val w = width.toPx()
+    drawRect(color = color, topLeft = Offset(0f, size.height - w), size = Size(size.width, w))
+}
+
 /** Solid top border only (nav bar). */
 fun Modifier.topBorder(width: Dp, color: Color): Modifier = drawBehind {
     val w = width.toPx()

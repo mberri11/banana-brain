@@ -3,6 +3,7 @@ package com.simobr.bananabrain.core.designsystem.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -211,6 +212,53 @@ data class BananaTypography(
     /** 13a footer "Banana Brain": Luckiest 18px/1; "Chimp Memory Test · on Google Play": 500 13px/1.2. */
     val shareAppName: TextStyle = bananaTextStyle(TypeFace.Luckiest, 18f, FontWeight.Normal, 18f),
     val shareTagline: TextStyle = bananaTextStyle(TypeFace.Fredoka, 13f, FontWeight.Medium, 15.6f),
+
+    // ---- Daily Bunch 14 / 15 / 23b, share card 13b (P08, specs + BB Screens C) ----
+    /** 14 "Sunday, 29 November": Luckiest 34px/1.05. */
+    val dailyDate: TextStyle = bananaTextStyle(TypeFace.Luckiest, 34f, FontWeight.Normal, 35.7f),
+    /** 14 "Streak: 4 days": 700 18px/1.2. */
+    val streakTitle: TextStyle = bananaTextStyle(TypeFace.Fredoka, 18f, FontWeight.Bold, 21.6f),
+    /** 14 week dot letter: 600 12px/1. */
+    val weekLabel: TextStyle = bananaTextStyle(TypeFace.Fredoka, 12f, FontWeight.SemiBold, 12f),
+    /** 14 banana row "5": 700 15px/1. */
+    val dailyBananaLabel: TextStyle = bananaTextStyle(TypeFace.Fredoka, 15f, FontWeight.Bold, 15f),
+    /** 14 rules: 500 16px/1.4. */
+    // Greedy line breaks, as the design's browser lays out these sentences (Compose's default balances them).
+    val dailyRule: TextStyle = bananaTextStyle(TypeFace.Fredoka, 16f, FontWeight.Medium, 22.4f).copy(lineBreak = LineBreak.Simple),
+    /** 15 "Share": Luckiest 26px/1. */
+    val buttonResult: TextStyle = bananaTextStyle(TypeFace.Luckiest, 26f, FontWeight.Normal, 26f),
+    /** 23b "Play Endless": Luckiest 22px/1. */
+    val buttonCompactS: TextStyle = bananaTextStyle(TypeFace.Luckiest, 22f, FontWeight.Normal, 22f),
+    /** 15 "Bunch done!": Luckiest 36px/1. */
+    val resultTitle: TextStyle = bananaTextStyle(TypeFace.Luckiest, 36f, FontWeight.Normal, 36f),
+    /** 15 board row: N Luckiest 20px/1, "Cleared" 500 15px/1, "5.9 s" 600 15px/1. */
+    val boardRowN: TextStyle = bananaTextStyle(TypeFace.Luckiest, 20f, FontWeight.Normal, 20f),
+    val boardRowLabel: TextStyle = bananaTextStyle(TypeFace.Fredoka, 15f, FontWeight.Medium, 15f),
+    val boardRowTime: TextStyle = bananaTextStyle(TypeFace.Fredoka, 15f, FontWeight.SemiBold, 15f),
+    /** 15 / 23b card label "Result" / "Streak" / "Today": 600 13px/1.2. */
+    val resultLabel: TextStyle = bananaTextStyle(TypeFace.Fredoka, 13f, FontWeight.SemiBold, 15.6f),
+    /** 15 / 23b "4/5 · 38.4 s", streak "5": Luckiest 30px/1. */
+    val resultValue: TextStyle = bananaTextStyle(TypeFace.Luckiest, 30f, FontWeight.Normal, 30f),
+    /** 15 "+3 for finishing": 700 16px/1. */
+    val finishLine: TextStyle = bananaTextStyle(TypeFace.Fredoka, 16f, FontWeight.Bold, 16f),
+    /** 15 "Next bunch in 9 h 12 m": 500 14px/1.3. */
+    val nextIn: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.Medium, 18.2f),
+    /** 23b "Today's bunch is done": Luckiest 32px/1.05. */
+    val doneTitle: TextStyle = bananaTextStyle(TypeFace.Luckiest, 32f, FontWeight.Normal, 33.6f),
+    /** 23b "5 days" chip: 700 16px/1. */
+    val streakChip: TextStyle = bananaTextStyle(TypeFace.Fredoka, 16f, FontWeight.Bold, 16f),
+    /** 23b "Next bunch in": 600 14px/1.2; "9 h 12 m" Luckiest 34px/1; note 500 13px/1.3. */
+    val nextLabel: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.SemiBold, 16.8f),
+    val countdown: TextStyle = bananaTextStyle(TypeFace.Luckiest, 34f, FontWeight.Normal, 34f),
+    val nextNote: TextStyle = bananaTextStyle(TypeFace.Fredoka, 13f, FontWeight.Medium, 16.9f),
+    /** 13b "Daily Bunch": Luckiest 44px/1; date 600 17px/1; board label 700 14px/1. */
+    val shareDailyTitle: TextStyle = bananaTextStyle(TypeFace.Luckiest, 44f, FontWeight.Normal, 44f),
+    val shareDailyDate: TextStyle = bananaTextStyle(TypeFace.Fredoka, 17f, FontWeight.SemiBold, 17f),
+    val shareDailyBoardLabel: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.Bold, 14f),
+    /** 13b "4/5": Luckiest 88px/0.9 (outlined); "38.4 s" 700 22px/1; streak pill 700 17px/1. */
+    val shareDailyScore: TextStyle = bananaTextStyle(TypeFace.Luckiest, 88f, FontWeight.Normal, 79.2f),
+    val shareDailyTime: TextStyle = bananaTextStyle(TypeFace.Fredoka, 22f, FontWeight.Bold, 22f),
+    val shareDailyStreak: TextStyle = bananaTextStyle(TypeFace.Fredoka, 17f, FontWeight.Bold, 17f),
 ) {
     /** Every style by name, for the line-height and font-resolution tests. */
     fun all(): Map<String, TextStyle> = linkedMapOf(
@@ -238,5 +286,15 @@ data class BananaTypography(
         "rewardPill" to rewardPill, "shareButton" to shareButton, "shareTitle" to shareTitle,
         "shareNumber" to shareNumber, "shareVs" to shareVs, "shareDate" to shareDate,
         "shareAppName" to shareAppName, "shareTagline" to shareTagline,
+        "dailyDate" to dailyDate, "streakTitle" to streakTitle, "weekLabel" to weekLabel,
+        "dailyBananaLabel" to dailyBananaLabel, "dailyRule" to dailyRule, "buttonResult" to buttonResult,
+        "buttonCompactS" to buttonCompactS, "resultTitle" to resultTitle, "boardRowN" to boardRowN,
+        "boardRowLabel" to boardRowLabel, "boardRowTime" to boardRowTime, "resultLabel" to resultLabel,
+        "resultValue" to resultValue, "finishLine" to finishLine, "nextIn" to nextIn,
+        "doneTitle" to doneTitle, "streakChip" to streakChip, "nextLabel" to nextLabel,
+        "countdown" to countdown, "nextNote" to nextNote, "shareDailyTitle" to shareDailyTitle,
+        "shareDailyDate" to shareDailyDate, "shareDailyBoardLabel" to shareDailyBoardLabel,
+        "shareDailyScore" to shareDailyScore, "shareDailyTime" to shareDailyTime,
+        "shareDailyStreak" to shareDailyStreak,
     )
 }

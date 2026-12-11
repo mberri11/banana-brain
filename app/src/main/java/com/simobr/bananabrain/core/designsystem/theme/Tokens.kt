@@ -53,6 +53,10 @@ object BananaRadii {
     val infoRow: Dp = 14.dp        // 10 "Kiki stops eating…" row
     val gameCard: Dp = 24.dp       // 11 score card, Second chance card
     val shareIcon: Dp = 12.dp      // 13a app icon tile
+    val dailyChip: Dp = 14.dp      // 23b "5 days" streak chip
+    val nextCard: Dp = 18.dp       // 23b "Next bunch in" card
+    val sharePill: Dp = 16.dp      // 13b "12-day streak" pill
+    val weekDot: Dp = 16.dp        // 14 week dot (32 dp circle)
 }
 
 /** Elevation is a solid ink offset, never a blur (TOKENS.md Elevation). */
@@ -230,6 +234,21 @@ data class BananaMotion(val reduced: Boolean = false) {
     val slamAt: Int get() = d(SLAM_AT_MS)
     val slamFrom: Float get() = 2f
 
+    // ---- 14 / 15 Daily Bunch (captions) ----
+    /** 14: week dots fill left → right, 40 ms stagger (each dot pops 150 ms). */
+    val weekDotStagger: Int get() = d(40)
+    val weekDotFill: Int get() = d(150)
+    /** 14: banana row bobs 4 dp, 1400 ms loop, 120 ms offset each (0 = still). */
+    val bananaBob: Int get() = d(1_400)
+    val bananaBobOffset: Int get() = d(120)
+    /** 15: rows tick in, 80 ms stagger (each row fades 150 ms). */
+    val resultRowStagger: Int get() = d(RESULT_ROW_STAGGER_MS)
+    val resultRowIn: Int get() = d(150)
+    /** 15: streak number flips old → new, 300 ms overshoot. */
+    val streakFlip: Int get() = d(STREAK_FLIP_MS)
+    /** 15: "+3" peels fly to the counter, 500 ms. */
+    val peelsFly: Int get() = d(500)
+
     private fun d(ms: Int) = if (reduced) 0 else ms
 
     companion object {
@@ -242,6 +261,10 @@ data class BananaMotion(val reduced: Boolean = false) {
         const val KIKI_DROPS_FLASH_MS = 80
         const val SLAM_AT_MS = 500
         const val BANANA_FALL_MS = 900
+
+        /** 15: the streak flips after the five rows ticked in; its double tick lands with it. */
+        const val RESULT_ROW_STAGGER_MS = 80
+        const val STREAK_FLIP_MS = 300
 
         private const val PEEL_FLAPS_MS = 220
         private const val KIKI_CHEW_FAST_MS = 120
@@ -536,4 +559,94 @@ object BananaSizes {
     val shareIconArt: Dp = 66.dp
     val shareIconArtOffset: Dp = (-11).dp
     val shareAppNameTop: Dp = 2.dp
+
+    // ---- Screen top bar (14, 15, 23b: padding 32 4 0, min-height 64, gap 4; title padding-left 4) ----
+    val topBarMinHeight: Dp = 64.dp
+    val topBarPaddingH: Dp = 4.dp
+    val topBarGap: Dp = 4.dp
+    val topBarTitlePaddingStart: Dp = 4.dp
+
+    // ---- 14 Daily Bunch intro (spec; CSS padding 8 20 24, gap 16) ----
+    val dailyPaddingTop: Dp = 8.dp
+    val dailyPaddingH: Dp = 20.dp
+    val dailyPaddingBottom: Dp = 24.dp
+    val dailyGap: Dp = 16.dp
+    /** Streak card [20,191 320x114]: 12 / 14 dp inside the 3 dp border, 10 dp gap; icon 26, gap 8. */
+    val streakCardPaddingV: Dp = 12.dp
+    val streakCardPaddingH: Dp = 14.dp
+    val streakCardGap: Dp = 10.dp
+    val streakIcon: Dp = 26.dp
+    val streakHeaderGap: Dp = 8.dp
+    /** Week dots: 32 dp circles, 6 dp apart, label 4 dp under; check 18. */
+    val weekDot: Dp = 32.dp
+    val weekDotsGap: Dp = 6.dp
+    val weekDotLabelGap: Dp = 4.dp
+    /** Banana row [20,321 320x111]: 14 / 8 dp inside the border, label 6 dp under the 56 dp banana; bob 4 dp. */
+    val bananaRowPaddingV: Dp = 14.dp
+    val bananaRowPaddingH: Dp = 8.dp
+    val bananaRowLabelGap: Dp = 6.dp
+    val bananaBob: Dp = 4.dp
+    /** Rule rows: icon 22, 10 dp to the text and between rows. */
+    val ruleIcon: Dp = 22.dp
+    val ruleGap: Dp = 10.dp
+
+    // ---- 15 Daily Bunch result (spec; CSS padding 0 20 24, gap 14) ----
+    val resultPaddingTop: Dp = 0.dp
+    val resultGap: Dp = 14.dp
+    val resultKikiWidth: Dp = 140.dp
+    val resultKikiHeight: Dp = 161.dp
+    /** Boards card [20,321 320x211]: 10 / 14 dp inside the border; rows 36 high, 10 dp gaps, 1 dp muted line. */
+    val boardsCardPaddingV: Dp = 10.dp
+    val boardsCardPaddingH: Dp = 14.dp
+    val boardRowMinHeight: Dp = 36.dp
+    val boardRowGap: Dp = 10.dp
+    val boardRowNumberWidth: Dp = 28.dp
+    val boardRowNumberTop: Dp = 2.dp
+    val boardRowDivider: Dp = 1.dp
+    val boardRowIcon: Dp = 20.dp
+    /** Result + Streak cards: 10 dp apart, 10 / 12 dp inside the border; value 4 dp under its label; flame 24, gap 4. */
+    val resultCardsGap: Dp = 10.dp
+    val resultCardPaddingV: Dp = 10.dp
+    val resultCardPaddingH: Dp = 12.dp
+    val resultValueTop: Dp = 4.dp
+    val resultStreakIcon: Dp = 24.dp
+    val resultStreakGap: Dp = 4.dp
+    /** "+3 [peel] for finishing": gap 6, peel 22. */
+    val finishGap: Dp = 6.dp
+    val finishPeel: Dp = 22.dp
+    /** Share 60 high, 12 dp above "Next bunch in". */
+    val resultButtonsGap: Dp = 12.dp
+
+    // ---- 23b already played (spec; CSS padding 8 20 24, gap 16) ----
+    val doneKikiWidth: Dp = 150.dp
+    val doneKikiHeight: Dp = 173.dp
+    /** Today card [20,376 320x80]: 12 / 14 dp inside the border, 10 dp gap. */
+    val todayCardPaddingV: Dp = 12.dp
+    val todayCardPaddingH: Dp = 14.dp
+    val todayCardGap: Dp = 10.dp
+    /** "5 days" chip: 2 dp border, 6 / 10 dp inside it, flame 20, gap 4. */
+    val streakChipPaddingV: Dp = 6.dp
+    val streakChipPaddingH: Dp = 10.dp
+    val streakChipIcon: Dp = 20.dp
+    val streakChipGap: Dp = 4.dp
+    /** "Next bunch in" card [20,472 320x108]: 14 dp padding, 4 dp gap. */
+    val nextCardPadding: Dp = 14.dp
+    val nextCardGap: Dp = 4.dp
+    /** "Share result" 60 high, 10 dp, "Play Endless" 56 high. */
+    val doneButtonsGap: Dp = 10.dp
+    val doneButtonMinHeight: Dp = 56.dp
+
+    // ---- 13b Daily share card (BB Screens C: 360 × 640, padding 36 24 24, gap 12) ----
+    val shareDailyGap: Dp = 12.dp
+    val shareDailyBoardsTop: Dp = 10.dp
+    val shareDailyBoardsGap: Dp = 4.dp
+    val shareDailyBoardLabelGap: Dp = 4.dp
+    val shareDailyScoreTop: Dp = 8.dp
+    val shareDailyScoreGap: Dp = 10.dp
+    val shareStreakPaddingV: Dp = 6.dp
+    val shareStreakPaddingH: Dp = 14.dp
+    val shareStreakGap: Dp = 6.dp
+    val shareStreakIcon: Dp = 20.dp
+    val shareDailyKikiWidth: Dp = 150.dp
+    val shareDailyKikiHeight: Dp = 173.dp
 }
