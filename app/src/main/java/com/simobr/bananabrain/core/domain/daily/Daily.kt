@@ -54,6 +54,20 @@ object DailyRules {
     fun currentStreak(played: Set<LocalDate>, today: LocalDate): Int =
         if (today in played) streakEndingOn(played, today) else streakEndingOn(played, today.minusDays(1))
 
+    /** Longest run of played days in a row, ever (16 "Daily streak · best"). */
+    fun bestStreak(played: Set<LocalDate>): Int =
+        played.maxOfOrNull { day -> if (day.minusDays(1) in played) 0 else runLength(played, day) } ?: 0
+
+    private fun runLength(played: Set<LocalDate>, first: LocalDate): Int {
+        var count = 0
+        var d = first
+        while (d in played) {
+            count++
+            d = d.plusDays(1)
+        }
+        return count
+    }
+
     /** 14 week dots, Monday to Sunday of [today]'s week (the design's M T W T F S S). */
     fun week(played: Set<LocalDate>, today: LocalDate): List<WeekDot> {
         val monday = today.with(DayOfWeek.MONDAY)
