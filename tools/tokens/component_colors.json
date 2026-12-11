@@ -24,6 +24,12 @@
       "hex": "#FFFFFF",
       "use": "secondary button, speech bubble, outfit card, number sticker",
       "source": "Components > Secondary button background:#fff; speech bubble background:#FFFFFF; Banana sticker background:#FFFFFF"
+    },
+    {
+      "name": "divider",
+      "hex": "#E3D6B4",
+      "use": "Settings divider above Reset progress (20a)",
+      "source": "Screens 20a/20b: <div style=\"height:1px;background:#E3D6B4;margin:8px 16px\">"
     }
   ]
 }

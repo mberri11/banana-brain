@@ -277,6 +277,28 @@ data class BananaTypography(
     val unlockBody: TextStyle = bananaTextStyle(TypeFace.Fredoka, 16f, FontWeight.Normal, 23.2f),
     val costLine: TextStyle = bananaTextStyle(TypeFace.Fredoka, 15f, FontWeight.SemiBold, 18f),
     val shortfall: TextStyle = bananaTextStyle(TypeFace.Fredoka, 15f, FontWeight.SemiBold, 21f),
+    /** 05 "Your best 8 · Kiki 9" Luckiest 24px/1; Daily badge 700 13px/1 ("4"), "New" 700 12px/1. */
+    val homeBest: TextStyle = bananaTextStyle(TypeFace.Luckiest, 24f, FontWeight.Normal, 24f),
+    val dailyBadge: TextStyle = bananaTextStyle(TypeFace.Fredoka, 13f, FontWeight.Bold, 13f),
+    val dailyBadgeNew: TextStyle = bananaTextStyle(TypeFace.Fredoka, 12f, FontWeight.Bold, 12f),
+    /** 16 card labels 600 13px/1.2; best number Luckiest 28px/1, its mode 500 12px/1.2. */
+    val recordsLabel: TextStyle = bananaTextStyle(TypeFace.Fredoka, 13f, FontWeight.SemiBold, 15.6f),
+    val recordsBest: TextStyle = bananaTextStyle(TypeFace.Luckiest, 28f, FontWeight.Normal, 28f),
+    val recordsMode: TextStyle = bananaTextStyle(TypeFace.Fredoka, 12f, FontWeight.Medium, 14.4f),
+    /** 16 stat value Luckiest 24px/1; "Last 50 scores" 600 14px/1.2; "Kiki 9" 700 11px/1; axis 500 10px/1. */
+    val recordsStat: TextStyle = bananaTextStyle(TypeFace.Luckiest, 24f, FontWeight.Normal, 24f),
+    val recordsChartTitle: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.SemiBold, 16.8f),
+    val recordsKikiLine: TextStyle = bananaTextStyle(TypeFace.Fredoka, 11f, FontWeight.Bold, 11f),
+    val recordsAxis: TextStyle = bananaTextStyle(TypeFace.Fredoka, 10f, FontWeight.Medium, 10f),
+    /** 20a section header 600 14px/1.2 (jungle). 20b "Reset" 700 16px/1. */
+    val settingsSection: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.SemiBold, 16.8f),
+    val dangerButton: TextStyle = bananaTextStyle(TypeFace.Fredoka, 16f, FontWeight.Bold, 16f),
+    /** 21 "Banana Brain" Luckiest 26px/1; tagline 500 14px/1.3; blurb 400 15px/1.5; data card 700 16px/1.2 + 400 14px/1.5. */
+    val aboutName: TextStyle = bananaTextStyle(TypeFace.Luckiest, 26f, FontWeight.Normal, 26f),
+    val aboutTagline: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.Medium, 18.2f),
+    val aboutBlurb: TextStyle = bananaTextStyle(TypeFace.Fredoka, 15f, FontWeight.Normal, 22.5f),
+    val aboutCardTitle: TextStyle = bananaTextStyle(TypeFace.Fredoka, 16f, FontWeight.Bold, 19.2f),
+    val aboutCardBody: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.Normal, 21f),
 ) {
     /** Every style by name, for the line-height and font-resolution tests. */
     fun all(): Map<String, TextStyle> = linkedMapOf(
@@ -318,5 +340,12 @@ data class BananaTypography(
         "earnText" to earnText, "spendLine" to spendLine, "historyAmount" to historyAmount,
         "historyText" to historyText, "unlockTitle" to unlockTitle, "unlockBody" to unlockBody,
         "costLine" to costLine, "shortfall" to shortfall,
+        "homeBest" to homeBest, "dailyBadge" to dailyBadge, "dailyBadgeNew" to dailyBadgeNew,
+        "recordsLabel" to recordsLabel, "recordsBest" to recordsBest, "recordsMode" to recordsMode,
+        "recordsStat" to recordsStat, "recordsChartTitle" to recordsChartTitle,
+        "recordsKikiLine" to recordsKikiLine, "recordsAxis" to recordsAxis,
+        "settingsSection" to settingsSection, "dangerButton" to dangerButton,
+        "aboutName" to aboutName, "aboutTagline" to aboutTagline, "aboutBlurb" to aboutBlurb,
+        "aboutCardTitle" to aboutCardTitle, "aboutCardBody" to aboutCardBody,
     )
 }

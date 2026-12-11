@@ -58,6 +58,9 @@ object BananaRadii {
     val sharePill: Dp = 16.dp      // 13b "12-day streak" pill
     val weekDot: Dp = 16.dp        // 14 week dot (32 dp circle)
     val modeTile: Dp = 18.dp       // 19 mode icon tile
+    val dailyBadge: Dp = 8.dp      // 05 Daily chip streak badge
+    val statTile: Dp = 18.dp       // 16 stat tiles, 21 "Your data" card
+    val histogramBar: Dp = 4.dp    // 16 bars: 4 4 0 0
     val costLine: Dp = 14.dp       // 19 "10 peels · you have 23" / 18 history card
 }
 
@@ -188,6 +191,15 @@ data class BananaMotion(val reduced: Boolean = false) {
     val sheetScrim: Int get() = d(150)
     val sheetDrop: Int get() = d(200)
 
+    /** 16 histogram: bars grow from 0, 400 ms emphasized decelerate, 15 ms stagger. */
+    val histogramGrow: Int get() = d(400)
+    val histogramStagger: Int get() = d(15)
+
+    /** 05 Kiki idle bob: 2 dp, 1600 ms ease-in-out loop; mood swap cross-fades 200 ms; bubble re-pops 220 ms overshoot. */
+    val homeBob: Int get() = d(1600)
+    val homeMoodFade: Int get() = d(200)
+    val homeBubblePop: Int get() = d(220)
+
     /** 23g Blitz: stickers flip to hidden 120 ms, all at once. */
     val blitzFlip: Int get() = d(120)
 
@@ -268,6 +280,9 @@ data class BananaMotion(val reduced: Boolean = false) {
         const val KIKI_DROPS_FLASH_MS = 80
         const val SLAM_AT_MS = 500
         const val BANANA_FALL_MS = 900
+
+        /** Snackbars stay 4 s (23a caption: "4 s, M3 snackbar"); 20b "Progress reset." too. */
+        const val SNACKBAR_MS = 4_000L
 
         /** 15: the streak flips after the five rows ticked in; its double tick lands with it. */
         const val RESULT_ROW_STAGGER_MS = 80
@@ -694,6 +709,90 @@ object BananaSizes {
     val historyRowHeight: Dp = 30.dp
     val historyAmountWidth: Dp = 30.dp
     val historyGap: Dp = 10.dp
+
+    // ---- 05 Home (spec 23c, the 360 dp frame; source: padding 32 16 0, top row 56) ----
+    val homePaddingH: Dp = 16.dp
+    val homeTopRowMinHeight: Dp = 56.dp
+    /** Bubble and best card: margin-top 4; Peel! and the chips: margin-top 18; chips 8 apart. */
+    val homeGapSmall: Dp = 4.dp
+    val homeGapLarge: Dp = 18.dp
+    val homeChipGap: Dp = 8.dp
+    /** Kiki 200 × 230, start-aligned; idle bob 2 dp. */
+    val homeKikiWidth: Dp = 200.dp
+    val homeKikiHeight: Dp = 230.dp
+    val homeKikiBob: Dp = 2.dp
+    /** Best card: padding 10 12 inside the 3 dp border, 10 dp gaps, the 8 dp dot. */
+    val homeBestPaddingV: Dp = 10.dp
+    val homeBestPaddingH: Dp = 12.dp
+    val homeBestGap: Dp = 10.dp
+    val homeBestDot: Dp = 8.dp
+    /** Luckiest's padding-top 3px on the best card spans. */
+    val homeBestOptical: Dp = 3.dp
+    /** Daily badge: radius 8, padding 2 6 2 3 with the 16 dp flame (gap 2); "New" padding 3 6. */
+    val dailyBadgeIcon: Dp = 16.dp
+    val dailyBadgeGap: Dp = 2.dp
+    val dailyBadgePaddingV: Dp = 2.dp
+    val dailyBadgePaddingStart: Dp = 3.dp
+    val dailyBadgePaddingEnd: Dp = 6.dp
+    val dailyBadgeNewPaddingV: Dp = 3.dp
+    val dailyBadgeNewPaddingH: Dp = 6.dp
+
+    // ---- 16 Records (source: body padding 0 16, gap 12; banner margin-top auto, bottom 8) ----
+    val recordsPaddingH: Dp = 16.dp
+    val recordsGap: Dp = 12.dp
+    val recordsBannerBottom: Dp = 8.dp
+    /** White cards: padding 10 12 inside the 3 dp border; best label 6 dp above the grid. */
+    val recordsCardPaddingV: Dp = 10.dp
+    val recordsCardPaddingH: Dp = 12.dp
+    val recordsBestLabelGap: Dp = 6.dp
+    val recordsBestGridGap: Dp = 6.dp
+    val recordsBestCellGap: Dp = 2.dp
+    /** Luckiest padding-top: 3px (best numbers), 4px (stat values). */
+    val recordsBestOptical: Dp = 3.dp
+    val recordsStatOptical: Dp = 4.dp
+    /** Stat tiles: 2 columns, 10 dp apart, padding 8 12 inside the 3 dp border. */
+    val recordsStatGap: Dp = 10.dp
+    val recordsStatPaddingV: Dp = 8.dp
+    val recordsStatPaddingH: Dp = 12.dp
+    /** Histogram card: 6 dp gaps; bars 3 dp apart in a 96 dp plot, tallest 90 dp, empty bins 2 dp. */
+    val recordsChartGap: Dp = 6.dp
+    val histogramHeight: Dp = 96.dp
+    val histogramMaxBar: Dp = 90.dp
+    val histogramMinBar: Dp = 2.dp
+    val histogramBarGap: Dp = 3.dp
+    val histogramKikiLine: Dp = 2.dp
+    val histogramKikiDash: Dp = 4.dp
+    val histogramKikiLabelStart: Dp = 4.dp
+    val histogramKikiLabelTop: Dp = (-2).dp
+    /** Banner slot: min 60 (Google's adaptive banner sets the real height). */
+    val bannerMinHeight: Dp = 60.dp
+
+    // ---- 20a Settings (source: rows min 56 / 72, section header padding 16 16 4, divider 8 16) ----
+    val listRowMinHeightSingle: Dp = 56.dp
+    val settingsSectionTop: Dp = 16.dp
+    val settingsSectionBottom: Dp = 4.dp
+    val settingsSectionH: Dp = 16.dp
+    val dividerThickness: Dp = 1.dp
+    val dividerMarginV: Dp = 8.dp
+    val dividerMarginH: Dp = 16.dp
+    /** 20b card [24,220 312x…]: 220 from the top, 24 dp padding, icon 32 (buttons 8 apart: dialogButtonGap). */
+    val resetDialogTop: Dp = 220.dp
+    val resetDialogIcon: Dp = 32.dp
+    /** "Reset" min 48, padding 0 20, radius 16 ("Cancel" is the kit's text button). */
+    val dangerButtonPaddingH: Dp = 20.dp
+
+    // ---- 21 About (source: padding 4 20 24, gap 14; logo 64 + 2 dp border, radius 20, art 96) ----
+    val aboutPaddingTop: Dp = 4.dp
+    val aboutPaddingH: Dp = 20.dp
+    val aboutPaddingBottom: Dp = 24.dp
+    val aboutGap: Dp = 14.dp
+    val aboutLogo: Dp = 64.dp
+    val aboutLogoArt: Dp = 96.dp
+    val aboutNameOptical: Dp = 4.dp
+    /** "Your data": white, radius 18, padding 12 14, 6 dp gap. */
+    val aboutCardPaddingV: Dp = 12.dp
+    val aboutCardPaddingH: Dp = 14.dp
+    val aboutCardGap: Dp = 6.dp
 
     // ---- 19 Mode unlock dialog (spec: card [24,190 312x338], tile 62, cost line 38 high) ----
     /** Card top from the top of the frame: not centred (as 23d). */

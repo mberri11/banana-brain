@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -52,14 +53,15 @@ import kotlinx.coroutines.delay
  */
 
 /**
- * Screen top bar of 14 / 15 / 23b: a plain 48 dp icon box (back or close, 24 dp icon) and the
+ * Screen top bar of 14 / 15 / 16 / 20 / 21 / 23b: a plain 48 dp icon box (back or close, 24 dp
+ * icon; empty on 16) and the
  * title (Fredoka 600 22), 64 high, 4 dp sides. The status-bar zone above it is the screen's.
  */
 @Composable
 fun ScreenTopBar(
     title: String,
-    @DrawableRes icon: Int,
-    iconDescription: String,
+    @DrawableRes icon: Int?,
+    iconDescription: String?,
     onIcon: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -72,14 +74,19 @@ fun ScreenTopBar(
             .defaultMinSize(minHeight = sizes.topBarMinHeight)
             .padding(horizontal = sizes.topBarPaddingH),
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(sizes.iconButton)
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onIcon)
-                .semantics { contentDescription = iconDescription },
-        ) {
-            BananaIcon(icon, tint = BananaColors.Ink, size = sizes.icon)
+        if (icon == null) {
+            // 16 Records (a tab): the same 48 dp box, empty, so the title sits where it does on 20a / 21.
+            Spacer(Modifier.size(sizes.iconButton))
+        } else {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(sizes.iconButton)
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = onIcon)
+                    .semantics { contentDescription = iconDescription.orEmpty() },
+            ) {
+                BananaIcon(icon, tint = BananaColors.Ink, size = sizes.icon)
+            }
         }
         Text(
             title,

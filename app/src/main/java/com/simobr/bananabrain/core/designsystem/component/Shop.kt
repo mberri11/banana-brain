@@ -20,6 +20,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import kotlinx.coroutines.CoroutineScope
@@ -181,11 +182,17 @@ private fun rememberSheetDrag(dismissPx: Float, velocityPx: Float, dropMs: Int, 
 
 /**
  * 19 / Closet dialog over the screen below: ink 55 % scrim (tap = [onDismiss]) and the cream card
- * [BananaTheme.sizes.unlockDialogTop] from the top (not centred, as the frames), 24 dp from each
+ * [top] from the top (19: [BananaTheme.sizes.unlockDialogTop]; not centred, as the frames), 24 dp from each
  * side; scale .9 → 1 + fade, 250 ms emphasized decelerate.
  */
 @Composable
-fun OverlayDialog(onDismiss: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun OverlayDialog(
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    top: Dp = BananaTheme.sizes.unlockDialogTop,
+    horizontalAlignment: Alignment.Horizontal = Alignment.CenterHorizontally,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val sizes = BananaTheme.sizes
     val motion = BananaTheme.motion
     val entered = rememberEntered()
@@ -198,7 +205,7 @@ fun OverlayDialog(onDismiss: () -> Unit, modifier: Modifier = Modifier, content:
             .clickable(interactionSource = noRipple, indication = null, onClick = onDismiss)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
             .verticalScroll(rememberScrollState())
-            .padding(start = sizes.dialogMarginH, end = sizes.dialogMarginH, top = sizes.unlockDialogTop),
+            .padding(start = sizes.dialogMarginH, end = sizes.dialogMarginH, top = top),
     ) {
         AnimatedVisibility(
             entered,
@@ -207,7 +214,7 @@ fun OverlayDialog(onDismiss: () -> Unit, modifier: Modifier = Modifier, content:
         ) {
             DialogSurface(Modifier.clickable(interactionSource = noRipple, indication = null) {}) {
                 Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                    horizontalAlignment = horizontalAlignment,
                     verticalArrangement = Arrangement.spacedBy(sizes.dialogGap),
                     modifier = Modifier
                         .fillMaxWidth()
