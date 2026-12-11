@@ -19,6 +19,10 @@ import com.simobr.bananabrain.feature.daily.state.DailyIntroRoute
 import com.simobr.bananabrain.feature.daily.state.DailyNav
 import com.simobr.bananabrain.feature.daily.state.DailyResultRoute
 import com.simobr.bananabrain.feature.modeunlock.state.ModeUnlockNav
+import com.simobr.bananabrain.feature.onboarding.state.OnboardingNav
+import com.simobr.bananabrain.feature.onboarding.state.OnboardingRoute
+import com.simobr.bananabrain.feature.onboarding.state.TutorialNextRoute
+import com.simobr.bananabrain.feature.onboarding.state.TutorialTapOneRoute
 import com.simobr.bananabrain.feature.play.state.PlayExit
 import com.simobr.bananabrain.feature.play.state.PlayRoute
 import androidx.compose.runtime.LaunchedEffect
@@ -52,6 +56,7 @@ class BackTableTest {
     private var closetPeels: (() -> Unit)? = null
     private var unlockNav: ((ModeUnlockNav) -> Unit)? = null
     private var homeNav: ((HomeNav) -> Unit)? = null
+    private var onboardingNav: ((OnboardingNav) -> Unit)? = null
     private val scenes = mutableListOf<MusicScene>()
 
     @Before
@@ -119,6 +124,21 @@ class BackTableTest {
                             about = { _, _, onShown -> LaunchedEffect(Unit) { onShown() } },
                             licences = { _ -> },
                         ),
+                        // 01 / 02a / 02b need Hilt as well.
+                        onboarding = OnboardingContent(
+                            onboarding = { onNav, onShown ->
+                                LaunchedEffect(Unit) { onShown() }
+                                onboardingNav = onNav
+                            },
+                            tapOne = { onNav, onShown ->
+                                LaunchedEffect(Unit) { onShown() }
+                                onboardingNav = onNav
+                            },
+                            next = { onNav, onShown ->
+                                LaunchedEffect(Unit) { onShown() }
+                                onboardingNav = onNav
+                            },
+                        ),
                     )
                 }
             }
@@ -154,7 +174,7 @@ class BackTableTest {
 
     @Test
     fun onboarding_leavesTheApp() {
-        open(Routes.Onboarding)
+        open(OnboardingRoute)
         back()
         assertEquals(1, leftApp)
     }
@@ -163,33 +183,65 @@ class BackTableTest {
 
     @Test
     fun tutorial02a_backTo01() {
-        open(Routes.Onboarding, Routes.TutorialTap1)
+        open(OnboardingRoute, TutorialTapOneRoute())
         back()
-        assertAt(Routes.Onboarding::class)
+        assertAt(OnboardingRoute::class)
     }
 
     @Test
     fun tutorial02a_openedAlone_backStillGoesTo01() {
-        open(Routes.TutorialTap1)
+        open(TutorialTapOneRoute())
         back()
-        assertAt(Routes.Onboarding::class)
+        assertAt(OnboardingRoute::class)
     }
 
     @Test
     fun tutorial02b_backTo02a() {
-        open(Routes.Onboarding, Routes.TutorialTap1, Routes.TutorialNext)
+        open(OnboardingRoute, TutorialTapOneRoute(), TutorialNextRoute())
         back()
-        assertAt(Routes.TutorialTap1::class)
+        assertAt(TutorialTapOneRoute::class)
+    }
+
+    @Test
+    fun onboardingNav_showMe_next_done_goHomeWithNothingBelow() {
+        open(OnboardingRoute)
+        rule.runOnUiThread { onboardingNav!!(OnboardingNav.Tutorial) }
+        rule.waitForIdle()
+        assertAt(TutorialTapOneRoute::class)
+        rule.runOnUiThread { onboardingNav!!(OnboardingNav.Next) }
+        rule.waitForIdle()
+        assertAt(TutorialNextRoute::class)
+        rule.runOnUiThread { onboardingNav!!(OnboardingNav.Done(replay = false)) }
+        rule.waitForIdle()
+        assertAt(Routes.Home::class)
+        assertEquals(1, nav.currentBackStack.value.count { it.destination.route != null && it.destination.hasRoute(Routes.Home::class) })
+        assertTrue(nav.currentBackStack.value.none { it.destination.hasRoute(OnboardingRoute::class) })
+    }
+
+    @Test
+    fun replay_fromSettings_backAndDoneReturnToSettings_02bBackTo02a() {
+        open(Routes.Settings, TutorialTapOneRoute(replay = true))
+        rule.runOnUiThread { onboardingNav!!(OnboardingNav.Next) }
+        rule.waitForIdle()
+        assertEquals(true, nav.currentBackStackEntry!!.toRoute<TutorialNextRoute>().replay)
+        back()
+        assertAt(TutorialTapOneRoute::class)
+        back()
+        assertAt(Routes.Settings::class)
+        open(TutorialTapOneRoute(replay = true), TutorialNextRoute(replay = true))
+        rule.runOnUiThread { onboardingNav!!(OnboardingNav.Done(replay = true)) }
+        rule.waitForIdle()
+        assertAt(Routes.Settings::class)
     }
 
     @Test
     fun adsExplainer03_backTo02a() {
-        open(Routes.Onboarding, Routes.TutorialTap1, Routes.AdsExplainer)
+        open(OnboardingRoute, TutorialTapOneRoute(), Routes.AdsExplainer)
         back()
-        assertAt(Routes.TutorialTap1::class)
+        assertAt(TutorialTapOneRoute::class)
         open(Routes.AdsExplainer) // reached straight from 01 via Skip
         back()
-        assertAt(Routes.TutorialTap1::class)
+        assertAt(TutorialTapOneRoute::class)
     }
 
     // ---- 06–10, 23d in a run: Back inside the run is PlayViewModelTest; here, where a run leads ---

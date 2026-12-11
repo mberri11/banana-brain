@@ -23,12 +23,14 @@ import com.simobr.bananabrain.shell.ShellScreens
 
 /**
  * App root: theme, a banana background behind everything (status bar and nav bar included), the
- * shell NavHost. [openScreenKey] (debug builds only) opens one route on top of Home.
+ * shell NavHost from [startRoute] (01 or Home; null = not read yet, the splash still covers it).
+ * [openScreenKey] (debug builds only) opens one route on top of Home.
  */
 @Composable
 fun BananaBrainRoot(
     feedback: Feedback,
     leaveApp: () -> Unit,
+    startRoute: Any?,
     modifier: Modifier = Modifier,
     openScreenKey: String? = null,
     menu: MenuContent = remember { MenuContent() },
@@ -36,8 +38,10 @@ fun BananaBrainRoot(
     BananaTheme {
         CompositionLocalProvider(LocalFeedback provides feedback) {
             Box(modifier.fillMaxSize().background(BananaColors.Banana)) {
+                // Decided once: the graph keeps the first start route it gets.
+                val start = remember(startRoute != null) { startRoute } ?: return@Box
                 val nav = rememberNavController()
-                ShellNavHost(nav, leaveApp, menu = menu)
+                ShellNavHost(nav, leaveApp, menu = menu, startDestination = start)
                 var opened by rememberSaveable { mutableStateOf(false) }
                 LaunchedEffect(openScreenKey) {
                     if (!opened && openScreenKey != null) {

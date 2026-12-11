@@ -6,6 +6,9 @@ import com.simobr.bananabrain.R
 import com.simobr.bananabrain.core.domain.model.Mode
 import com.simobr.bananabrain.feature.daily.state.DailyDoneRoute
 import com.simobr.bananabrain.feature.daily.state.DailyIntroRoute
+import com.simobr.bananabrain.feature.onboarding.state.OnboardingRoute
+import com.simobr.bananabrain.feature.onboarding.state.TutorialNextRoute
+import com.simobr.bananabrain.feature.onboarding.state.TutorialTapOneRoute
 import com.simobr.bananabrain.feature.play.state.PlayRoute
 
 /**
@@ -17,10 +20,10 @@ data class ScreenEntry(val key: String, val id: String, @StringRes val title: In
 /** Every route of the shell, in design order. */
 object ShellScreens {
     val all: List<ScreenEntry> = listOf(
-        ScreenEntry("01", "01", R.string.screen_01, listOf(Routes.Onboarding)),
-        ScreenEntry("02a", "02a", R.string.screen_02a, listOf(Routes.Onboarding, Routes.TutorialTap1)),
-        ScreenEntry("02b", "02b", R.string.screen_02b, listOf(Routes.Onboarding, Routes.TutorialTap1, Routes.TutorialNext)),
-        ScreenEntry("03", "03", R.string.screen_03, listOf(Routes.Onboarding, Routes.TutorialTap1, Routes.AdsExplainer)),
+        ScreenEntry("01", "01", R.string.screen_01, listOf(OnboardingRoute)),
+        ScreenEntry("02a", "02a", R.string.screen_02a, listOf(OnboardingRoute, TutorialTapOneRoute())),
+        ScreenEntry("02b", "02b", R.string.screen_02b, listOf(OnboardingRoute, TutorialTapOneRoute(), TutorialNextRoute())),
+        ScreenEntry("03", "03", R.string.screen_03, listOf(OnboardingRoute, TutorialTapOneRoute(), Routes.AdsExplainer)),
         ScreenEntry("05", "05", R.string.screen_05, emptyList()),
         ScreenEntry("06", "06–09", R.string.mode_endless, listOf(PlayRoute(Mode.ENDLESS))),
         ScreenEntry("23g", "23g", R.string.mode_blitz, listOf(PlayRoute(Mode.BLITZ))),

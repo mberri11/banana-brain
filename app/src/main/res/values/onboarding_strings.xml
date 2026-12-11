@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 01 Onboarding, 02a / 02b Tutorial: exact copy from design/specs and the 02b caption. -->
+<resources>
+    <!-- 01 -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_bubble">I can do %1$d. Can you?</string>
+    <string name="onboarding_title">Chimps beat humans at this.</string>
+    <string name="onboarding_body">In a well-known lab study, young chimpanzees recalled briefly flashed numbers better than university students. Kiki is one of them. Probably.</string>
+    <string name="onboarding_show_me">Show me</string>
+    <string name="onboarding_cd_page">Page %1$d of %2$d</string>
+
+    <!-- 02a / 02b -->
+    <string name="tutorial_title">How to play</string>
+    <string name="tutorial_coach_tap_one">Remember where 1, 2 and 3 are. Then tap 1.</string>
+    <string name="tutorial_coach_next">Now 2, then 3.</string>
+    <string name="tutorial_coach_wrong">Not that one. Find %1$d.</string>
+    <string name="tutorial_coach_done">You\'ve got it. Kiki starts at %1$d.</string>
+    <string name="tutorial_tip_tap_one">No timer while you learn. Kiki is watching, though.</string>
+    <string name="tutorial_tip_next">All hidden bananas look the same. That\'s the point.</string>
+    <string name="tutorial_cd_tile_showing">Banana %1$d</string>
+    <string name="tutorial_cd_tile_hidden">Hidden banana</string>
+    <string name="tutorial_cd_tile_peeled">Banana %1$d, peeled</string>
+</resources>
