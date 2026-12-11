@@ -43,6 +43,9 @@ enum class ButtonSize {
 
     /** 23b "Play Endless": 56 / Luckiest 22. */
     CompactS,
+
+    /** 01 "Show me": 64 / Luckiest 28. */
+    Onboard,
 }
 
 /** Fill of a primary-style button: pink action, or cream (12 "Keep going"). */
@@ -68,7 +71,7 @@ fun PrimaryButton(
         ButtonSize.Large -> sizes.primaryButtonMinHeight
         ButtonSize.Medium -> sizes.sheetButtonMinHeight
         ButtonSize.Small -> sizes.smallButtonMinHeight
-        ButtonSize.Screen, ButtonSize.Share -> sizes.screenButtonMinHeight
+        ButtonSize.Screen, ButtonSize.Share, ButtonSize.Onboard -> sizes.screenButtonMinHeight
         ButtonSize.Compact -> sizes.keepGoingMinHeight
         ButtonSize.Result -> sizes.sheetButtonMinHeight
         ButtonSize.CompactS -> sizes.doneButtonMinHeight
@@ -82,6 +85,7 @@ fun PrimaryButton(
         ButtonSize.Compact -> type.buttonM
         ButtonSize.Result -> type.buttonResult
         ButtonSize.CompactS -> type.buttonCompactS
+        ButtonSize.Onboard -> type.onboardButton
     }
     val radius = if (size == ButtonSize.Small) BananaTheme.radii.smallButton else BananaTheme.radii.button
     val fill = when (tone) {

@@ -14,6 +14,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -181,9 +182,12 @@ private fun LostLife(dropIndex: Int, labelIndex: Int, label: String) {
 
 // ---- Board ---------------------------------------------------------------------------------
 
-/** One tile as the board draws it: the domain tile (slot, offset, rotation) and its state. */
+/**
+ * One tile as the board draws it: the domain tile (slot, offset, rotation) and its state. Each
+ * time [shake] grows the tile shakes once (02b wrong tap).
+ */
 @Immutable
-data class BoardTile(val tile: Tile, val state: TileState) {
+data class BoardTile(val tile: Tile, val state: TileState, val shake: Int = 0) {
     val number: Int get() = tile.number
 }
 
@@ -192,8 +196,10 @@ data class BoardTile(val tile: Tile, val state: TileState) {
  * h / 7), tile = slot × .875, never below 48), cream 7 % with radius 20. A tile reacts on finger
  * DOWN; one finger at a time (a second finger is ignored until all are up); where turned touch
  * boxes overlap, the nearest tile centre wins. Deals with scale 0 → 1 + rotate to the angle,
- * 240 ms overshoot, 25 ms stagger in number order, whenever [dealKey] changes. [transition] says
- * how tiles go between showing and hidden (23g flip, 10 steal fade).
+ * 240 ms overshoot, 25 ms stagger in number order, whenever [dealKey] changes ([deal] false: the
+ * tiles are already on the table, 02b). [transition] says how tiles go between showing and hidden
+ * (23g flip, 02b staggered flip, 10 steal fade). [under] / [over] draw in each tile's 64 dp slot
+ * box, centred on the tile, below / above it (02 hint ring, finger), scaled with the slot.
  */
 @Composable
 fun BananaBoard(
@@ -206,6 +212,9 @@ fun BananaBoard(
     inputEnabled: Boolean = true,
     transition: TileTransition = TileTransition.Snap,
     fadeOut: Boolean = false,
+    deal: Boolean = true,
+    under: @Composable BoxScope.(BoardTile) -> Unit = {},
+    over: @Composable BoxScope.(BoardTile) -> Unit = {},
 ) {
     val motion = BananaTheme.motion
     val tileArt = BananaTheme.sizes.tile
@@ -218,11 +227,12 @@ fun BananaBoard(
         val enabled by rememberUpdatedState(inputEnabled)
         var pressed by remember { mutableStateOf<Int?>(null) }
 
-        val deal = remember { Animatable(0f) }
         val dealTotal = motion.deal + motion.dealStagger * (tiles.size - 1).coerceAtLeast(0)
+        val dealt = remember { Animatable(if (deal) 0f else dealTotal.toFloat()) }
         LaunchedEffect(dealKey) {
-            deal.snapTo(0f)
-            deal.animateTo(dealTotal.toFloat(), tween(dealTotal, easing = LinearEasing))
+            if (!deal) return@LaunchedEffect
+            dealt.snapTo(0f)
+            dealt.animateTo(dealTotal.toFloat(), tween(dealTotal, easing = LinearEasing))
         }
         val fade = remember { Animatable(1f) }
         LaunchedEffect(fadeOut) {
@@ -261,6 +271,19 @@ fun BananaBoard(
                     }
                 },
         ) {
+            val slotBox = Grid.SLOT_DP.dp
+            val slotScale = (slot / Grid.SLOT_DP).toFloat()
+            @Composable
+            fun Decoration(bt: BoardTile, content: @Composable BoxScope.(BoardTile) -> Unit) {
+                Box(
+                    Modifier
+                        .offset(x = bt.tile.centerXDp(slot).dp - slotBox / 2, y = bt.tile.centerYDp(slot).dp - slotBox / 2)
+                        .size(slotBox)
+                        .graphicsLayer { scaleX = slotScale; scaleY = slotScale },
+                    contentAlignment = Alignment.Center,
+                ) { content(bt) }
+            }
+            tiles.forEach { Decoration(it, under) }
             tiles.forEachIndexed { index, bt ->
                 val t = bt.tile
                 val cx = t.centerXDp(slot).dp
@@ -271,7 +294,7 @@ fun BananaBoard(
                         .offset(x = cx - tileArt / 2, y = cy - tileArt / 2)
                         .size(tileArt)
                         .graphicsLayer {
-                            val local = ((deal.value - motion.dealStagger * index) / motion.deal.coerceAtLeast(1))
+                            val local = ((dealt.value - motion.dealStagger * index) / motion.deal.coerceAtLeast(1))
                                 .coerceIn(0f, 1f)
                             val p = if (motion.deal == 0) 1f else BananaMotion.overshoot.transform(local)
                             scaleX = tileScale * p
@@ -294,9 +317,12 @@ fun BananaBoard(
                         colourBlind = colourBlind,
                         forcePressed = pressed == bt.number,
                         transition = transition,
+                        shakeKey = bt.shake,
+                        transitionDelayMs = if (transition == TileTransition.FlipStaggered) index * motion.tutorialFlipStagger else 0,
                     )
                 }
             }
+            tiles.forEach { Decoration(it, over) }
         }
     }
 }
