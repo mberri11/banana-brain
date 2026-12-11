@@ -9,7 +9,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -48,16 +51,23 @@ fun OutfitCard(
     val type = BananaTheme.type
     val shape = rounded(BananaTheme.radii.outfitCard)
     val equipped = state == OutfitCardState.Equipped
+    // 17: equip → the border goes 2 → 4 dp in 150 ms.
+    val border by animateDpAsState(
+        if (equipped) BananaTheme.borders.heavy else BananaTheme.borders.thin,
+        tween(BananaTheme.motion.outfitBorder),
+        label = "outfitBorder",
+    )
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(sizes.outfitCardGap),
         modifier = modifier
-            .width(sizes.outfitCardWidth)
+            .defaultMinSize(minWidth = sizes.outfitCardWidth, minHeight = sizes.outfitCardMinHeight)
             .alpha(if (state is OutfitCardState.CantAfford) BananaAlpha.cantAffordCard else 1f)
+            .clip(shape)
             .background(if (equipped) BananaColors.Cream else BananaColors.White, shape)
-            .border(if (equipped) BananaTheme.borders.heavy else BananaTheme.borders.thin, BananaColors.Ink, shape)
+            .border(border, BananaColors.Ink, shape)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(sizes.outfitCardPadding),
+            .padding(border + sizes.outfitCardPadding),
     ) {
         KikiImage(
             pose = KikiPose.Idle,
@@ -67,8 +77,11 @@ fun OutfitCard(
         )
         Text(name, style = type.outfitName, color = BananaColors.Ink)
         when (state) {
-            OutfitCardState.Equipped -> Row(verticalAlignment = Alignment.CenterVertically) {
-                BananaIcon(R.drawable.ic_check, tint = BananaColors.Jungle, size = sizes.iconSegment)
+            OutfitCardState.Equipped -> Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(sizes.outfitWearingGap),
+            ) {
+                BananaIcon(R.drawable.ic_check, tint = BananaColors.Jungle, size = sizes.outfitWearingIcon)
                 Text(stringResource(R.string.ds_outfit_wearing), style = type.outfitStatus, color = BananaColors.Jungle)
             }
             OutfitCardState.Owned -> {

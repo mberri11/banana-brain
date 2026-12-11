@@ -201,10 +201,10 @@ fun ComponentsCatalog(modifier: Modifier = Modifier) {
             Item(R.string.catalog_st_timer) {
                 OnGreen {
                     Column {
-                        TimerBar(Sample.T_FULL, stringResource(R.string.catalog_t_full), KikiPose.Nervous)
-                        TimerBar(Sample.T_HALF, stringResource(R.string.catalog_t_half), KikiPose.Eating)
-                        TimerBar(Sample.T_LOW, stringResource(R.string.catalog_t_low), KikiPose.Eating, low = true)
-                        TimerBar(Sample.T_HALF, stringResource(R.string.catalog_t_half), KikiPose.Eating, paused = true)
+                        TimerBar(Sample.T_FULL, stringResource(R.string.catalog_t_full), KikiPose.Nervous, outfit = KikiOutfit.None)
+                        TimerBar(Sample.T_HALF, stringResource(R.string.catalog_t_half), KikiPose.Eating, outfit = KikiOutfit.None)
+                        TimerBar(Sample.T_LOW, stringResource(R.string.catalog_t_low), KikiPose.Eating, low = true, outfit = KikiOutfit.None)
+                        TimerBar(Sample.T_HALF, stringResource(R.string.catalog_t_half), KikiPose.Eating, paused = true, outfit = KikiOutfit.None)
                     }
                 }
             }
