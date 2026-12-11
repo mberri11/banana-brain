@@ -81,7 +81,7 @@ fun TimerBar(
     modifier: Modifier = Modifier,
     low: Boolean = false,
     paused: Boolean = false,
-    outfit: KikiOutfit = KikiOutfit.None,
+    outfit: KikiOutfit,
 ) {
     TimerBar(
         fraction = { fraction },
@@ -108,7 +108,7 @@ fun TimerBar(
     modifier: Modifier = Modifier,
     low: () -> Boolean = { false },
     caption: String? = null,
-    outfit: KikiOutfit = KikiOutfit.None,
+    outfit: KikiOutfit,
     chewing: Boolean = false,
 ) {
     val sizes = BananaTheme.sizes

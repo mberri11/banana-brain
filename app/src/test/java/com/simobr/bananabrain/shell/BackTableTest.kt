@@ -18,6 +18,7 @@ import com.simobr.bananabrain.feature.daily.state.DailyDoneRoute
 import com.simobr.bananabrain.feature.daily.state.DailyIntroRoute
 import com.simobr.bananabrain.feature.daily.state.DailyNav
 import com.simobr.bananabrain.feature.daily.state.DailyResultRoute
+import com.simobr.bananabrain.feature.modeunlock.state.ModeUnlockNav
 import com.simobr.bananabrain.feature.play.state.PlayExit
 import com.simobr.bananabrain.feature.play.state.PlayRoute
 import androidx.compose.runtime.LaunchedEffect
@@ -46,6 +47,8 @@ class BackTableTest {
     private var playExit: ((PlayExit) -> Unit)? = null
     private var dailyNav: ((DailyNav) -> Unit)? = null
     private var playEndless: (() -> Unit)? = null
+    private var closetPeels: (() -> Unit)? = null
+    private var unlockNav: ((ModeUnlockNav) -> Unit)? = null
     private val scenes = mutableListOf<MusicScene>()
 
     @Before
@@ -86,6 +89,16 @@ class BackTableTest {
                                 dailyNav = onNav
                                 playEndless = onEndless
                             },
+                        ),
+                        // 17 / 18 / 19 need Hilt as well.
+                        shop = ShopContent(
+                            closet = { onPeels, bottomBar, onShown ->
+                                LaunchedEffect(Unit) { onShown() }
+                                closetPeels = onPeels
+                                bottomBar()
+                            },
+                            peels = { _ -> },
+                            modeUnlock = { _, onNav -> unlockNav = onNav },
                         ),
                     )
                 }
@@ -278,6 +291,43 @@ class BackTableTest {
         assertAt(Routes.Home::class)
         open(Routes.ModeUnlock(Mode.BLITZ))
         back()
+        assertAt(Routes.Home::class)
+    }
+
+    // ---- 17 Closet, 18 Peels sheet, 19 Mode unlock ------------------------------------------------
+
+    @Test
+    fun closet17_peelsChip_opens18_backClosesIt_backAgainToPlayTab() {
+        open(Routes.Closet)
+        rule.runOnUiThread { closetPeels!!() }
+        rule.waitForIdle()
+        assertAt(Routes.PeelsSheet::class)
+        back()
+        assertAt(Routes.Closet::class)
+        back()
+        assertAt(Routes.Home::class)
+    }
+
+    @Test
+    fun modeUnlock19_getPeels_18replacesTheDialog_backHome() {
+        open(Routes.ModeUnlock(Mode.BLITZ))
+        rule.runOnUiThread { unlockNav!!(ModeUnlockNav.Peels) }
+        rule.waitForIdle()
+        assertAt(Routes.PeelsSheet::class)
+        assertEquals(2, stack().size) // Home, 18
+        back()
+        assertAt(Routes.Home::class)
+    }
+
+    @Test
+    fun modeUnlock19_unlockedOrNotNow_closes() {
+        open(Routes.ModeUnlock(Mode.REVERSE))
+        rule.runOnUiThread { unlockNav!!(ModeUnlockNav.Unlocked(Mode.REVERSE)) }
+        rule.waitForIdle()
+        assertAt(Routes.Home::class)
+        open(Routes.ModeUnlock(Mode.BLITZ))
+        rule.runOnUiThread { unlockNav!!(ModeUnlockNav.Close) }
+        rule.waitForIdle()
         assertAt(Routes.Home::class)
     }
 

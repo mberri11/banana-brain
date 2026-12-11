@@ -259,6 +259,24 @@ data class BananaTypography(
     val shareDailyScore: TextStyle = bananaTextStyle(TypeFace.Luckiest, 88f, FontWeight.Normal, 79.2f),
     val shareDailyTime: TextStyle = bananaTextStyle(TypeFace.Fredoka, 22f, FontWeight.Bold, 22f),
     val shareDailyStreak: TextStyle = bananaTextStyle(TypeFace.Fredoka, 17f, FontWeight.Bold, 17f),
+    /** 17 "Closet": Luckiest 32px/1; "Kiki is wearing the Crown…" 500 15px/21 (name 700). */
+    val closetTitle: TextStyle = bananaTextStyle(TypeFace.Luckiest, 32f, FontWeight.Normal, 32f),
+    val closetBlurb: TextStyle = bananaTextStyle(TypeFace.Fredoka, 15f, FontWeight.Medium, 21f),
+    /** 18 "Your peels" 600 14px/16.8, "23" Luckiest 44px/1. */
+    val peelsLabel: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.SemiBold, 16.8f),
+    val peelsBalance: TextStyle = bananaTextStyle(TypeFace.Luckiest, 44f, FontWeight.Normal, 44f),
+    /** 18 earn rows: "+2" 700 16px/1, text 400 15px/19.5; spend line 500 13px/18.85. */
+    val earnAmount: TextStyle = bananaTextStyle(TypeFace.Fredoka, 16f, FontWeight.Bold, 16f),
+    val earnText: TextStyle = bananaTextStyle(TypeFace.Fredoka, 15f, FontWeight.Normal, 19.5f),
+    val spendLine: TextStyle = bananaTextStyle(TypeFace.Fredoka, 13f, FontWeight.Medium, 18.85f),
+    /** 18 history: "+1" 700 14px/1, "New best" / "14:02" 500 14px/1. */
+    val historyAmount: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.Bold, 14f),
+    val historyText: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.Medium, 14f),
+    /** 19 "Unlock Blitz?" Luckiest 30px/1; body 400 16px/23.2; cost 600 15px/18; shortfall 600 15px/21. */
+    val unlockTitle: TextStyle = bananaTextStyle(TypeFace.Luckiest, 30f, FontWeight.Normal, 30f),
+    val unlockBody: TextStyle = bananaTextStyle(TypeFace.Fredoka, 16f, FontWeight.Normal, 23.2f),
+    val costLine: TextStyle = bananaTextStyle(TypeFace.Fredoka, 15f, FontWeight.SemiBold, 18f),
+    val shortfall: TextStyle = bananaTextStyle(TypeFace.Fredoka, 15f, FontWeight.SemiBold, 21f),
 ) {
     /** Every style by name, for the line-height and font-resolution tests. */
     fun all(): Map<String, TextStyle> = linkedMapOf(
@@ -295,6 +313,10 @@ data class BananaTypography(
         "countdown" to countdown, "nextNote" to nextNote, "shareDailyTitle" to shareDailyTitle,
         "shareDailyDate" to shareDailyDate, "shareDailyBoardLabel" to shareDailyBoardLabel,
         "shareDailyScore" to shareDailyScore, "shareDailyTime" to shareDailyTime,
-        "shareDailyStreak" to shareDailyStreak,
+        "shareDailyStreak" to shareDailyStreak, "closetTitle" to closetTitle, "closetBlurb" to closetBlurb,
+        "peelsLabel" to peelsLabel, "peelsBalance" to peelsBalance, "earnAmount" to earnAmount,
+        "earnText" to earnText, "spendLine" to spendLine, "historyAmount" to historyAmount,
+        "historyText" to historyText, "unlockTitle" to unlockTitle, "unlockBody" to unlockBody,
+        "costLine" to costLine, "shortfall" to shortfall,
     )
 }

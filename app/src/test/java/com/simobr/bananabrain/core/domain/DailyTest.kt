@@ -176,22 +176,32 @@ class DailyTest {
     }
 
     @Test
-    fun streak_consecutiveCompletedDays_skippedOrLeftEarlyBreaksIt() {
+    fun streak_everyDayPlayed_leftEarlyCounts_onlyASkippedDayBreaksIt() {
         val left = DailyState("2026-12-02", 1, 500L, completed = false)
-        val states = completed("2026-11-29", "2026-11-30", "2026-12-01") + left + completed("2026-12-03")
-        val done = DailyRules.completedDates(states)
-        assertEquals(3, DailyRules.streakEndingOn(done, LocalDate.parse("2026-12-01")))
-        assertEquals(1, DailyRules.streakEndingOn(done, LocalDate.parse("2026-12-03")))
-        assertEquals(0, DailyRules.streakEndingOn(done, LocalDate.parse("2026-12-02")))
-        // Today not played yet: yesterday's streak is still alive.
-        assertEquals(1, DailyRules.currentStreak(done, LocalDate.parse("2026-12-04")))
-        assertEquals(0, DailyRules.currentStreak(done, LocalDate.parse("2026-12-05")))
+        val states = completed("2026-11-28", "2026-11-29", "2026-11-30") + completed("2026-12-01") + left + completed("2026-12-03")
+        val played = DailyRules.playedDates(states)
+        assertEquals(3, DailyRules.streakEndingOn(played, LocalDate.parse("2026-11-30")))
+        // Left early on the 2nd: played, so the streak runs on.
+        assertEquals(5, DailyRules.streakEndingOn(played, LocalDate.parse("2026-12-02")))
+        assertEquals(6, DailyRules.streakEndingOn(played, LocalDate.parse("2026-12-03")))
+        assertEquals(0, DailyRules.streakEndingOn(played, LocalDate.parse("2026-11-27")))
+        // Today not played yet: yesterday's streak is still alive; a skipped day ends it.
+        assertEquals(6, DailyRules.currentStreak(played, LocalDate.parse("2026-12-04")))
+        assertEquals(0, DailyRules.currentStreak(played, LocalDate.parse("2026-12-05")))
+    }
+
+    @Test
+    fun streak_aBunchStartedNotFinished_kills_countsToo_rewardStillNeedsAllFive() {
+        val killed = DailyRules.state("2026-12-03", listOf(DailyBoard(0, 5, cleared = true, ms = 900L)), 5)
+        assertFalse(killed.completed)
+        assertEquals(1, DailyRules.currentStreak(DailyRules.playedDates(listOf(killed)), LocalDate.parse("2026-12-03")))
     }
 
     @Test
     fun week_mondayToSunday_doneTodayEmpty() {
-        val done = DailyRules.completedDates(completed("2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28"))
-        val week = DailyRules.week(done, LocalDate.parse("2026-11-29")) // a Sunday
+        val left = DailyState("2026-11-28", 2, 9_000L, completed = false)
+        val played = DailyRules.playedDates(completed("2026-11-25", "2026-11-26", "2026-11-27") + left)
+        val week = DailyRules.week(played, LocalDate.parse("2026-11-29")) // a Sunday
         assertEquals(
             listOf(WeekDot.Empty, WeekDot.Empty, WeekDot.Done, WeekDot.Done, WeekDot.Done, WeekDot.Done, WeekDot.Today),
             week,

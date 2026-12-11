@@ -54,6 +54,8 @@ data class EconomyRules(
     /** Outfit id → cost. Contains every outfit, the free default included. */
     val outfitCost: Map<String, Int>,
     val defaultOutfitId: String,
+    /** Outfit id → display name (content data), in the Closet's order. */
+    val outfitNames: Map<String, String>,
 )
 
 data class AdRules(

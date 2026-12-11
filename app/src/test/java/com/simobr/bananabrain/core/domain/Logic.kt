@@ -51,6 +51,15 @@ object Logic {
             "bow_tie" to 8,
         ),
         defaultOutfitId = "default",
+        outfitNames = mapOf(
+            "default" to "Default",
+            "party_hat" to "Party hat",
+            "sunglasses" to "Sunglasses",
+            "lab_coat" to "Lab coat",
+            "boxing_gloves" to "Boxing gloves",
+            "crown" to "Crown",
+            "bow_tie" to "Bow tie",
+        ),
     )
 
     val ads = AdRules(

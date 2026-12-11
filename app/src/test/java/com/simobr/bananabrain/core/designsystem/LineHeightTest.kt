@@ -2,10 +2,12 @@ package com.simobr.bananabrain.core.designsystem
 
 import android.app.Application
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -38,7 +40,8 @@ class LineHeightTest {
     fun everyStyleRendersAtItsTokenLineHeight() {
         composeRule.setContent {
             BananaTheme(reduceMotion = true) {
-                Column {
+                // Scrolls: every row is measured at its own height however many styles there are.
+                Column(Modifier.verticalScroll(rememberScrollState())) {
                     styles.forEach { (name, style) ->
                         Text(SAMPLE, style = style, maxLines = 1, softWrap = false, modifier = Modifier.testTag(name))
                     }
@@ -48,7 +51,7 @@ class LineHeightTest {
         // Bounds come back in dp; at font scale 1, 1 sp = 1 dp.
         assertEquals(1f, composeRule.density.fontScale)
         val report = styles.map { (name, style) ->
-            val heightDp = composeRule.onNodeWithTag(name).getBoundsInRoot().let { it.bottom - it.top }.value
+            val heightDp = composeRule.onNodeWithTag(name).getUnclippedBoundsInRoot().let { it.bottom - it.top }.value
             Triple(name, style.lineHeight.value, heightDp)
         }
         report.forEach { (name, token, actual) -> println("LineHeight %-20s token %6.2f dp  rendered %6.2f dp".format(name, token, actual)) }

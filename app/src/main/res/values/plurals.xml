@@ -65,4 +65,26 @@
         <item quantity="one">%1$d-day streak</item>
         <item quantity="other">%1$d-day streak</item>
     </plurals>
+
+    <!-- Daily Bunch play header: "Daily · board 2 of 5" (%1$d = this board, %2$d = boards in the bunch). -->
+    <plurals name="play_daily_header">
+        <item quantity="one">Daily · board %1$d of %2$d</item>
+        <item quantity="other">Daily · board %1$d of %2$d</item>
+    </plurals>
+
+    <!-- 17 Closet buy dialog: "Buy Party hat for 8 peels?" (%1$s = outfit, %2$d = cost). -->
+    <plurals name="closet_buy_title">
+        <item quantity="one">Buy %1$s for %2$d peel?</item>
+        <item quantity="other">Buy %1$s for %2$d peels?</item>
+    </plurals>
+    <!-- 19 / Closet: "10 peels · you have 23". -->
+    <plurals name="shop_cost_line">
+        <item quantity="one">%1$d peel · you have %2$d</item>
+        <item quantity="other">%1$d peels · you have %2$d</item>
+    </plurals>
+    <!-- 19b: "You need 4 more peels." -->
+    <plurals name="shop_shortfall">
+        <item quantity="one">You need %1$d more peel.</item>
+        <item quantity="other">You need %1$d more peels.</item>
+    </plurals>
 </resources>

@@ -58,6 +58,7 @@ fun RunState.toPlayUi(rules: RunRules, extras: PlayExtras, stealRevealedHere: Bo
         null
     },
     stealBar = if (daily != null) null else stealBar(extras),
+    dailyHeader = daily?.let { DailyHeaderUi(board = it.index + 1, boards = it.boards.size) },
     stealCost = extras.stealCost,
     stealSheet = if (stealSheetOpen) {
         StealSheetUi(extras.stealCost, extras.balance, extras.ad, (rules.stealRevealMs / MS_PER_TENTH).toInt())

@@ -28,36 +28,39 @@ object DailyRules {
     /** A row for the date exists: the bunch was started (finished, left or killed), so it is played. */
     fun playedOn(states: List<DailyState>, date: LocalDate): DailyState? = states.firstOrNull { it.dateIso == date.toString() }
 
-    /** Dates whose bunch was completed (all 5 boards played). */
-    fun completedDates(states: List<DailyState>): Set<LocalDate> =
-        states.filter { it.completed }.mapTo(HashSet()) { LocalDate.parse(it.dateIso) }
+    /**
+     * Dates whose Daily was played: started and ended, finished or left early ("Today's try ends
+     * and counts as played"). Every saved row is one: the row is written at start and the date is
+     * never dealt again. (daily_complete +3 still needs all 5 boards: [DailyState.completed].)
+     */
+    fun playedDates(states: List<DailyState>): Set<LocalDate> =
+        states.mapTo(HashSet()) { LocalDate.parse(it.dateIso) }
 
     /**
-     * Streak ending on [day]: completed days in a row up to and including [day]. A day without a
-     * completed bunch (skipped, or left early) breaks it (15: "Completed … streak +1. Streak breaks
-     * if a calendar day is skipped").
+     * Streak ending on [day]: played days in a row up to and including [day]. Only a skipped
+     * calendar day breaks it (15: "Streak breaks if a calendar day is skipped").
      */
-    fun streakEndingOn(completed: Set<LocalDate>, day: LocalDate): Int {
+    fun streakEndingOn(played: Set<LocalDate>, day: LocalDate): Int {
         var count = 0
         var d = day
-        while (d in completed) {
+        while (d in played) {
             count++
             d = d.minusDays(1)
         }
         return count
     }
 
-    /** The streak as of [today]: up to today when today is completed, else up to yesterday (still alive today). */
-    fun currentStreak(completed: Set<LocalDate>, today: LocalDate): Int =
-        if (today in completed) streakEndingOn(completed, today) else streakEndingOn(completed, today.minusDays(1))
+    /** The streak as of [today]: up to today when today is played, else up to yesterday (still alive today). */
+    fun currentStreak(played: Set<LocalDate>, today: LocalDate): Int =
+        if (today in played) streakEndingOn(played, today) else streakEndingOn(played, today.minusDays(1))
 
     /** 14 week dots, Monday to Sunday of [today]'s week (the design's M T W T F S S). */
-    fun week(completed: Set<LocalDate>, today: LocalDate): List<WeekDot> {
+    fun week(played: Set<LocalDate>, today: LocalDate): List<WeekDot> {
         val monday = today.with(DayOfWeek.MONDAY)
         return (0 until DAYS_IN_WEEK).map { i ->
             val day = monday.plusDays(i.toLong())
             when {
-                day in completed -> WeekDot.Done
+                day in played -> WeekDot.Done
                 day == today -> WeekDot.Today
                 else -> WeekDot.Empty
             }
@@ -77,5 +80,5 @@ object DailyRules {
     private const val DAYS_IN_WEEK = 7
 }
 
-/** 14 week dot: completed (pink + check), today not done yet (dashed), or nothing (muted). */
+/** 14 week dot: played (pink + check), today not played yet (dashed), or nothing (muted). */
 enum class WeekDot { Done, Today, Empty }

@@ -65,7 +65,8 @@ fun BananaArt(
 fun KikiImage(
     pose: KikiPose,
     modifier: Modifier = Modifier,
-    outfit: KikiOutfit = KikiOutfit.None,
+    // No default: every Kiki on every screen wears the equipped outfit (Unlocks.equippedOutfit).
+    outfit: KikiOutfit,
     contentDescription: String? = stringResource(R.string.ds_kiki),
 ) {
     BananaArt(

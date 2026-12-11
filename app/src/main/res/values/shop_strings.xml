@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- 17 Closet -->
+    <string name="closet_title">Closet</string>
+    <!-- %1$s = outfit name (content), drawn bold. -->
+    <string name="closet_wearing">Kiki is wearing the %1$s. He insists it was always his.</string>
+    <string name="closet_buy">Buy</string>
+    <!-- %1$s = Kiki in the outfit (no frame: the closet buy dialog). -->
+    <string name="closet_cd_outfit">Kiki in the %1$s</string>
+
+    <!-- 18 Peels sheet -->
+    <string name="peels_your_peels">Your peels</string>
+    <!-- "+3" is the reward, not a count of ads: no plural. -->
+    <string name="peels_watch_ad" tools:ignore="PluralsCandidate">+%1$d Watch ad</string>
+    <string name="peels_amount">+%1$d</string>
+    <string name="peels_amount_ad">+%1$d / +%2$d</string>
+    <string name="peels_earn_daily_open">First open each day</string>
+    <string name="peels_earn_new_best">New personal best</string>
+    <string name="peels_earn_beat_kiki">First time you beat Kiki, per mode</string>
+    <string name="peels_earn_daily">Finish the Daily Bunch</string>
+    <string name="peels_earn_ad">Watch an ad: first of the day, then each next</string>
+    <string name="peels_spend">Spend: Steal his banana %1$d · Second chance %2$d · Blitz %3$d · Reverse %4$d · each outfit %5$d. There\'s nothing to buy with money.</string>
+    <!-- History: the latest ledger rows. Signed amount: "+1", "−2" (U+2212). -->
+    <string name="peels_history_plus">+%1$d</string>
+    <string name="peels_history_minus">−%1$d</string>
+    <string name="peels_history_time_today">HH:mm</string>
+    <string name="peels_history_time_older">d MMM</string>
+    <string name="peels_reason_daily_open">Daily open</string>
+    <string name="peels_reason_new_best">New best</string>
+    <string name="peels_reason_beat_kiki">Beat Kiki · %1$s</string>
+    <string name="peels_reason_daily_complete">Daily Bunch</string>
+    <string name="peels_reason_ad">Watched an ad</string>
+    <string name="peels_reason_steal">Steal his banana</string>
+    <string name="peels_reason_second_chance">Second chance</string>
+    <string name="peels_reason_unlock">Unlocked %1$s</string>
+
+    <!-- 19 Mode unlock dialog -->
+    <string name="unlock_title">Unlock %1$s?</string>
+    <!-- %1$s = Blitz flash time in seconds, one decimal ("0.6"). -->
+    <string name="unlock_body_blitz">Numbers show for %1$s s, then hide on their own. No \"tap 1\" to start.</string>
+    <string name="unlock_body_reverse">Tap them backwards: N down to 1. Everything else is the same.</string>
+    <string name="unlock_confirm">Unlock</string>
+    <string name="unlock_get_peels">Get peels</string>
+    <string name="unlock_not_now">Not now</string>
+</resources>

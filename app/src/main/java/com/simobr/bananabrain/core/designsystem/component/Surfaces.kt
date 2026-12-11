@@ -121,11 +121,7 @@ fun BananaDialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
-        SideEffect {
-            window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            window?.setDimAmount(0f)
-        }
+        ClearDialogDim()
         val noRipple = remember { MutableInteractionSource() }
         Box(
             contentAlignment = Alignment.Center,
@@ -141,6 +137,19 @@ fun BananaDialog(
                 content = content,
             )
         }
+    }
+}
+
+/**
+ * Inside a dialog window: turns the platform dim off, so the kit's own ink scrim is the only one
+ * (BananaDialog, and the shell's dialog destinations 18 / 19).
+ */
+@Composable
+fun ClearDialogDim() {
+    val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+    SideEffect {
+        window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+        window?.setDimAmount(0f)
     }
 }
 

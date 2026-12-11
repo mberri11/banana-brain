@@ -36,10 +36,6 @@
     <string name="btn_tap_3">Tap 3</string>
     <string name="btn_continue">Continue</string>
     <string name="btn_peel">Peel!</string>
-    <string name="btn_watch_ad">Watch an ad</string>
-    <string name="btn_not_now">Not now</string>
-    <string name="btn_unlock">Unlock</string>
-    <string name="btn_get_peels">Get peels</string>
     <string name="btn_replay_tutorial">Replay tutorial</string>
     <string name="btn_about">About Banana Brain</string>
     <string name="btn_reset_progress">Reset progress</string>

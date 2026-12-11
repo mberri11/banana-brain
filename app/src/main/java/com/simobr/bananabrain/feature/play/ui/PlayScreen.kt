@@ -50,6 +50,7 @@ import com.simobr.bananabrain.core.designsystem.component.ButtonSize
 import com.simobr.bananabrain.core.designsystem.component.DialogSurface
 import com.simobr.bananabrain.core.designsystem.component.FallingLeaves
 import com.simobr.bananabrain.core.designsystem.component.KikiImage
+import com.simobr.bananabrain.core.designsystem.component.KikiOutfit
 import com.simobr.bananabrain.core.designsystem.component.KikiPose
 import com.simobr.bananabrain.core.designsystem.component.LevelClearBanner
 import com.simobr.bananabrain.core.designsystem.component.PillTone
@@ -138,7 +139,9 @@ private fun BoardScreen(
         ) {
             Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars.union(WindowInsets(top = spacing.safeTop))))
             PlayTopBar(
-                title = levelTitle(state.mode, state.n),
+                title = state.dailyHeader?.let {
+                    pluralStringResource(R.plurals.play_daily_header, it.boards, it.board, it.boards)
+                } ?: levelTitle(state.mode, state.n),
                 lives = state.lives,
                 maxLives = state.maxLives,
                 livesDescription = pluralStringResource(R.plurals.play_cd_lives, state.lives, state.lives),
@@ -239,7 +242,7 @@ private fun BoardScreen(
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
             val sheet = state.stealSheet
-            if (sheet != null) StealSheet(sheet, actions, adMarker)
+            if (sheet != null) StealSheet(sheet, state.outfit, actions, adMarker)
         }
         state.leave?.let { LeaveRunDialog(it, actions) }
     }
@@ -311,7 +314,7 @@ private fun rememberTileWords(): (BoardTile) -> String {
 
 /** 10: Kiki eating, title + body, "Kiki stops eating…", Use 2 peels, Watch an ad, Not now. */
 @Composable
-private fun StealSheet(sheet: StealSheetUi, actions: PlayActions, adMarker: (@Composable () -> Unit)?) {
+private fun StealSheet(sheet: StealSheetUi, outfit: KikiOutfit, actions: PlayActions, adMarker: (@Composable () -> Unit)?) {
     val sizes = BananaTheme.sizes
     val type = BananaTheme.type
     val decimal = rememberDecimal()
@@ -333,7 +336,7 @@ private fun StealSheet(sheet: StealSheetUi, actions: PlayActions, adMarker: (@Co
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(sizes.sheetGap),
             ) {
-                KikiImage(KikiPose.Eating, Modifier.size(sizes.sheetKikiWidth, sizes.sheetKikiHeight), contentDescription = null)
+                KikiImage(KikiPose.Eating, Modifier.size(sizes.sheetKikiWidth, sizes.sheetKikiHeight), outfit, contentDescription = null)
                 Column(verticalArrangement = Arrangement.spacedBy(sizes.sheetTitleGap)) {
                     Text(stringResource(R.string.play_steal), style = type.sheetTitle, color = BananaColors.Ink)
                     Text(

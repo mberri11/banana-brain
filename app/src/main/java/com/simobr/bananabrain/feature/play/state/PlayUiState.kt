@@ -109,7 +109,13 @@ data class PlayUiState(
     val gameOver: GameOverUi? = null,
     /** 12 over the frozen board. */
     val kikiDrops: KikiDropsUi? = null,
+    /** In the Daily Bunch: the header reads "Daily · board [DailyHeaderUi.board] of [DailyHeaderUi.boards]". */
+    val dailyHeader: DailyHeaderUi? = null,
 )
+
+/** The Daily's header: board [board] (1-based) of [boards]. */
+@Immutable
+data class DailyHeaderUi(val board: Int, val boards: Int)
 
 /**
  * Kiki's banana, read by the timer bar while drawing (never by the board): time left, total,

@@ -14,7 +14,9 @@ import com.simobr.bananabrain.core.data.MutableClock
 import com.simobr.bananabrain.core.designsystem.component.PowerUpState
 import com.simobr.bananabrain.core.designsystem.component.TileState
 import com.simobr.bananabrain.core.designsystem.component.TileTransition
+import com.simobr.bananabrain.core.designsystem.component.KikiOutfit
 import com.simobr.bananabrain.core.domain.Logic
+import com.simobr.bananabrain.core.domain.economy.Purchase
 import com.simobr.bananabrain.core.domain.board.Boards
 import com.simobr.bananabrain.core.domain.model.Mode
 import com.simobr.bananabrain.core.domain.model.RunResult
@@ -22,6 +24,7 @@ import com.simobr.bananabrain.core.domain.run.RunEnd
 import com.simobr.bananabrain.core.domain.run.Phase
 import com.simobr.bananabrain.core.haptics.HapticKind
 import com.simobr.bananabrain.feature.play.state.AdOfferUi
+import com.simobr.bananabrain.feature.play.state.DailyHeaderUi
 import com.simobr.bananabrain.feature.play.state.KikiDropsUi
 import com.simobr.bananabrain.feature.play.state.PlayExit
 import com.simobr.bananabrain.feature.play.state.SecondChanceUi
@@ -108,6 +111,18 @@ class PlayViewModelTest {
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
+    /** P09: every Kiki on the play screens (HUD, sheets, 11, 12) and the 13a share card wears the equipped outfit. */
+    @Test
+    fun outfit_isTheEquippedOne_forKikiAndThe13aShareCard() {
+        runBlocking {
+            env.fund(8)
+            env.ledger.spend(Purchase.Outfit("crown"))
+            env.unlocks.equip("crown")
+        }
+        // The first state uses no outfit until Unlocks is read; then the equipped one.
+        assertEquals(KikiOutfit.Crown, awaitUi(vm()) { it.outfit == KikiOutfit.Crown }.outfit)
+    }
+
     private fun awaitUi(vm: PlayViewModel, cond: (PlayUiState) -> Boolean): PlayUiState {
         val end = System.currentTimeMillis() + 5_000
         while (System.currentTimeMillis() < end) {
@@ -141,6 +156,7 @@ class PlayViewModelTest {
     fun debugRoute_anyModeAnyN_fixedSeed_dealsThatBoard() {
         val vm = vm(Mode.REVERSE, n = 7, seed = 42L)
         val ui = ui(vm)
+        assertNull(ui.dailyHeader) // runs keep "Level N"
         assertEquals(7, ui.n)
         assertEquals(Boards.seeded(42L, 7), ui.tiles.map { it.tile })
         assertEquals(Sfx.DEAL, events.first().sound)
@@ -546,6 +562,7 @@ class PlayViewModelTest {
         assertEquals(deal[0], ui(vm).tiles.map { it.tile })
         assertEquals(1, ui(vm).lives)
         assertNull(ui(vm).stealBar)
+        assertEquals(DailyHeaderUi(board = 1, boards = 5), ui(vm).dailyHeader)
         // The DailyState row exists from the start (crash-proof), with no board yet.
         assertEquals(0, savedBoards())
 
@@ -557,6 +574,7 @@ class PlayViewModelTest {
         assertEquals(7, ui(vm).n)
         assertEquals(deal[2], ui(vm).tiles.map { it.tile })
         assertEquals(1, ui(vm).lives)
+        assertEquals(DailyHeaderUi(board = 3, boards = 5), ui(vm).dailyHeader)
         awaitSaved(2)
     }
 

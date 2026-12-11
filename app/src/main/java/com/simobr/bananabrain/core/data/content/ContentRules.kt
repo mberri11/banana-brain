@@ -49,6 +49,7 @@ fun BananaContent.toGameRules(): GameRules {
             unlockCost = mapOf(Mode.BLITZ to -ledger.unlockBlitz, Mode.REVERSE to -ledger.unlockReverse),
             outfitCost = outfits.associate { it.id to it.peels },
             defaultOutfitId = outfits.single { it.peels == 0 }.id,
+            outfitNames = outfits.associate { it.id to it.name },
         ),
         ads = AdRules(
             interstitialEveryNthGameOver = ads.interstitialEveryNthGameOver,

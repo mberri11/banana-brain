@@ -13,11 +13,11 @@ object DailyUiMapper {
 
     /** 14 for [date]: the streak as of that day (up to yesterday while today is not done) and its week. */
     fun intro(date: LocalDate, states: List<DailyState>, rules: GameRules): DailyIntroUiState {
-        val completed = DailyRules.completedDates(states)
+        val played = DailyRules.playedDates(states)
         return DailyIntroUiState(
             date = date,
-            streak = DailyRules.currentStreak(completed, date),
-            week = DailyRules.week(completed, date),
+            streak = DailyRules.currentStreak(played, date),
+            week = DailyRules.week(played, date),
             boards = rules.run.dailyBoards,
             livesPerBoard = rules.run.dailyLivesPerBoard,
             reward = rules.economy.dailyComplete,
@@ -49,8 +49,8 @@ object DailyUiMapper {
         nextBunch: Duration,
     ): DailyResultUiState {
         val date = LocalDate.parse(result.state.dateIso)
-        val completed = DailyRules.completedDates(states)
-        val streak = DailyRules.streakEndingOn(completed, date)
+        val played = DailyRules.playedDates(states)
+        val streak = DailyRules.streakEndingOn(played, date)
         val sizes = rules.run.dailyBoards
         return DailyResultUiState(
             rows = boards(result, sizes).filter { it.played },
@@ -58,7 +58,7 @@ object DailyUiMapper {
             boardCount = sizes.size,
             totalMs = result.state.totalMs,
             streak = streak,
-            streakBefore = DailyRules.streakEndingOn(completed, date.minusDays(1)),
+            streakBefore = DailyRules.streakEndingOn(played, date.minusDays(1)),
             reward = if (result.state.completed) rules.economy.dailyComplete else null,
             nextBunch = nextBunch.takeIf { !it.isZero },
             outfit = outfit,
@@ -75,7 +75,7 @@ object DailyUiMapper {
         nextBunch: Duration,
     ): DailyDoneUiState {
         val date = LocalDate.parse(result.state.dateIso)
-        val streak = DailyRules.currentStreak(DailyRules.completedDates(states), date)
+        val streak = DailyRules.currentStreak(DailyRules.playedDates(states), date)
         val sizes = rules.run.dailyBoards
         return DailyDoneUiState(
             cleared = result.state.boardsCleared,

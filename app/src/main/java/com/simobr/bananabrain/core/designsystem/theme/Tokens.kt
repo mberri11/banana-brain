@@ -57,6 +57,8 @@ object BananaRadii {
     val nextCard: Dp = 18.dp       // 23b "Next bunch in" card
     val sharePill: Dp = 16.dp      // 13b "12-day streak" pill
     val weekDot: Dp = 16.dp        // 14 week dot (32 dp circle)
+    val modeTile: Dp = 18.dp       // 19 mode icon tile
+    val costLine: Dp = 14.dp       // 19 "10 peels · you have 23" / 18 history card
 }
 
 /** Elevation is a solid ink offset, never a blur (TOKENS.md Elevation). */
@@ -248,6 +250,11 @@ data class BananaMotion(val reduced: Boolean = false) {
     val streakFlip: Int get() = d(STREAK_FLIP_MS)
     /** 15: "+3" peels fly to the counter, 500 ms. */
     val peelsFly: Int get() = d(500)
+    /** 17: equip — the Kiki preview swaps with a 200 ms scale bounce; the card border 2 → 4 dp, 150 ms. */
+    val equipBounce: Int get() = d(200)
+    val outfitBorder: Int get() = d(150)
+    /** 19: M3 dialog, scale .9 → 1 + fade, 250 ms emphasized decelerate. */
+    val dialogIn: Int get() = d(250)
 
     private fun d(ms: Int) = if (reduced) 0 else ms
 
@@ -391,7 +398,8 @@ object BananaSizes {
     val outfitCardGap: Dp = 4.dp
     val outfitKikiWidth: Dp = 62.dp
     val outfitKikiHeight: Dp = 71.dp
-    val outfitPillMinHeight: Dp = 28.dp
+    /** Spec 17: "Wear" [53x32], price pill [44x32]. */
+    val outfitPillMinHeight: Dp = 32.dp
     val outfitWearPaddingH: Dp = 10.dp
     val outfitPricePaddingStart: Dp = 4.dp
     val outfitPricePaddingEnd: Dp = 8.dp
@@ -649,4 +657,45 @@ object BananaSizes {
     val shareStreakIcon: Dp = 20.dp
     val shareDailyKikiWidth: Dp = 150.dp
     val shareDailyKikiHeight: Dp = 173.dp
+
+    // ---- 17 Closet (spec: 16 dp sides, header [16,32 328x56], Kiki [16,96 81x138], grid from y242) ----
+    val closetPaddingH: Dp = 16.dp
+    val closetHeaderHeight: Dp = 56.dp
+    val closetGap: Dp = 8.dp
+    val closetKikiWidth: Dp = 81.dp
+    val closetKikiHeight: Dp = 138.dp
+    /** Cards 104 × 145, 8 dp apart; Adaptive(96 dp): 3 columns at 360 dp, 2 at 320 dp or font 1.3×. */
+    val outfitGridMinCell: Dp = 96.dp
+    val outfitGridGap: Dp = 8.dp
+    val outfitCardMinHeight: Dp = 145.dp
+    /** "Wearing" row: check 16, 4 dp to the word. */
+    val outfitWearingGap: Dp = 4.dp
+    val outfitWearingIcon: Dp = 16.dp
+    /** 17 equip bounce peak: the preview scales to 1.1 and back. */
+    val equipBounceScale: Float = 1.1f
+
+    // ---- 18 Peels sheet (spec: sheet top y84, 20 dp + 3 dp border sides, 14 dp gaps) ----
+    val peelsSheetTop: Dp = 84.dp
+    val peelsCoinBig: Dp = 52.dp
+    val peelsBalanceBox: Dp = 50.dp
+    val peelsBalanceGap: Dp = 12.dp
+    val earnRowMinHeight: Dp = 34.dp
+    val earnRowGap: Dp = 2.dp
+    val earnAmountWidth: Dp = 60.dp
+    val earnTextGap: Dp = 12.dp
+    val historyPaddingH: Dp = 12.dp
+    val historyPaddingV: Dp = 6.dp
+    val historyRowHeight: Dp = 30.dp
+    val historyAmountWidth: Dp = 30.dp
+    val historyGap: Dp = 10.dp
+
+    // ---- 19 Mode unlock dialog (spec: card [24,190 312x338], tile 62, cost line 38 high) ----
+    /** Card top from the top of the frame: not centred (as 23d). */
+    val unlockDialogTop: Dp = 190.dp
+    val modeTileSize: Dp = 62.dp
+    val unlockTitleBox: Dp = 34.dp
+    val modeTileIcon: Dp = 30.dp
+    val costLineMinHeight: Dp = 38.dp
+    val costLineCoin: Dp = 22.dp
+    val costLineGap: Dp = 6.dp
 }

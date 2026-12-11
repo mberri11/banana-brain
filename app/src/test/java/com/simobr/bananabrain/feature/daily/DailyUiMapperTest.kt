@@ -35,14 +35,15 @@ class DailyUiMapperTest {
     }
 
     @Test
-    fun result_leftEarly_noReward_onlyPlayedRows_streakBroken() {
+    fun result_leftEarly_noReward_onlyPlayedRows_dayStillCountsForTheStreak() {
         val base = DailyFixtures.result
         val two = base.boards.take(2)
         val left = base.copy(state = base.state.copy(completed = false, boardsCleared = 2, totalMs = 12_700L), boards = two)
         val s = DailyUiMapper.result(left, listOf(left.state), Logic.rules, KikiOutfit.None, Duration.ZERO)
         assertNull(s.reward)
         assertEquals(2, s.rows.size)
-        assertEquals(0, s.streak)
+        assertEquals(1, s.streak)
+        assertEquals(0, s.streakBefore)
         assertNull(s.nextBunch)
         assertEquals(false, s.share.boards[4].played)
     }
