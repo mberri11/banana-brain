@@ -1,10 +1,7 @@
 package com.simobr.bananabrain.feature.shop
 
 import android.app.Application
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -12,18 +9,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
-import com.github.takahirom.roborazzi.roborazziSystemPropertyOutputDirectory
 import com.simobr.bananabrain.core.audio.Feedback
 import com.simobr.bananabrain.core.audio.MusicScene
 import com.simobr.bananabrain.core.audio.Sfx
-import com.simobr.bananabrain.core.designsystem.theme.BananaColors
 import com.simobr.bananabrain.core.designsystem.theme.BananaTheme
 import com.simobr.bananabrain.core.domain.Logic
 import com.simobr.bananabrain.core.domain.economy.Economy
 import com.simobr.bananabrain.core.domain.model.LedgerEntry
+import com.simobr.bananabrain.core.domain.model.DailyState
 import com.simobr.bananabrain.core.domain.model.Mode
+import com.simobr.bananabrain.core.domain.model.RunResult
+import com.simobr.bananabrain.feature.home.state.HomeUiMapper
+import com.simobr.bananabrain.feature.home.ui.HomeActions
+import com.simobr.bananabrain.feature.home.ui.HomeScreen
 import com.simobr.bananabrain.core.haptics.HapticKind
 import com.simobr.bananabrain.feature.closet.state.ClosetUiMapper
 import com.simobr.bananabrain.feature.closet.ui.ClosetActions
@@ -33,15 +32,16 @@ import com.simobr.bananabrain.feature.modeunlock.ui.ModeUnlockDialog
 import com.simobr.bananabrain.feature.peels.state.PeelsUiMapper
 import com.simobr.bananabrain.feature.peels.ui.PeelsSheet
 import com.simobr.bananabrain.shell.LocalFeedback
-import com.simobr.bananabrain.shell.PeelsTopBar
 import com.simobr.bananabrain.shell.Tab
 import com.simobr.bananabrain.shell.TabsBar
+import com.simobr.bananabrain.testing.ScreenVariant
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Clock
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
@@ -49,11 +49,10 @@ import java.time.ZonedDateTime
  * 17, 18, 19a, 19b at 360×800 dp, 3×; file name = design frame name; each frame's state from its
  * spec. 18 and 19 sit over a stand-in for Home (P10 builds the real one): the top row and the tabs.
  */
-@OptIn(ExperimentalRoborazziApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "w360dp-h800dp-port-xxhdpi", application = Application::class)
-class ShopScreenshotTest {
+abstract class ShopScreens(private val variant: ScreenVariant) {
 
     @get:Rule
     val composeRule = createComposeRule()
@@ -73,21 +72,28 @@ class ShopScreenshotTest {
     private fun shoot(frame: String, content: @Composable () -> Unit) {
         composeRule.setContent {
             CompositionLocalProvider(LocalFeedback provides silent) {
-                BananaTheme(reduceMotion = true) { content() }
+                BananaTheme(reduceMotion = true) { variant.Wrap(content) }
             }
         }
-        composeRule.onRoot().captureRoboImage("${roborazziSystemPropertyOutputDirectory()}/$frame.png")
+        composeRule.onRoot().captureRoboImage(variant.path(frame))
     }
 
-    /** Home's frame without its middle (P10): banana, the top row, the tabs. */
+    /** The real Home under 18 / 19 (05a's state): best 8 in Endless, a 4-day streak, Blitz / Reverse locked. */
     @Composable
-    private fun HomeStandIn(balance: Int, overlay: @Composable () -> Unit) {
+    private fun HomeUnder(balance: Int, overlay: @Composable () -> Unit) {
+        val today = LocalDate.now(clock)
+        val state = HomeUiMapper.state(
+            ledger = listOf(LedgerEntry(balance, "daily_open", at(20, 9, 0))),
+            runs = listOf(RunResult(Mode.ENDLESS, 8, 60_000, 0, today.toString())),
+            daily = (0L until 4L).map { DailyState(today.minusDays(it).toString(), 5, 60_000, true) },
+            equippedOutfit = "none",
+            wanted = Mode.ENDLESS,
+            today = today,
+            rules = Logic.rules,
+            economy = economy,
+        )
         Box(Modifier.fillMaxSize()) {
-            Column(Modifier.fillMaxSize().background(BananaColors.Banana)) {
-                PeelsTopBar(balance, onPeels = {}, onSettings = {})
-                Spacer(Modifier.weight(1f))
-                TabsBar(Tab.PLAY) {}
-            }
+            HomeScreen(state, HomeActions()) { TabsBar(Tab.PLAY) {} }
             overlay()
         }
     }
@@ -117,18 +123,25 @@ class ShopScreenshotTest {
 
     @Test
     fun frame18() = shoot("18_peels-sheet-balance-earn-watch-ad") {
-        HomeStandIn(23) {
+        HomeUnder(23) {
             PeelsSheet(PeelsUiMapper.state(peelsLedger, Logic.economy, economy, clock, adAvailable = false), onDismiss = {}, onWatchAd = {})
         }
     }
 
     @Test
     fun frame19a() = shoot("19a_mode-unlock-dialog-blitz-10-peels") {
-        HomeStandIn(23) { ModeUnlockDialog(ModeUnlockUiState(Mode.BLITZ, 10, 23, Logic.rules.run.blitzFlashMs), {}, {}) }
+        HomeUnder(23) { ModeUnlockDialog(ModeUnlockUiState(Mode.BLITZ, 10, 23, Logic.rules.run.blitzFlashMs), {}, {}) }
     }
 
     @Test
     fun frame19b() = shoot("19b_mode-unlock-dialog-not-enough-peels") {
-        HomeStandIn(6) { ModeUnlockDialog(ModeUnlockUiState(Mode.BLITZ, 10, 6, Logic.rules.run.blitzFlashMs), {}, {}) }
+        HomeUnder(6) { ModeUnlockDialog(ModeUnlockUiState(Mode.BLITZ, 10, 6, Logic.rules.run.blitzFlashMs), {}, {}) }
     }
 }
+
+class ShopScreenshotTest : ShopScreens(ScreenVariant.Design)
+
+@Config(qualifiers = ScreenVariant.W320_QUALIFIERS)
+class ShopScreenshotW320Test : ShopScreens(ScreenVariant.W320)
+
+class ShopScreenshotFont130Test : ShopScreens(ScreenVariant.Font130)

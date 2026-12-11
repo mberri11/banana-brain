@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
-import com.github.takahirom.roborazzi.roborazziSystemPropertyOutputDirectory
 import com.simobr.bananabrain.R
 import com.simobr.bananabrain.core.designsystem.component.AdPlaceholder
 import com.simobr.bananabrain.core.designsystem.component.TileState
@@ -25,6 +23,7 @@ import com.simobr.bananabrain.feature.play.state.TimerSnapshot
 import com.simobr.bananabrain.feature.play.state.toPlayUi
 import com.simobr.bananabrain.feature.play.ui.PlayActions
 import com.simobr.bananabrain.feature.play.ui.PlayScreen
+import com.simobr.bananabrain.testing.ScreenVariant
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,11 +31,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** 06–12, 23d, 23g–i at 360×800 dp, 3×; file name = design frame name. Each frame's state from its spec. */
-@OptIn(ExperimentalRoborazziApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "w360dp-h800dp-port-xxhdpi", application = Application::class)
-class PlayScreenshotTest {
+abstract class PlayScreens(private val variant: ScreenVariant) {
 
     @get:Rule
     val composeRule = createComposeRule()
@@ -52,10 +50,10 @@ class PlayScreenshotTest {
         val t = timer(leftMs)
         composeRule.setContent {
             BananaTheme(reduceMotion = true) {
-                PlayScreen(state = state, timer = { t }, actions = PlayActions(), adMarker = adMarker)
+                variant.Wrap { PlayScreen(state = state, timer = { t }, actions = PlayActions(), adMarker = adMarker) }
             }
         }
-        composeRule.onRoot().captureRoboImage("${roborazziSystemPropertyOutputDirectory()}/$frame.png")
+        composeRule.onRoot().captureRoboImage(variant.path(frame))
     }
 
     @Test
@@ -128,3 +126,10 @@ class PlayScreenshotTest {
         3_100,
     )
 }
+
+class PlayScreenshotTest : PlayScreens(ScreenVariant.Design)
+
+@Config(qualifiers = ScreenVariant.W320_QUALIFIERS)
+class PlayScreenshotW320Test : PlayScreens(ScreenVariant.W320)
+
+class PlayScreenshotFont130Test : PlayScreens(ScreenVariant.Font130)
