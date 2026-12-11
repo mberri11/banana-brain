@@ -71,7 +71,7 @@ class SettingsRepository @Inject constructor(
     val current: StateFlow<Settings> = settings.stateIn(scope, SharingStarted.Eagerly, Settings())
 
     suspend fun update(transform: (Settings) -> Settings) {
-        store.updateData { transform(it.toDomain()).toStored() }
+        store.updateData { it.with(transform(it.toDomain())) }
     }
 }
 
