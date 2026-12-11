@@ -65,4 +65,10 @@
         <item quantity="one">%1$d-day streak</item>
         <item quantity="other">%1$d-day streak</item>
     </plurals>
+
+    <!-- Daily Bunch play header: "Daily · board 2 of 5" (%1$d = this board, %2$d = boards in the bunch). -->
+    <plurals name="play_daily_header">
+        <item quantity="one">Daily · board %1$d of %2$d</item>
+        <item quantity="other">Daily · board %1$d of %2$d</item>
+    </plurals>
 </resources>

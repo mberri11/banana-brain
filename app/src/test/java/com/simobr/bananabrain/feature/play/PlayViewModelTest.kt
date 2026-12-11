@@ -22,6 +22,7 @@ import com.simobr.bananabrain.core.domain.run.RunEnd
 import com.simobr.bananabrain.core.domain.run.Phase
 import com.simobr.bananabrain.core.haptics.HapticKind
 import com.simobr.bananabrain.feature.play.state.AdOfferUi
+import com.simobr.bananabrain.feature.play.state.DailyHeaderUi
 import com.simobr.bananabrain.feature.play.state.KikiDropsUi
 import com.simobr.bananabrain.feature.play.state.PlayExit
 import com.simobr.bananabrain.feature.play.state.SecondChanceUi
@@ -141,6 +142,7 @@ class PlayViewModelTest {
     fun debugRoute_anyModeAnyN_fixedSeed_dealsThatBoard() {
         val vm = vm(Mode.REVERSE, n = 7, seed = 42L)
         val ui = ui(vm)
+        assertNull(ui.dailyHeader) // runs keep "Level N"
         assertEquals(7, ui.n)
         assertEquals(Boards.seeded(42L, 7), ui.tiles.map { it.tile })
         assertEquals(Sfx.DEAL, events.first().sound)
@@ -546,6 +548,7 @@ class PlayViewModelTest {
         assertEquals(deal[0], ui(vm).tiles.map { it.tile })
         assertEquals(1, ui(vm).lives)
         assertNull(ui(vm).stealBar)
+        assertEquals(DailyHeaderUi(board = 1, boards = 5), ui(vm).dailyHeader)
         // The DailyState row exists from the start (crash-proof), with no board yet.
         assertEquals(0, savedBoards())
 
@@ -557,6 +560,7 @@ class PlayViewModelTest {
         assertEquals(7, ui(vm).n)
         assertEquals(deal[2], ui(vm).tiles.map { it.tile })
         assertEquals(1, ui(vm).lives)
+        assertEquals(DailyHeaderUi(board = 3, boards = 5), ui(vm).dailyHeader)
         awaitSaved(2)
     }
 

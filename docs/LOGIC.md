@@ -7,6 +7,7 @@
 - Unlocks (Data shapes): only equippedOutfit is stored (DataStore). Owned modes and outfits are derived from the unlock_* / outfit_* ledger rows, so a purchase is one ledger insert.
 - Rewarded with no ad loaded (P07 review): every rewarded button stays visible but disabled, with the sub-label "No ad right now" (the 23a caption wins over "hide").
 - timesBeatKiki (12 caption) is not a stored field: Records (P10) counts it from saved runs (run_result rows with score ≥ 9 in that mode).
+- Daily streak (P08 review): a day counts when its Daily was started and ended, finished or left early (the leave copy: "Today's try ends and counts as played"); only a skipped calendar day breaks it. daily_complete +3 still needs all 5 boards played (misses count). The Daily's boards read "Daily · board k of 5" in the header, not "Level N".
 
 ## The LOGIC board, verbatim from the design
 ```

@@ -138,7 +138,9 @@ private fun BoardScreen(
         ) {
             Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars.union(WindowInsets(top = spacing.safeTop))))
             PlayTopBar(
-                title = levelTitle(state.mode, state.n),
+                title = state.dailyHeader?.let {
+                    pluralStringResource(R.plurals.play_daily_header, it.boards, it.board, it.boards)
+                } ?: levelTitle(state.mode, state.n),
                 lives = state.lives,
                 maxLives = state.maxLives,
                 livesDescription = pluralStringResource(R.plurals.play_cd_lives, state.lives, state.lives),
