@@ -28,6 +28,9 @@ data class PlayExtras(
 
 private const val MS_PER_TENTH = 100L
 
+/** Bananas in the HUD: the Daily's lives per board, else the mode's starting lives. */
+private fun RunState.maxLives(rules: RunRules): Int = if (daily != null) rules.dailyLivesPerBoard else rules.lives
+
 /** Pure: run state → what the play screen draws (06–10, 23d, 23g–i). */
 /**
  * [stealRevealedHere]: Steal was used on this very layout, so its reveal fades in and out (10). A
@@ -37,7 +40,8 @@ fun RunState.toPlayUi(rules: RunRules, extras: PlayExtras, stealRevealedHere: Bo
     mode = mode,
     n = n,
     lives = lives,
-    maxLives = rules.lives,
+    // The Daily has 1 life per board (LOGIC): its HUD shows one banana, not Endless' three.
+    maxLives = maxLives(rules),
     phase = phase,
     dealKey = seed,
     tiles = board.map { BoardTile(it, tileState(it.number)) },
@@ -50,7 +54,7 @@ fun RunState.toPlayUi(rules: RunRules, extras: PlayExtras, stealRevealedHere: Bo
         else -> null
     },
     // The banana that drops is the one just lost (index = lives left); "−1" shows under the last slot.
-    lostLife = if (phase == Phase.FAIL_REVEAL && !paused) lives.coerceIn(0, rules.lives - 1) else null,
+    lostLife = if (phase == Phase.FAIL_REVEAL && !paused) lives.coerceIn(0, maxLives(rules) - 1) else null,
     levelClear = if (phase == Phase.LEVEL_CLEAR) {
         val next = nextN(rules)
         LevelClearUi(n = n, next = next, nextIsKikisNumber = next == rules.kikiLine)

@@ -676,6 +676,12 @@ object BananaSizes {
 
     // ---- 18 Peels sheet (spec: sheet top y84, 20 dp + 3 dp border sides, 14 dp gaps) ----
     val peelsSheetTop: Dp = 84.dp
+    /**
+     * 18 swipe down (P09 review: "closes like ModalBottomSheet"): M3 ModalBottomSheet's own
+     * thresholds (BottomSheetDefaults: positional 56 dp, velocity 125 dp/s).
+     */
+    val sheetDismissDrag: Dp = 56.dp
+    val sheetDismissVelocity: Dp = 125.dp
     val peelsCoinBig: Dp = 52.dp
     val peelsBalanceBox: Dp = 50.dp
     val peelsBalanceGap: Dp = 12.dp
