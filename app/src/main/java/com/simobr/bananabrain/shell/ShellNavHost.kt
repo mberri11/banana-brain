@@ -16,6 +16,13 @@ import androidx.navigation.toRoute
 import com.simobr.bananabrain.R
 import com.simobr.bananabrain.core.audio.MusicScene
 import com.simobr.bananabrain.core.domain.model.Mode
+import com.simobr.bananabrain.feature.daily.state.DailyDoneRoute
+import com.simobr.bananabrain.feature.daily.state.DailyIntroRoute
+import com.simobr.bananabrain.feature.daily.state.DailyNav
+import com.simobr.bananabrain.feature.daily.state.DailyResultRoute
+import com.simobr.bananabrain.feature.daily.ui.DailyDoneDestination
+import com.simobr.bananabrain.feature.daily.ui.DailyIntroDestination
+import com.simobr.bananabrain.feature.daily.ui.DailyResultDestination
 import com.simobr.bananabrain.feature.play.state.PlayExit
 import com.simobr.bananabrain.feature.play.state.PlayRoute
 import com.simobr.bananabrain.feature.play.ui.PlayDestination
@@ -24,6 +31,19 @@ import com.simobr.bananabrain.feature.play.ui.PlayDestination
 private const val PLACEHOLDER_PEELS = 0
 
 private val dialogProps = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+
+/**
+ * The 14 / 15 / 23b destinations. Real ones by default; the shell's Back-table test hands in
+ * stand-ins (the real ones need Hilt ViewModels).
+ */
+class DailyContent(
+    val intro: @Composable (route: DailyIntroRoute, onNav: (DailyNav) -> Unit, onShown: () -> Unit) -> Unit =
+        { route, onNav, onShown -> DailyIntroDestination(route, onNav, onShown) },
+    val result: @Composable (route: DailyResultRoute, onNav: (DailyNav) -> Unit, onShown: () -> Unit) -> Unit =
+        { route, onNav, onShown -> DailyResultDestination(route, onNav, onShown) },
+    val done: @Composable (route: DailyDoneRoute, onNav: (DailyNav) -> Unit, onPlayEndless: () -> Unit, onShown: () -> Unit) -> Unit =
+        { route, onNav, onPlayEndless, onShown -> DailyDoneDestination(route, onNav, onPlayEndless, onShown) },
+)
 
 /**
  * Every route of the design with its LOGIC Back behaviour. [leaveApp] finishes the activity
@@ -37,6 +57,7 @@ fun ShellNavHost(
     modifier: Modifier = Modifier,
     playContent: @Composable (route: PlayRoute, onExit: (PlayExit) -> Unit, onShown: () -> Unit) -> Unit =
         { route, onExit, onShown -> PlayDestination(route, onExit, onShown) },
+    daily: DailyContent = remember { DailyContent() },
 ) {
     val nav = navController
     NavHost(nav, startDestination = Routes.Home, modifier = modifier) {
@@ -84,8 +105,9 @@ fun ShellNavHost(
                 bottomBar = { TabsBar(Tab.PLAY) { nav.goTab(it) } },
             ) {
                 GoButton("06", stringResource(R.string.btn_peel)) { nav.navigate(PlayRoute(Mode.ENDLESS)) }
-                GoButton("14", stringResource(R.string.mode_daily)) { nav.navigate(Routes.DailyIntro) }
-                GoButton("23b", stringResource(R.string.screen_23b)) { nav.navigate(Routes.DailyDone) }
+                // The Daily chip (P10) opens 14; a day already played shows 23b instead (and 23b → 14 when not).
+                GoButton("14", stringResource(R.string.mode_daily)) { nav.navigate(DailyIntroRoute()) }
+                GoButton("23b", stringResource(R.string.screen_23b)) { nav.navigate(DailyDoneRoute()) }
                 GoButton("19a", stringResource(R.string.screen_19, stringResource(R.string.mode_blitz))) {
                     nav.navigate(Routes.ModeUnlock(Mode.BLITZ))
                 }
@@ -134,7 +156,7 @@ fun ShellNavHost(
             }
         }
 
-        // ---- 06–12 a run (11 and 12 are drawn by the play screen) ----------------------------
+        // ---- 06–12 a run, and the Daily's boards (11 and 12 are drawn by the play screen) -------
         composable<PlayRoute> { entry ->
             val feedback = LocalFeedback.current
             playContent(
@@ -142,78 +164,50 @@ fun ShellNavHost(
                 { exit ->
                     when (exit) {
                         PlayExit.Home -> nav.goHome()
+                        // 15 replaces the bunch: Back there goes Home, never into the bunch again.
+                        is PlayExit.DailyResult -> nav.navigate(DailyResultRoute(exit.dateIso)) {
+                            popUpTo<PlayRoute> { inclusive = true }
+                        }
+                        is PlayExit.DailyDone -> nav.navigate(DailyDoneRoute(exit.dateIso)) {
+                            popUpTo<PlayRoute> { inclusive = true }
+                        }
                     }
                 },
                 { feedback.setMusicScene(MusicScene.BOARD) },
             )
         }
-        composable<Routes.KikiDrops> { entry ->
-            val mode = entry.toRoute<Routes.KikiDrops>().mode
-            val keepGoing = { nav.keepGoingDaily() }
-            BackHandler { keepGoing() }
-            Placeholder("12", stringResource(R.string.screen_12, modeName(mode)), stringResource(R.string.back_keep_going), MusicScene.MENU) {
-                GoButton("13", stringResource(R.string.btn_share)) {}
-                GoButton("15", stringResource(R.string.btn_keep_going), keepGoing)
-            }
-        }
 
         // ---- 14 / 15 / 23b Daily Bunch ----------------------------------------------------------
-        composable<Routes.DailyIntro> {
+        composable<DailyIntroRoute> { entry ->
             BackTo(nav, Routes.Home)
-            Placeholder(
-                "14",
-                stringResource(R.string.screen_14),
-                stringResource(R.string.back_to_home),
-                MusicScene.MENU,
-                topBar = { BackTopBar(stringResource(R.string.mode_daily)) { nav.backTo(Routes.Home) } },
-            ) {
-                GoButton("14", stringResource(R.string.btn_start)) {
-                    nav.navigate(Routes.DailyPlay) { popUpTo<Routes.DailyIntro> { inclusive = true } }
-                }
-            }
+            val feedback = LocalFeedback.current
+            daily.intro(
+                entry.toRoute<DailyIntroRoute>(),
+                { nav.dailyNav(it) },
+                { feedback.setMusicScene(MusicScene.MENU) },
+            )
         }
-        composable<Routes.DailyPlay> {
-            BackHandler { nav.navigate(Routes.LeaveDaily) }
-            Placeholder("14 · 06–09", stringResource(R.string.screen_14_play), stringResource(R.string.back_leave_daily), MusicScene.BOARD) {
-                GoButton("15", stringResource(R.string.btn_bunch_done)) {
-                    nav.navigate(Routes.DailyResult) { popUpTo<Routes.DailyPlay> { inclusive = true } }
-                }
-                GoButton("12", stringResource(R.string.btn_clear_9)) { nav.navigate(Routes.KikiDrops(Mode.DAILY)) }
-            }
-        }
-        dialog<Routes.LeaveDaily>(dialogProperties = dialogProps) {
-            DialogPlaceholder("14", stringResource(R.string.screen_14_leave), stringResource(R.string.back_close), overPlay = true) {
-                GoButton("05", stringResource(R.string.btn_leave)) { nav.goHome() }
-                GoButton("14", stringResource(R.string.btn_keep_playing)) { nav.popBackStack() }
-            }
-        }
-        composable<Routes.DailyResult> {
+        composable<DailyResultRoute> { entry ->
             BackTo(nav, Routes.Home)
-            Placeholder(
-                "15",
-                stringResource(R.string.screen_15),
-                stringResource(R.string.back_to_home),
-                MusicScene.MENU,
-                topBar = { BackTopBar(stringResource(R.string.mode_daily)) { nav.backTo(Routes.Home) } },
-            ) {
-                GoButton("13", stringResource(R.string.btn_share)) {}
-                GoButton("05", stringResource(R.string.btn_home)) { nav.goHome() }
-            }
+            val feedback = LocalFeedback.current
+            daily.result(
+                entry.toRoute<DailyResultRoute>(),
+                { nav.dailyNav(it) },
+                { feedback.setMusicScene(MusicScene.MENU) },
+            )
         }
-        composable<Routes.DailyDone> {
+        composable<DailyDoneRoute> { entry ->
             BackTo(nav, Routes.Home)
-            Placeholder(
-                "23b",
-                stringResource(R.string.screen_23b),
-                stringResource(R.string.back_to_home),
-                MusicScene.MENU,
-                topBar = { BackTopBar(stringResource(R.string.mode_daily)) { nav.backTo(Routes.Home) } },
-            ) {
-                GoButton("13", stringResource(R.string.btn_share_result)) {}
-                GoButton("06", stringResource(R.string.btn_play_endless)) {
-                    nav.navigate(PlayRoute(Mode.ENDLESS)) { popUpTo<Routes.DailyDone> { inclusive = true } }
-                }
-            }
+            val feedback = LocalFeedback.current
+            daily.done(
+                entry.toRoute<DailyDoneRoute>(),
+                { nav.dailyNav(it) },
+                {
+                    feedback.uiTap()
+                    nav.navigate(PlayRoute(Mode.ENDLESS)) { popUpTo<DailyDoneRoute> { inclusive = true } }
+                },
+                { feedback.setMusicScene(MusicScene.MENU) },
+            )
         }
 
         // ---- 20 / 21 Settings, About ------------------------------------------------------------
@@ -298,10 +292,16 @@ fun NavController.goTab(tab: Tab) {
     }
 }
 
-/** 12 "Keep going" (and Back there) in the Daily Bunch: 12 shows after board 5, then 15. */
-private fun NavController.keepGoingDaily() {
-    val dailyBelow = runCatching { getBackStackEntry<Routes.DailyPlay>() }.isSuccess
-    navigate(Routes.DailyResult) {
-        if (dailyBelow) popUpTo<Routes.DailyPlay> { inclusive = true } else popUpTo<Routes.KikiDrops> { inclusive = true }
+/**
+ * Daily navigation: Start → the bunch's boards (14 leaves the stack: Back during the bunch asks,
+ * then goes Home); 14 on a played day → 23b, 23b on a day not played → 14 (each replaces the
+ * other); the top-bar icon → Home.
+ */
+private fun NavController.dailyNav(to: DailyNav) {
+    when (to) {
+        is DailyNav.Start -> navigate(PlayRoute(Mode.DAILY, dateIso = to.dateIso)) { popUpTo<DailyIntroRoute> { inclusive = true } }
+        is DailyNav.AlreadyPlayed -> navigate(DailyDoneRoute(to.dateIso)) { popUpTo<DailyIntroRoute> { inclusive = true } }
+        is DailyNav.NotPlayed -> navigate(DailyIntroRoute(to.dateIso)) { popUpTo<DailyDoneRoute> { inclusive = true } }
+        DailyNav.Home -> goHome()
     }
 }

@@ -5,9 +5,11 @@ import kotlinx.serialization.Serializable
 
 /**
  * Every destination of the design, type-safe. Screens are `composable` destinations; sheets and
- * dialogs (18, 19, 20b, leave-daily) are `dialog` destinations over the screen below; the play
- * screen draws its own Steal sheet (10), Leave dialog (23d), Game over (11) and, for Endless /
- * Blitz / Reverse, Kiki drops his banana (12), driven by the run state.
+ * dialogs (18, 19, 20b) are `dialog` destinations over the screen below; the play screen draws
+ * its own Steal sheet (10), Leave dialog (23d, and the Daily's "Leave the Daily Bunch?"), Game
+ * over (11) and Kiki drops his banana (12, in every mode, the Daily included), driven by the run
+ * state. Feature routes: feature.play.state.PlayRoute (06–12, the Daily's boards),
+ * feature.daily.state.DailyIntroRoute (14), DailyResultRoute (15), DailyDoneRoute (23b).
  * Not routes: 04 (Google's UMP form over 03), 11c / 23f (ads over 11 / Home), 13 (share card
  * image), 22 (widget), 23a (snackbar), 23c / 23e / 23g–j (states of other routes).
  */
@@ -27,26 +29,9 @@ object Routes {
     /** 05a / 05b / 23c Home, the Play tab. Start destination. */
     @Serializable data object Home
 
-    // 06–12, 23d, 23g–i: feature.play.state.PlayRoute (10, 23d, 11 and 12 live in that screen;
-    // 11c's interstitial check runs when leaving 11).
-
-    /** 12 Kiki drops his banana in the Daily Bunch (after board 5, then 15); runs draw their own 12. */
-    @Serializable data class KikiDrops(val mode: Mode)
-
-    /** 14 Daily Bunch intro. */
-    @Serializable data object DailyIntro
-
-    /** Daily Bunch in progress (its boards use the play screen design). */
-    @Serializable data object DailyPlay
-
-    /** Leave the Daily Bunch? (over DailyPlay). */
-    @Serializable data object LeaveDaily
-
-    /** 15 Daily Bunch result. */
-    @Serializable data object DailyResult
-
-    /** 23b Daily already played. */
-    @Serializable data object DailyDone
+    // 06–12, 23d, 23g–i and the Daily's boards: feature.play.state.PlayRoute (10, 23d, 11 and 12
+    // live in that screen; 11c's interstitial check runs when leaving 11).
+    // 14, 15, 23b: feature.daily.state.DailyIntroRoute, DailyResultRoute, DailyDoneRoute.
 
     /** 16 Records (tab). */
     @Serializable data object Records

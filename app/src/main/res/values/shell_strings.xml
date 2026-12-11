@@ -19,11 +19,7 @@
     <string name="screen_02b">Tutorial – now 2, then 3</string>
     <string name="screen_03">Ads explainer</string>
     <string name="screen_05">Home</string>
-    <string name="screen_12">Kiki drops his banana – %1$s</string>
     <string name="screen_14">Daily Bunch – intro</string>
-    <string name="screen_14_play">Daily Bunch – in progress</string>
-    <string name="screen_14_leave">Leave the Daily Bunch?</string>
-    <string name="screen_15">Daily Bunch – result</string>
     <string name="screen_16">Records</string>
     <string name="screen_17">Closet</string>
     <string name="screen_18">Your peels</string>
@@ -42,16 +38,6 @@
     <string name="btn_peel">Peel!</string>
     <string name="btn_watch_ad">Watch an ad</string>
     <string name="btn_not_now">Not now</string>
-    <string name="btn_leave">Leave</string>
-    <string name="btn_keep_playing">Keep playing</string>
-    <string name="btn_clear_9">Clear 9</string>
-    <string name="btn_home">Home</string>
-    <string name="btn_share">Share</string>
-    <string name="btn_keep_going">Keep going</string>
-    <string name="btn_start">Start</string>
-    <string name="btn_bunch_done">Board 5 done</string>
-    <string name="btn_share_result">Share result</string>
-    <string name="btn_play_endless">Play Endless</string>
     <string name="btn_unlock">Unlock</string>
     <string name="btn_get_peels">Get peels</string>
     <string name="btn_replay_tutorial">Replay tutorial</string>
@@ -74,6 +60,4 @@
     <string name="back_to_home">→ Home</string>
     <string name="back_to_settings">→ 20a Settings</string>
     <string name="back_close">closes it</string>
-    <string name="back_keep_going">= Keep going</string>
-    <string name="back_leave_daily">Leave the Daily Bunch? (counts as played)</string>
 </resources>
