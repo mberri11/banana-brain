@@ -104,11 +104,16 @@ fun PrimaryButton(
             BananaSpinner(color = BananaColors.Ink)
         } else {
             val content = if (enabled) BananaColors.Ink else BananaColors.DisabledText
-            // CSS border-box: 16 dp padding inside the 3 dp border (23d "Keep playing" 164 wide).
+            // CSS border-box: 16 dp padding inside the 3 dp border (23d "Keep playing" 164 wide); the
+            // label also stays inside the border vertically, so a label wrapped at font 1.3× keeps its
+            // Luckiest Guy caps (they draw above the 1.0 line height) inside the button.
             Row(
                 horizontalArrangement = Arrangement.spacedBy(sizes.buttonGap),
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = sizes.buttonPaddingH + BananaTheme.borders.thick),
+                modifier = Modifier.padding(
+                    horizontal = sizes.buttonPaddingH + BananaTheme.borders.thick,
+                    vertical = BananaTheme.borders.thick,
+                ),
             ) {
                 if (icon != null) BananaIcon(icon, tint = content, size = sizes.shareButtonIcon)
                 PrimaryLabel(text, subLabel, style, content)

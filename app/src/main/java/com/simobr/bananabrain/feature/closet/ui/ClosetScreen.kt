@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -93,7 +94,8 @@ fun ClosetScreen(state: ClosetUiState, actions: ClosetActions, bottomBar: @Compo
                 ClosetHeader(state.balance, actions.onPeels)
                 WearingRow(state)
                 LazyVerticalGrid(
-                    columns = GridCells.Adaptive(sizes.outfitGridMinCell),
+                    // Handoff 17: 3 columns at 360 dp, 2 at 320 dp or font 1.3× (the min cell grows with the font).
+                    columns = GridCells.Adaptive(sizes.outfitGridMinCell * LocalDensity.current.fontScale),
                     horizontalArrangement = Arrangement.spacedBy(sizes.outfitGridGap),
                     verticalArrangement = Arrangement.spacedBy(sizes.outfitGridGap),
                     contentPadding = PaddingValues(bottom = sizes.closetGap),

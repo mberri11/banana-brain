@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
@@ -29,6 +31,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import com.simobr.bananabrain.R
@@ -156,7 +160,10 @@ fun BananaSwitch(
     }
 }
 
-/** Settings list row: cream, radius 12, min height 72, icon 24, title + subtitle, trailing slot. */
+/**
+ * Settings list row: cream, radius 12, min height 72 (56 for a one-line row: [minHeight]), icon 24,
+ * title + subtitle, trailing slot. 20a "Reset progress" passes the error-ink title and icon.
+ */
 @Composable
 fun BananaListRow(
     @DrawableRes icon: Int,
@@ -165,6 +172,9 @@ fun BananaListRow(
     subtitle: String? = null,
     onClick: (() -> Unit)? = null,
     role: Role = Role.Button,
+    titleColor: Color = BananaColors.Ink,
+    iconTint: Color = BananaColors.Ink,
+    minHeight: Dp = BananaTheme.sizes.listRowMinHeight,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val sizes = BananaTheme.sizes
@@ -178,19 +188,22 @@ fun BananaListRow(
             .clip(shape)
             .background(BananaColors.Cream, shape)
             .then(if (onClick != null) Modifier.clickable(role = role, onClick = onClick) else Modifier)
-            .defaultMinSize(minHeight = sizes.listRowMinHeight)
+            .defaultMinSize(minHeight = minHeight)
             .padding(horizontal = sizes.listRowPaddingH, vertical = sizes.listRowPaddingV),
     ) {
-        BananaIcon(icon, tint = BananaColors.Ink, size = sizes.icon)
+        BananaIcon(icon, tint = iconTint, size = sizes.icon)
         Column(verticalArrangement = Arrangement.spacedBy(sizes.listRowTextGap), modifier = Modifier.weight(1f)) {
-            Text(title, style = type.listTitle, color = BananaColors.Ink)
+            Text(title, style = type.listTitle, color = titleColor)
             if (subtitle != null) Text(subtitle, style = type.listSubtitle, color = BananaColors.KikiBrown)
         }
         trailing?.invoke()
     }
 }
 
-/** Segmented control: 2 dp ink outline, radius 20, equal segments, selected = banana + check. */
+/**
+ * Segmented control: 2 dp ink outline around 40 dp segments (16: [31,392 298x44] holds
+ * [33,394 …x40]), radius 20, equal segments, selected = banana + check.
+ */
 @Composable
 fun BananaSegmented(
     options: List<String>,
@@ -203,9 +216,9 @@ fun BananaSegmented(
     Row(
         modifier = modifier
             .height(IntrinsicSize.Min)
-            .defaultMinSize(minHeight = sizes.segmentedMinHeight)
             .clip(shape)
             .border(BananaTheme.borders.thin, BananaColors.Ink, shape)
+            .padding(BananaTheme.borders.thin)
             .selectableGroup(),
     ) {
         options.forEachIndexed { index, label ->
@@ -229,7 +242,17 @@ fun BananaSegmented(
                     .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(index) }),
             ) {
                 if (selected) BananaIcon(R.drawable.ic_check, tint = BananaColors.Ink, size = sizes.iconSegment)
-                Text(label, style = BananaTheme.type.segment, color = BananaColors.Ink)
+                // One line; shrinks only when it cannot fit (16 at font 1.3×: "✓ Endless" in a quarter).
+                BasicText(
+                    label,
+                    style = BananaTheme.type.segment.copy(color = BananaColors.Ink),
+                    maxLines = 1,
+                    softWrap = false,
+                    autoSize = TextAutoSize.StepBased(
+                        minFontSize = BananaTheme.type.recordsAxis.fontSize,
+                        maxFontSize = BananaTheme.type.segment.fontSize,
+                    ),
+                )
             }
         }
     }
