@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- P10: 16 Records. Exact copy from the spec. -->
+<resources>
+    <string name="records_title">Records</string>
+    <string name="records_best_per_mode">Best per mode</string>
+    <string name="records_mode_daily">Daily</string>
+    <!-- Daily best: boards cleared of the bunch, "5/5". -->
+    <string name="records_daily_best">%1$d/%2$d</string>
+    <string name="records_none">–</string>
+    <string name="records_games_played">Games played</string>
+    <string name="records_average">Average score</string>
+    <string name="records_average_value">%1$.1f</string>
+    <string name="records_beat_kiki">Times you beat Kiki</string>
+    <string name="records_streak">Daily streak</string>
+    <string name="records_streak_value">%1$d · best %2$d</string>
+    <string name="records_kiki_line">Kiki %1$d</string>
+    <!-- Histogram for TalkBack: "Score 6: 9 games". -->
+    <string name="records_cd_histogram">Scores of the last games, %1$s</string>
+</resources>

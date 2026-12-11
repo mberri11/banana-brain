@@ -23,4 +23,5 @@
     <color name="bb_disabled_border">#A08A6A</color>
     <color name="bb_switch_disabled_border">#B9A88A</color>
     <color name="bb_white">#FFFFFF</color>
+    <color name="bb_divider">#E3D6B4</color>
 </resources>

@@ -36,11 +36,6 @@
     <string name="btn_tap_3">Tap 3</string>
     <string name="btn_continue">Continue</string>
     <string name="btn_peel">Peel!</string>
-    <string name="btn_replay_tutorial">Replay tutorial</string>
-    <string name="btn_about">About Banana Brain</string>
-    <string name="btn_reset_progress">Reset progress</string>
-    <string name="btn_cancel">Cancel</string>
-    <string name="btn_reset">Reset</string>
 
     <!-- Navigation -->
     <string name="nav_play">Play</string>
@@ -53,7 +48,4 @@
     <string name="back_leave_app">leaves the app</string>
     <string name="back_to_01">→ 01</string>
     <string name="back_to_02a">→ 02a</string>
-    <string name="back_to_home">→ Home</string>
-    <string name="back_to_settings">→ 20a Settings</string>
-    <string name="back_close">closes it</string>
 </resources>

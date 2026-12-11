@@ -2,6 +2,30 @@ package com.simobr.bananabrain.core.designsystem.component
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animate
+import androidx.compose.foundation.gestures.DraggableState
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Velocity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -49,13 +73,24 @@ private fun rememberEntered(): MutableTransitionState<Boolean> =
 
 /**
  * 18 sheet over the screen below: ink 55 % scrim (tap = [onDismiss]), then the cream sheet from
- * [BananaTheme.sizes.peelsSheetTop] to the bottom, rising 300 ms emphasized decelerate.
+ * [BananaTheme.sizes.peelsSheetTop] to the bottom, rising 300 ms emphasized decelerate. A swipe
+ * down closes it too, as M3's ModalBottomSheet does: dragged past
+ * [BananaTheme.sizes.sheetDismissDrag] or flung faster than [BananaTheme.sizes.sheetDismissVelocity]
+ * per second it drops (200 ms) and calls [onDismiss]; otherwise it springs back. The sheet's own
+ * scrolling content hands it the pull once scrolled to the top (nested scroll).
  */
 @Composable
 fun OverlaySheet(onDismiss: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val motion = BananaTheme.motion
+    val sizes = BananaTheme.sizes
     val entered = rememberEntered()
     val noRipple = remember { MutableInteractionSource() }
+    val drag = rememberSheetDrag(
+        dismissPx = with(LocalDensity.current) { sizes.sheetDismissDrag.toPx() },
+        velocityPx = with(LocalDensity.current) { sizes.sheetDismissVelocity.toPx() },
+        dropMs = motion.sheetDrop,
+        onDismiss = onDismiss,
+    )
     Box(modifier.fillMaxSize()) {
         AnimatedVisibility(entered, enter = fadeIn(tween(motion.sheetScrim))) {
             Scrim(Modifier.clickable(interactionSource = noRipple, indication = null, onClick = onDismiss))
@@ -70,6 +105,15 @@ fun OverlaySheet(onDismiss: () -> Unit, modifier: Modifier = Modifier, content: 
             SheetSurface(
                 Modifier
                     .fillMaxSize()
+                    .testTag(OVERLAY_SHEET_TAG)
+                    .onSizeChanged { drag.heightPx = it.height.toFloat() }
+                    .offset { IntOffset(0, drag.offsetPx.roundToInt()) }
+                    .nestedScroll(drag.connection)
+                    .draggable(
+                        state = drag.draggable,
+                        orientation = Orientation.Vertical,
+                        onDragStopped = { velocity -> drag.settle(velocity) },
+                    )
                     .clickable(interactionSource = noRipple, indication = null) {},
                 content = content,
             )
@@ -77,13 +121,78 @@ fun OverlaySheet(onDismiss: () -> Unit, modifier: Modifier = Modifier, content: 
     }
 }
 
+/** Test tag of the [OverlaySheet] surface (swipe tests). */
+const val OVERLAY_SHEET_TAG = "overlay_sheet"
+
+/** The sheet's drag offset (0 = open, down is positive) and how a drag ends. */
+@Stable
+private class SheetDrag(
+    private val scope: CoroutineScope,
+    private val dismissPx: Float,
+    private val velocityPx: Float,
+    private val dropMs: Int,
+    private val onDismiss: () -> Unit,
+) {
+    var offsetPx by mutableFloatStateOf(0f)
+    var heightPx by mutableFloatStateOf(0f)
+    private var dismissed = false
+
+    val draggable = DraggableState { delta -> offsetPx = (offsetPx + delta).coerceAtLeast(0f) }
+
+    /** Content scrolled to its top hands the downward pull to the sheet; an upward pull first closes the gap. */
+    val connection = object : NestedScrollConnection {
+        override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+            if (available.y >= 0f || offsetPx <= 0f) return Offset.Zero
+            val used = maxOf(available.y, -offsetPx)
+            offsetPx += used
+            return Offset(0f, used)
+        }
+
+        override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+            if (source != NestedScrollSource.UserInput || available.y <= 0f) return Offset.Zero
+            offsetPx += available.y
+            return Offset(0f, available.y)
+        }
+
+        override suspend fun onPreFling(available: Velocity): Velocity {
+            if (offsetPx <= 0f) return Velocity.Zero
+            settle(available.y)
+            return available
+        }
+    }
+
+    fun settle(velocity: Float) {
+        if (dismissed) return
+        val close = offsetPx > dismissPx || velocity > velocityPx
+        if (close) dismissed = true
+        val target = if (close) maxOf(heightPx, offsetPx) else 0f
+        scope.launch {
+            animate(offsetPx, target, animationSpec = tween(dropMs)) { value, _ -> offsetPx = value }
+            if (close) onDismiss()
+        }
+    }
+}
+
+@Composable
+private fun rememberSheetDrag(dismissPx: Float, velocityPx: Float, dropMs: Int, onDismiss: () -> Unit): SheetDrag {
+    val scope = rememberCoroutineScope()
+    val dismiss by rememberUpdatedState(onDismiss)
+    return remember(dismissPx, velocityPx, dropMs) { SheetDrag(scope, dismissPx, velocityPx, dropMs) { dismiss() } }
+}
+
 /**
  * 19 / Closet dialog over the screen below: ink 55 % scrim (tap = [onDismiss]) and the cream card
- * [BananaTheme.sizes.unlockDialogTop] from the top (not centred, as the frames), 24 dp from each
+ * [top] from the top (19: [BananaTheme.sizes.unlockDialogTop]; not centred, as the frames), 24 dp from each
  * side; scale .9 → 1 + fade, 250 ms emphasized decelerate.
  */
 @Composable
-fun OverlayDialog(onDismiss: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun OverlayDialog(
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    top: Dp = BananaTheme.sizes.unlockDialogTop,
+    horizontalAlignment: Alignment.Horizontal = Alignment.CenterHorizontally,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val sizes = BananaTheme.sizes
     val motion = BananaTheme.motion
     val entered = rememberEntered()
@@ -96,7 +205,7 @@ fun OverlayDialog(onDismiss: () -> Unit, modifier: Modifier = Modifier, content:
             .clickable(interactionSource = noRipple, indication = null, onClick = onDismiss)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
             .verticalScroll(rememberScrollState())
-            .padding(start = sizes.dialogMarginH, end = sizes.dialogMarginH, top = sizes.unlockDialogTop),
+            .padding(start = sizes.dialogMarginH, end = sizes.dialogMarginH, top = top),
     ) {
         AnimatedVisibility(
             entered,
@@ -105,7 +214,7 @@ fun OverlayDialog(onDismiss: () -> Unit, modifier: Modifier = Modifier, content:
         ) {
             DialogSurface(Modifier.clickable(interactionSource = noRipple, indication = null) {}) {
                 Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                    horizontalAlignment = horizontalAlignment,
                     verticalArrangement = Arrangement.spacedBy(sizes.dialogGap),
                     modifier = Modifier
                         .fillMaxWidth()

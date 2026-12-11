@@ -42,6 +42,16 @@ class PlayUiMapperTest {
     }
 
     @Test
+    fun daily_hudIsToldOneLife_showsOneBanana_endlessThree() {
+        val daily = com.simobr.bananabrain.core.domain.run.RunReducer(rules) { error("no seed in the Daily") }
+            .startDaily("2026-12-07", kikiBeatenBefore = false).state.toPlayUi(rules, extras)
+        assertEquals(rules.dailyLivesPerBoard, daily.maxLives)
+        assertEquals(1, daily.maxLives)
+        assertEquals(1, daily.lives)
+        assertEquals(rules.lives, DesignBoard.memorize().toPlayUi(rules, extras).maxLives)
+    }
+
+    @Test
     fun memorize_belowN8_kikiIdle() {
         val ui = DesignBoard.memorize().copy(n = 7).toPlayUi(rules, extras)
         assertEquals(KikiPose.Idle, ui.kiki)

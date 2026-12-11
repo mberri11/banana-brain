@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- P10: 05a / 05b / 23c Home. Exact copy from the specs and captions. -->
+<resources>
+    <!-- Kiki's bubble (05b "Mood rule"). %1$d = Kiki's line (9). -->
+    <string name="home_bubble_first">Bet you can\'t reach %1$d.</string>
+    <!-- %1$s = the best as a word (home_number_words). -->
+    <string name="home_bubble_taunt">Nine is my number. Yours is %1$s.</string>
+    <string name="home_bubble_tied">Tied. For now.</string>
+    <string name="home_bubble_grumpy">Lucky. Do it again.</string>
+    <!-- Best below 9 as a word ("Yours is eight."). -->
+    <string-array name="home_number_words">
+        <item>zero</item>
+        <item>one</item>
+        <item>two</item>
+        <item>three</item>
+        <item>four</item>
+        <item>five</item>
+        <item>six</item>
+        <item>seven</item>
+        <item>eight</item>
+    </string-array>
+
+    <string name="home_your_best">Your best %1$s</string>
+    <string name="home_best_none">–</string>
+    <string name="home_kiki">Kiki %1$d</string>
+
+    <!-- Mode chips: "Blitz · 10" while locked; the Daily badge "New" at streak 0. -->
+    <string name="home_mode_locked">%1$s · %2$d</string>
+    <string name="home_daily_new">New</string>
+</resources>

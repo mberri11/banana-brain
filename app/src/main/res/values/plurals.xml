@@ -87,4 +87,38 @@
         <item quantity="one">You need %1$d more peel.</item>
         <item quantity="other">You need %1$d more peels.</item>
     </plurals>
+
+    <!-- 20b body: "23 peels" in "Your scores, 23 peels, outfits, …". -->
+    <plurals name="settings_reset_peels">
+        <item quantity="one">%1$d peel</item>
+        <item quantity="other">%1$d peels</item>
+    </plurals>
+
+    <!-- 20b body: "12-day" in "… and your 12-day streak …". -->
+    <plurals name="settings_reset_streak">
+        <item quantity="one">%1$d-day</item>
+        <item quantity="other">%1$d-day</item>
+    </plurals>
+
+    <!-- 05 Daily chip for TalkBack: "Daily Bunch, 4-day streak". -->
+    <plurals name="home_cd_daily_streak">
+        <item quantity="one">%1$s, %2$d-day streak</item>
+        <item quantity="other">%1$s, %2$d-day streak</item>
+    </plurals>
+
+    <!-- 16 histogram bar for TalkBack: "6: 9 games". -->
+    <plurals name="records_cd_bar">
+        <item quantity="one">%1$s: %2$d game</item>
+        <item quantity="other">%1$s: %2$d games</item>
+    </plurals>
+    <!-- 05: a locked mode chip, read aloud (%1$s = mode, %2$d = its unlock price). -->
+    <plurals name="home_cd_locked">
+        <item quantity="one">%1$s, locked. Unlock for %2$d peel.</item>
+        <item quantity="other">%1$s, locked. Unlock for %2$d peels.</item>
+    </plurals>
+    <!-- 16: the histogram card title. -->
+    <plurals name="records_last_scores">
+        <item quantity="one">Last %1$d score</item>
+        <item quantity="other">Last %1$d scores</item>
+    </plurals>
 </resources>

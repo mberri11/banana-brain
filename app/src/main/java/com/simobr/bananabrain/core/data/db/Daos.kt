@@ -75,4 +75,8 @@ interface DailyStateDao {
 
     @Query("SELECT * FROM daily_state ORDER BY dateIso")
     fun observeAll(): Flow<List<DailyStateEntity>>
+
+    /** Days whose board with n >= [kikiLine] was cleared (16 "Times you beat Kiki", Daily). */
+    @Query("SELECT COUNT(DISTINCT dateIso) FROM daily_board WHERE cleared = 1 AND n >= :kikiLine")
+    fun observeKikiDays(kikiLine: Int): Flow<Int>
 }

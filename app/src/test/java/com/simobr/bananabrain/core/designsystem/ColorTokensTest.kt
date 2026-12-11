@@ -39,6 +39,7 @@ class ColorTokensTest {
             "disabled border" to BananaColors.DisabledBorder,
             "switch disabled border" to BananaColors.SwitchDisabledBorder,
             "white" to BananaColors.White,
+            "divider" to BananaColors.Divider,
         )
         assertEquals(extra.keys, kotlin.keys)
         extra.forEach { (name, hex) ->

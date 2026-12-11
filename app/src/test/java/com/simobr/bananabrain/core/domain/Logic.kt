@@ -15,7 +15,6 @@ object Logic {
         startN = 4,
         lives = 3,
         nMax = 35,
-        kikiLine = 9,
         timerBaseMs = 2_000,
         timerPerNumberMs = 1_200,
         tickLastSeconds = 3,

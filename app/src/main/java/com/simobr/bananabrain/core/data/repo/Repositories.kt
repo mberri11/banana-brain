@@ -55,6 +55,9 @@ class DailyStateRepository @Inject constructor(db: BananaDatabase) {
     fun observeBoards(dateIso: String): Flow<List<DailyBoard>> = dao.observeBoards(dateIso).map { rows -> rows.map { it.toDomain() } }
 
     suspend fun save(state: DailyState) = dao.upsert(state.toEntity())
+
+    /** Days whose N ≥ [kikiLine] board was cleared. */
+    fun observeKikiDays(kikiLine: Int): Flow<Int> = dao.observeKikiDays(kikiLine)
 }
 
 @Singleton

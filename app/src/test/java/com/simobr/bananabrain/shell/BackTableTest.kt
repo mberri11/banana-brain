@@ -30,6 +30,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import com.simobr.bananabrain.feature.home.state.HomeNav
+import com.simobr.bananabrain.feature.home.state.HomeViewModel
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import kotlin.reflect.KClass
@@ -49,6 +51,7 @@ class BackTableTest {
     private var playEndless: (() -> Unit)? = null
     private var closetPeels: (() -> Unit)? = null
     private var unlockNav: ((ModeUnlockNav) -> Unit)? = null
+    private var homeNav: ((HomeNav) -> Unit)? = null
     private val scenes = mutableListOf<MusicScene>()
 
     @Before
@@ -99,6 +102,22 @@ class BackTableTest {
                             },
                             peels = { _ -> },
                             modeUnlock = { _, onNav -> unlockNav = onNav },
+                        ),
+                        // 05, 16, 20a, 20b, 21 and the licences need Hilt too.
+                        menu = MenuContent(
+                            home = { onNav, bottomBar, onShown ->
+                                LaunchedEffect(Unit) { onShown() }
+                                homeNav = onNav
+                                bottomBar()
+                            },
+                            records = { bottomBar, onShown ->
+                                LaunchedEffect(Unit) { onShown() }
+                                bottomBar()
+                            },
+                            settings = { _, onShown -> LaunchedEffect(Unit) { onShown() } },
+                            resetConfirm = { _, _ -> },
+                            about = { _, _, onShown -> LaunchedEffect(Unit) { onShown() } },
+                            licences = { _ -> },
                         ),
                     )
                 }
@@ -343,6 +362,42 @@ class BackTableTest {
         assertAt(Routes.Settings::class)
         back()
         assertAt(Routes.Home::class)
+    }
+
+    @Test
+    fun licences_backToAbout() {
+        open(Routes.Settings, Routes.About, Routes.Licences)
+        back()
+        assertAt(Routes.About::class)
+    }
+
+    @Test
+    fun modeUnlock19_unlocked_homeComesBackWithTheModeSelected() {
+        open(Routes.ModeUnlock(Mode.BLITZ))
+        rule.runOnUiThread { unlockNav!!(ModeUnlockNav.Unlocked(Mode.BLITZ)) }
+        rule.waitForIdle()
+        assertAt(Routes.Home::class)
+        assertEquals(Mode.BLITZ.name, nav.currentBackStackEntry!!.savedStateHandle.get<String>(HomeViewModel.KEY_SELECTED))
+    }
+
+    @Test
+    fun home_routes_playDailyUnlockPeelsSettings() {
+        rule.runOnUiThread { homeNav!!(HomeNav.Play(Mode.REVERSE)) }
+        rule.waitForIdle()
+        assertEquals(PlayRoute(Mode.REVERSE), nav.currentBackStackEntry!!.toRoute<PlayRoute>())
+        back()
+        for ((to, route) in listOf(
+            HomeNav.Daily to DailyIntroRoute::class,
+            HomeNav.Unlock(Mode.BLITZ) to Routes.ModeUnlock::class,
+            HomeNav.Peels to Routes.PeelsSheet::class,
+            HomeNav.Settings to Routes.Settings::class,
+        )) {
+            rule.runOnUiThread { nav.goHome() }
+            rule.waitForIdle()
+            rule.runOnUiThread { homeNav!!(to) }
+            rule.waitForIdle()
+            assertAt(route)
+        }
     }
 
     @Test

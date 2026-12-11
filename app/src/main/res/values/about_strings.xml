@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- P10: 21 About / privacy, and the licences list behind "Open-source licences". -->
+<resources>
+    <string name="about_title">About</string>
+    <!-- %1$s = versionName, %2$d = versionCode (BuildConfig). -->
+    <string name="about_tagline">Chimp Memory Test · version %1$s (%2$d)</string>
+    <string name="about_blurb">Inspired by a well-known lab study in which young chimpanzees recalled briefly shown numbers. Kiki is a cartoon, not a real chimp, and this game is not a scientific test.</string>
+    <string name="about_data_title">Your data</string>
+    <string name="about_data_body">Banana Brain works fully offline. Scores, peels and settings stay on this phone. The only network use is Google AdMob, which shows ads and may collect device data based on your consent choice.</string>
+    <string name="about_privacy_policy">Privacy policy</string>
+    <string name="about_opens_browser">Opens in your browser</string>
+    <string name="about_privacy_options">Privacy &amp; consent options</string>
+    <string name="about_licences">Open-source licences</string>
+    <string name="about_contact">Contact support</string>
+    <string name="about_opens_email">Opens your email app</string>
+
+    <!-- Hosted policy page (published before P14). -->
+    <string name="privacy_policy_url" translatable="false">https://simobr-studio.github.io/bananabrain/privacy/</string>
+    <!-- Simo gives the address before P14; ReleaseGateTest fails while any TODO_ value is here. -->
+    <string name="support_email" translatable="false">TODO_EMAIL</string>
+
+    <!-- Licences: the fonts that ship in the APK (design/fonts_licences). -->
+    <string name="licence_fredoka">Fredoka</string>
+    <string name="licence_fredoka_kind">SIL Open Font License 1.1</string>
+    <string name="licence_luckiest_guy">Luckiest Guy</string>
+    <string name="licence_luckiest_guy_kind">Apache License 2.0</string>
+</resources>

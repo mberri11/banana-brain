@@ -27,10 +27,14 @@ import com.simobr.bananabrain.core.designsystem.theme.BananaAlpha
 import com.simobr.bananabrain.core.designsystem.theme.BananaColors
 import com.simobr.bananabrain.core.designsystem.theme.BananaTheme
 
-/** Kiki's speech bubble: white, 3 dp ink border, radius 20, 600 17 centred, max 270 dp wide. */
+/**
+ * Kiki's speech bubble: white, 3 dp ink border, radius 20, 600 17 centred. CSS content-box: the
+ * text is at most 270 dp wide, inside 8 / 16 dp padding and the border (05a: one line, 289 wide).
+ */
 @Composable
 fun SpeechBubble(text: String, modifier: Modifier = Modifier) {
     val sizes = BananaTheme.sizes
+    val border = BananaTheme.borders.thick
     val shape = rounded(BananaTheme.radii.card)
     Text(
         text = text,
@@ -38,10 +42,10 @@ fun SpeechBubble(text: String, modifier: Modifier = Modifier) {
         color = BananaColors.Ink,
         textAlign = TextAlign.Center,
         modifier = modifier
-            .widthIn(max = sizes.bubbleMaxWidth)
             .background(BananaColors.White, shape)
-            .border(BananaTheme.borders.thick, BananaColors.Ink, shape)
-            .padding(horizontal = sizes.bubblePaddingH, vertical = sizes.bubblePaddingV),
+            .border(border, BananaColors.Ink, shape)
+            .padding(horizontal = sizes.bubblePaddingH + border, vertical = sizes.bubblePaddingV + border)
+            .widthIn(max = sizes.bubbleMaxWidth),
     )
 }
 

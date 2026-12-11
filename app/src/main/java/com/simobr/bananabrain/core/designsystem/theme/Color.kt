@@ -52,6 +52,8 @@ object BananaColors {
     val SwitchDisabledBorder = Color(0xFFB9A88A)
     /** white: secondary button, speech bubble, outfit card, number sticker */
     val White = Color(0xFFFFFFFF)
+    /** divider: Settings divider above Reset progress (20a) */
+    val Divider = Color(0xFFE3D6B4)
 
     /** Palette by its design/tokens.json name, for the token test. */
     val palette: Map<String, Color> = linkedMapOf(
