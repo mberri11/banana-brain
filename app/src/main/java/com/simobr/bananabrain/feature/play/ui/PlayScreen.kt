@@ -192,31 +192,35 @@ private fun BoardScreen(
                 state.levelClear?.let { clear ->
                     LevelClearBanner(
                         title = pluralStringResource(R.plurals.play_cleared, clear.n, clear.n),
-                        next = if (clear.nextIsKikisNumber) {
-                            stringResource(R.string.play_next_kiki, clear.next)
-                        } else {
-                            stringResource(R.string.play_next, clear.next)
+                        next = when {
+                            clear.next == null -> null
+                            clear.nextIsKikisNumber -> stringResource(R.string.play_next_kiki, clear.next)
+                            else -> stringResource(R.string.play_next, clear.next)
                         },
                     )
                 }
             }
             val paused = state.leave != null
-            PowerUpBar(
-                title = stringResource(R.string.play_steal),
-                cost = state.stealCost,
-                state = state.stealBar,
-                usedLabel = stringResource(R.string.play_steal_used),
-                onClick = { if (!paused) actions.onStealBar() },
-                // 23d: the paused board has no power-up bar (spec); its space stays, so nothing moves.
-                modifier = Modifier
-                    .padding(
-                        start = sizes.powerUpPaddingH,
-                        end = sizes.powerUpPaddingH,
-                        top = sizes.playFieldToPowerUp,
-                    )
-                    .graphicsLayer { alpha = if (paused) HIDDEN else SHOWN }
-                    .then(if (paused) Modifier.clearAndSetSemantics {} else Modifier),
-            )
+            // Daily Bunch: no power-ups, so no bar (the board takes the room).
+            val stealBar = state.stealBar
+            if (stealBar != null) {
+                PowerUpBar(
+                    title = stringResource(R.string.play_steal),
+                    cost = state.stealCost,
+                    state = stealBar,
+                    usedLabel = stringResource(R.string.play_steal_used),
+                    onClick = { if (!paused) actions.onStealBar() },
+                    // 23d: the paused board has no power-up bar (spec); its space stays, so nothing moves.
+                    modifier = Modifier
+                        .padding(
+                            start = sizes.powerUpPaddingH,
+                            end = sizes.powerUpPaddingH,
+                            top = sizes.playFieldToPowerUp,
+                        )
+                        .graphicsLayer { alpha = if (paused) HIDDEN else SHOWN }
+                        .then(if (paused) Modifier.clearAndSetSemantics {} else Modifier),
+                )
+            }
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars.union(WindowInsets(bottom = spacing.safeBottom))))
         }
 
@@ -406,9 +410,17 @@ private fun LeaveRunDialog(leave: LeaveUi, actions: PlayActions) {
                     .fillMaxWidth()
                     .padding(sizes.dialogPadding + BananaTheme.borders.thick),
             ) {
-                Text(stringResource(R.string.play_leave_title), style = type.dialogTitle, color = BananaColors.Ink)
                 Text(
-                    stringResource(R.string.play_leave_body, leave.level, leave.score),
+                    stringResource(if (leave.daily) R.string.daily_leave_title else R.string.play_leave_title),
+                    style = type.dialogTitle,
+                    color = BananaColors.Ink,
+                )
+                Text(
+                    if (leave.daily) {
+                        stringResource(R.string.daily_leave_body)
+                    } else {
+                        stringResource(R.string.play_leave_body, leave.level, leave.score)
+                    },
                     style = type.dialogBody,
                     color = BananaColors.Ink,
                 )

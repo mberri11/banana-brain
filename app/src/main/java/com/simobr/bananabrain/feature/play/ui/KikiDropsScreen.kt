@@ -28,19 +28,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -58,8 +51,8 @@ import com.simobr.bananabrain.core.designsystem.component.VsNumbers
 import com.simobr.bananabrain.core.designsystem.theme.BananaColors
 import com.simobr.bananabrain.core.designsystem.theme.BananaMotion
 import com.simobr.bananabrain.core.designsystem.theme.BananaTheme
-import com.simobr.bananabrain.core.share.OffscreenCapture
 import com.simobr.bananabrain.core.share.ShareCardExport
+import com.simobr.bananabrain.core.share.rememberShareImage
 import com.simobr.bananabrain.feature.play.state.KikiDropsUi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -210,31 +203,14 @@ fun KikiDropsScreen(
     }
 }
 
-/**
- * The 13a card for this win, drawn off-screen into a graphics layer when Share is tapped, saved
- * as a PNG in cacheDir/share/ and handed to the Android Sharesheet with its text.
- */
+/** The 13a card for this win, shared through the 13a / 13b pipeline ([rememberShareImage]). */
 @Composable
 private fun rememberShareCard(state: KikiDropsUi, outfit: KikiOutfit): () -> Unit {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val layer = rememberGraphicsLayer()
-    var capturing by remember { mutableStateOf(false) }
     val text = shareCardText(state)
-    val message = stringResource(R.string.share_card_text, state.you, state.kiki)
-    if (capturing) OffscreenCapture(layer) { ShareCard(text, outfit) }
-    LaunchedEffect(capturing) {
-        if (!capturing) return@LaunchedEffect
-        withFrameNanos { } // the card is recorded in this frame's draw pass
-        withFrameNanos { }
-        val image = layer.toImageBitmap()
-        scope.launch {
-            val uri = ShareCardExport.save(context, image, ShareCardExport.fileName(state.mode.key, state.date))
-            context.startActivity(ShareCardExport.chooser(uri, message))
-        }
-        capturing = false
-    }
-    return { capturing = true }
+    return rememberShareImage(
+        fileName = ShareCardExport.fileName(state.mode.key, state.date),
+        message = stringResource(R.string.share_card_text, state.you, state.kiki),
+    ) { ShareCard(text, outfit) }
 }
 
 /** The 13a words for this win: "I beat Kiki", "10 vs 9", "Endless · 29 Nov 2026", the footer. */

@@ -52,19 +52,19 @@ fun RunState.toPlayUi(rules: RunRules, extras: PlayExtras, stealRevealedHere: Bo
     // The banana that drops is the one just lost (index = lives left); "−1" shows under the last slot.
     lostLife = if (phase == Phase.FAIL_REVEAL && !paused) lives.coerceIn(0, rules.lives - 1) else null,
     levelClear = if (phase == Phase.LEVEL_CLEAR) {
-        val next = minOf(n + 1, rules.nMax)
+        val next = nextN(rules)
         LevelClearUi(n = n, next = next, nextIsKikisNumber = next == rules.kikiLine)
     } else {
         null
     },
-    stealBar = stealBar(extras),
+    stealBar = if (daily != null) null else stealBar(extras),
     stealCost = extras.stealCost,
     stealSheet = if (stealSheetOpen) {
         StealSheetUi(extras.stealCost, extras.balance, extras.ad, (rules.stealRevealMs / MS_PER_TENTH).toInt())
     } else {
         null
     },
-    leave = if (paused) LeaveUi(level = n, score = score) else null,
+    leave = if (paused) LeaveUi(level = n, score = score, daily = daily != null) else null,
     colourBlind = extras.colourBlind,
     inputEnabled = !paused && !stealSheetOpen && !stealRevealing &&
         (phase == Phase.MEMORIZE || phase == Phase.RECALL),
@@ -77,11 +77,19 @@ fun RunState.toPlayUi(rules: RunRules, extras: PlayExtras, stealRevealedHere: Bo
     kikiChewing = phase == Phase.RECALL && !paused && !stealSheetOpen && !stealRevealing,
     gameOver = if (phase == Phase.GAME_OVER) gameOverUi(rules, extras) else null,
     kikiDrops = if (phase == Phase.KIKI_DROPS) {
-        KikiDropsUi(mode, you = minOf(n + 1, rules.nMax), kiki = rules.kikiLine, reward = extras.economy.beatKiki, date = extras.today)
+        // The Daily's 12 and card carry the bunch's own date (it keeps it across midnight).
+        val date = daily?.let { LocalDate.parse(it.dateIso) } ?: extras.today
+        KikiDropsUi(mode, you = minOf(n + 1, rules.nMax), kiki = rules.kikiLine, reward = extras.economy.beatKiki, date = date)
     } else {
         null
     },
 )
+
+/** N after this level: N + 1 up to the cap; in the Daily the next board's N, none after the last. */
+private fun RunState.nextN(rules: RunRules): Int? {
+    val d = daily ?: return minOf(n + 1, rules.nMax)
+    return d.boards.getOrNull(d.index + 1)?.size
+}
 
 /** 11a / 11b: score = highest N cleared; Second chance once per run, 3 peels or a rewarded ad. */
 private fun RunState.gameOverUi(rules: RunRules, extras: PlayExtras) = GameOverUi(
@@ -112,7 +120,7 @@ fun RunState.tileState(number: Int): TileState {
             else -> TileState.Hidden
         }
         Phase.LEVEL_CLEAR, Phase.KIKI_DROPS -> TileState.Peeled
-        Phase.FAIL_REVEAL, Phase.GAME_OVER -> when {
+        Phase.FAIL_REVEAL, Phase.GAME_OVER, Phase.BUNCH_DONE -> when {
             isPeeled -> TileState.Peeled
             number == wrongTile -> TileState.Wrong
             else -> TileState.Missed
@@ -124,6 +132,7 @@ fun RunState.tileState(number: Int): TileState {
 fun RunState.kikiPose(rules: RunRules): KikiPose = when (phase) {
     Phase.RECALL -> KikiPose.Eating
     Phase.FAIL_REVEAL, Phase.GAME_OVER -> KikiPose.Laughing
+    Phase.BUNCH_DONE -> KikiPose.Clapping
     Phase.KIKI_DROPS -> KikiPose.Shocked
     Phase.MEMORIZE, Phase.LEVEL_CLEAR -> if (n >= rules.nervousFromN) KikiPose.Nervous else KikiPose.Idle
 }

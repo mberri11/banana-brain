@@ -12,6 +12,7 @@ import com.simobr.bananabrain.core.audio.MusicScene
 import com.simobr.bananabrain.core.audio.PlaySounds
 import com.simobr.bananabrain.core.audio.Sfx
 import com.simobr.bananabrain.core.audio.Stings
+import com.simobr.bananabrain.core.data.repo.DailyRecorder
 import com.simobr.bananabrain.core.data.repo.LedgerRepository
 import com.simobr.bananabrain.core.data.repo.RunRecorder
 import com.simobr.bananabrain.core.data.repo.RunResultRepository
@@ -50,6 +51,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.time.Clock
 import com.simobr.bananabrain.core.haptics.HapticKind as DeviceHaptic
@@ -57,10 +60,18 @@ import com.simobr.bananabrain.core.haptics.HapticKind as DeviceHaptic
 /** Where the play screen goes next (11 and 12 are drawn by the play screen itself). */
 sealed interface PlayExit {
     data object Home : PlayExit
+
+    /** The Daily Bunch of [dateIso] is over: 15. */
+    data class DailyResult(val dateIso: String) : PlayExit
+
+    /** The Daily of [dateIso] was played already (or the app was killed mid-bunch and came back here): 23b, never a replay. */
+    data class DailyDone(val dateIso: String) : PlayExit
 }
 
 /**
- * One run of Endless, Blitz or Reverse, driven by the P03 [RunReducer]. Time enters only through
+ * One run of Endless, Blitz or Reverse, or one Daily Bunch, driven by the P03 [RunReducer].
+ * Daily: the date's row is written before the first board ([DailyRecorder.start]), each board
+ * as it ends, one transaction each; a date with a row never plays again. Time enters only through
  * [onFrame] (frame time from the screen, never wall-clock). Every effect of a reducer step is
  * turned into its sound + haptic here, in one place, from that same step.
  */
@@ -75,6 +86,7 @@ class PlayViewModel @AssistedInject constructor(
     private val feedback: Feedback,
     private val clock: Clock,
     private val recorder: RunRecorder,
+    private val dailyRecorder: DailyRecorder,
     private val interstitial: InterstitialCheck,
     private val rewarded: RewardedAds,
 ) : ViewModel() {
@@ -120,11 +132,14 @@ class PlayViewModel @AssistedInject constructor(
     /** The 11 / 12 sound timeline (sting, thud, fanfare, haptics); cancelled when the screen is left. */
     private var timeline: Job? = null
 
+    /** Daily board writes, in play order; 15 opens only once every one of them is in. */
+    private val dailyWrites = Mutex()
+
     init {
         start()
         viewModelScope.launch {
             combine(ledger.balance, settings.settings, unlocks.unlocks, rewarded.offer) { peels, s, u, ad ->
-                PlayExtras(peels, rules.economy, s.colourBlindAssist, kikiOutfit(u.equippedOutfit), ad.toUi(), clock.localDate())
+                PlayExtras(peels, rules.economy, s.colourBlindAssist, KikiOutfit.fromContentId(u.equippedOutfit), ad.toUi(), clock.localDate())
             }.collect { e ->
                 extras.value = e
                 publish()
@@ -134,6 +149,7 @@ class PlayViewModel @AssistedInject constructor(
 
     /** START: N = 4 (or the debug N), 3 lives; best and "Kiki beaten in this mode" read fresh. */
     private fun start() {
+        if (args.mode == Mode.DAILY) return startDaily()
         viewModelScope.launch {
             val previousBest = runs.best(args.mode)
             val beaten = recorder.kikiBeaten(args.mode)
@@ -142,6 +158,24 @@ class PlayViewModel @AssistedInject constructor(
             pendingNanos = 0L
             busy = false
             apply(reducer.start(args.mode, previousBest, beaten, startN), before = null)
+            feedback.setMusicScene(MusicScene.BOARD)
+        }
+    }
+
+    /**
+     * The Daily of [PlayRoute.dateIso] (today when absent): its row first, then board 1. A date
+     * with a row was played: 23b. So is a bunch killed mid-way and rebuilt here by the system.
+     */
+    private fun startDaily() {
+        viewModelScope.launch {
+            val dateIso = args.dateIso ?: clock.localDateIso()
+            if (!dailyRecorder.start(dateIso)) {
+                exits.trySend(PlayExit.DailyDone(dateIso))
+                return@launch
+            }
+            val beaten = recorder.kikiBeaten(Mode.DAILY)
+            pendingNanos = 0L
+            apply(reducer.startDaily(dateIso, beaten), before = null)
             feedback.setMusicScene(MusicScene.BOARD)
         }
     }
@@ -232,7 +266,8 @@ class PlayViewModel @AssistedInject constructor(
         if (run.value?.phase != Phase.KIKI_DROPS) return
         stopTimeline()
         dispatch(RunEvent.KeepGoing)
-        feedback.setMusicScene(MusicScene.BOARD)
+        // Daily: 12 followed board 5, so 15 comes next (it sets its own music).
+        if (run.value?.phase != Phase.BUNCH_DONE) feedback.setMusicScene(MusicScene.BOARD)
     }
 
     /**
@@ -246,7 +281,7 @@ class PlayViewModel @AssistedInject constructor(
             s.phase == Phase.KIKI_DROPS -> onKeepGoing() // LOGIC Back: 12 = Keep going
             s.paused -> dispatch(RunEvent.Resume)
             s.stealSheetOpen -> dispatch(RunEvent.CloseSteal)
-            s.phase == Phase.LEVEL_CLEAR || s.phase == Phase.FAIL_REVEAL -> Unit
+            s.phase == Phase.LEVEL_CLEAR || s.phase == Phase.FAIL_REVEAL || s.phase == Phase.BUNCH_DONE -> Unit
             reducer.nothingToLose(s) -> onLeave()
             else -> dispatch(RunEvent.Pause)
         }
@@ -317,7 +352,14 @@ class PlayViewModel @AssistedInject constructor(
     private fun effect(e: RunEffect, before: RunState?, after: RunState) {
         when (e) {
             is RunEffect.BoardDealt -> {
-                if (BuildConfig.DEBUG) Log.d(TAG, "board ${after.mode} n=${after.n} seed=${e.seed}")
+                if (BuildConfig.DEBUG) {
+                    val daily = after.daily
+                    if (daily != null) {
+                        Log.d(TAG, "daily ${daily.dateIso} board ${daily.index + 1} n=${after.n} slots=${after.board.map { it.slot }}")
+                    } else {
+                        Log.d(TAG, "board ${after.mode} n=${after.n} seed=${e.seed}")
+                    }
+                }
                 feedback.event(sound = Sfx.DEAL)
             }
             is RunEffect.Peeled -> feedback.event(
@@ -345,6 +387,16 @@ class PlayViewModel @AssistedInject constructor(
             RunEffect.GameOver -> gameOverTimeline(after.isNewBest)
             // Written by endRun(), with the interstitial check that follows them.
             is RunEffect.RunEnded, is RunEffect.InterstitialCheck -> Unit
+            // One transaction per board, in order; not cancelled if the screen goes away meanwhile.
+            is RunEffect.DailyBoardPlayed -> viewModelScope.launch {
+                withContext(NonCancellable) { dailyWrites.withLock { dailyRecorder.saveBoard(e.dateIso, e.board) } }
+            }
+            is RunEffect.BunchDone -> viewModelScope.launch {
+                dailyWrites.withLock { } // every board saved first: 15 reads them
+                exits.trySend(PlayExit.DailyResult(e.dateIso))
+            }
+            // Its boards are saved as they end; endRun() goes Home.
+            is RunEffect.DailyLeft -> Unit
         }
     }
 
@@ -432,12 +484,6 @@ class PlayViewModel @AssistedInject constructor(
         private fun RewardedOffer.toUi(): AdOfferUi = when (this) {
             is RewardedOffer.Ready -> AdOfferUi.Available(usedToday, perDay)
             RewardedOffer.NoAd -> AdOfferUi.Unavailable
-        }
-
-        /** Content outfit id ("party_hat") → Kiki look; "default" and unknown ids → no outfit. */
-        fun kikiOutfit(id: String?): KikiOutfit {
-            val name = id?.split('_')?.joinToString("") { part -> part.replaceFirstChar { it.uppercase() } }
-            return KikiOutfit.entries.firstOrNull { it.name == name } ?: KikiOutfit.None
         }
     }
 }
