@@ -32,6 +32,7 @@ fun BananaContent.toGameRules(): GameRules {
             levelClearMs = LogicOnly.LEVEL_CLEAR_MS,
             failRevealMs = LogicOnly.FAIL_REVEAL_MS,
             dailyBoards = requireNotNull(mode(Mode.DAILY).boards) { "DAILY.boards" },
+            dailyLivesPerBoard = requireNotNull(mode(Mode.DAILY).livesPerBoard) { "DAILY.livesPerBoard" },
             pinkBelowFraction = timer.pinkBelowFraction,
             nervousFromN = nervousFromN,
             touchDp = grid.touchDp,

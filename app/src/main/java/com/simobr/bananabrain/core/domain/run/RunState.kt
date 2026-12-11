@@ -1,11 +1,15 @@
 package com.simobr.bananabrain.core.domain.run
 
 import com.simobr.bananabrain.core.domain.board.Tile
+import com.simobr.bananabrain.core.domain.daily.DailyBoard
 import com.simobr.bananabrain.core.domain.model.Mode
 import com.simobr.bananabrain.core.domain.model.RunResult
 
-/** States of the LOGIC state machine. PAUSED (23d) is the [RunState.paused] overlay on any of them. */
-enum class Phase { MEMORIZE, RECALL, LEVEL_CLEAR, KIKI_DROPS, FAIL_REVEAL, GAME_OVER }
+/**
+ * States of the LOGIC state machine. PAUSED (23d) is the [RunState.paused] overlay on any of them.
+ * [BUNCH_DONE]: the Daily Bunch's 5th board is over (then 15); a Daily never reaches GAME_OVER.
+ */
+enum class Phase { MEMORIZE, RECALL, LEVEL_CLEAR, KIKI_DROPS, FAIL_REVEAL, GAME_OVER, BUNCH_DONE }
 
 enum class FailCause { WRONG_TAP, TIME_UP }
 
@@ -51,11 +55,26 @@ data class RunState(
     val durationMs: Long,
     /** Set once the run was saved or left; every later event is ignored. */
     val ended: Boolean,
+    /** The Daily Bunch in progress; null in Endless, Blitz and Reverse. */
+    val daily: DailyRun? = null,
 ) {
     val stealRevealing: Boolean get() = stealRevealLeftMs > 0
 
     /** New personal best in this mode (11b, +1 new_best): the run's score beats the best before it. */
     val isNewBest: Boolean get() = score > previousBest
+}
+
+/**
+ * A Daily Bunch in progress: the date it started on (it keeps it across midnight), the five
+ * boards dealt from that date's seed, the board being played and the boards played so far.
+ */
+data class DailyRun(
+    val dateIso: String,
+    val boards: List<List<Tile>>,
+    val index: Int,
+    val played: List<DailyBoard>,
+) {
+    val isLastBoard: Boolean get() = index == boards.lastIndex
 }
 
 /**
@@ -118,4 +137,16 @@ sealed interface RunEffect {
 
     /** Counts as a game over for the interstitial counter, then runs the interstitial check. */
     data class InterstitialCheck(val mode: Mode) : RunEffect
+
+    /**
+     * Daily: a board is over (cleared, or missed by a wrong tap / time 0). Saved at once, in its
+     * own transaction, with the DailyState it leads to (and +3 daily_complete after the 5th).
+     */
+    data class DailyBoardPlayed(val dateIso: String, val board: DailyBoard) : RunEffect
+
+    /** Daily: all boards played (after 12 when board 5 beat Kiki for the first time). Then 15. */
+    data class BunchDone(val dateIso: String) : RunEffect
+
+    /** Daily: "Leave" on the leave dialog. Every board played is already saved; nothing else to write. */
+    data class DailyLeft(val dateIso: String) : RunEffect
 }

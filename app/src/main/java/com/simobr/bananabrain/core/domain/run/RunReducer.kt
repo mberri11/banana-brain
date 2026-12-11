@@ -1,6 +1,9 @@
 package com.simobr.bananabrain.core.domain.run
 
 import com.simobr.bananabrain.core.domain.board.Boards
+import com.simobr.bananabrain.core.domain.board.Tile
+import com.simobr.bananabrain.core.domain.daily.DailyBoard
+import com.simobr.bananabrain.core.domain.rng.fnv1a64
 import com.simobr.bananabrain.core.domain.model.Mode
 import com.simobr.bananabrain.core.domain.model.RunResult
 import com.simobr.bananabrain.core.domain.rules.RunRules
@@ -8,9 +11,9 @@ import com.simobr.bananabrain.core.domain.run.RunEffect.BoardDealt
 import com.simobr.bananabrain.core.domain.run.RunEffect.Haptic
 
 /**
- * The Endless state machine of docs/LOGIC.md (Blitz and Reverse share it). Pure: the next state
- * depends only on the state, the event, the rules and the seeds handed out by [seeds].
- * Time enters only through [RunEvent.Tick].
+ * The Endless state machine of docs/LOGIC.md (Blitz and Reverse share it), and the Daily Bunch
+ * on the same states ([startDaily]). Pure: the next state depends only on the state, the event,
+ * the rules and the seeds handed out by [seeds]. Time enters only through [RunEvent.Tick].
  */
 class RunReducer(private val rules: RunRules, private val seeds: SeedSource) {
 
@@ -22,11 +25,28 @@ class RunReducer(private val rules: RunRules, private val seeds: SeedSource) {
     ): RunStep {
         require(mode != Mode.DAILY) { "Daily Bunch is not an Endless-style run" }
         require(startN in 1..rules.nMax) { "startN must be 1..${rules.nMax}, was $startN" }
-        val blank = RunState(
+        return deal(blank(mode, startN, rules.lives, previousBest, kikiBeatenBefore, daily = null), startN)
+    }
+
+    /**
+     * Daily Bunch of [dateIso] (LOGIC "DAILY BUNCH"): the boards N = 5, 6, 7, 8, 9 from one
+     * SplitMix64(fnv1a64(dateIso)), 1 life per board, no power-ups, no second chance. A failed
+     * board is missed and the next one starts; all 5 are always played. MEMORIZE / RECALL / timer
+     * as Endless. [kikiBeatenBefore]: beat_kiki_daily is in the ledger (12 never shows again).
+     */
+    fun startDaily(dateIso: String, kikiBeatenBefore: Boolean): RunStep {
+        val boards = Boards.daily(dateIso, rules.dailyBoards)
+        val daily = DailyRun(dateIso = dateIso, boards = boards, index = 0, played = emptyList())
+        val first = boards.first().size
+        return dealDaily(blank(Mode.DAILY, first, rules.dailyLivesPerBoard, 0, kikiBeatenBefore, daily), 0)
+    }
+
+    private fun blank(mode: Mode, n: Int, lives: Int, previousBest: Int, kikiBeatenBefore: Boolean, daily: DailyRun?) =
+        RunState(
             mode = mode,
             phase = Phase.MEMORIZE,
-            n = startN,
-            lives = rules.lives,
+            n = n,
+            lives = lives,
             score = 0,
             previousBest = previousBest,
             kikiBeatenBefore = kikiBeatenBefore,
@@ -47,13 +67,15 @@ class RunReducer(private val rules: RunRules, private val seeds: SeedSource) {
             wrongTile = null,
             durationMs = 0L,
             ended = false,
+            daily = daily,
         )
-        return deal(blank, startN)
-    }
 
-    /** True on the first board's MEMORIZE of a fresh run: Back leaves without the 23d dialog. */
+    /**
+     * True on the first board's MEMORIZE of a fresh run: Back leaves without the 23d dialog.
+     * Never in the Daily: it counts as played from its start (LOGIC Back "confirm leave").
+     */
     fun nothingToLose(s: RunState): Boolean =
-        s.phase == Phase.MEMORIZE && s.score == 0 && s.lives == rules.lives && !s.secondChanceUsed
+        s.daily == null && s.phase == Phase.MEMORIZE && s.score == 0 && s.lives == rules.lives && !s.secondChanceUsed
 
     fun reduce(s: RunState, event: RunEvent): RunStep {
         if (s.ended) return RunStep(s)
@@ -65,7 +87,7 @@ class RunReducer(private val rules: RunRules, private val seeds: SeedSource) {
             RunEvent.CloseSteal -> if (s.stealSheetOpen) RunStep(s.copy(stealSheetOpen = false)) else RunStep(s)
             RunEvent.UseSteal -> useSteal(s)
             RunEvent.SecondChance -> secondChance(s)
-            RunEvent.KeepGoing -> if (s.phase == Phase.KIKI_DROPS) nextLevel(s) else RunStep(s)
+            RunEvent.KeepGoing -> if (s.phase == Phase.KIKI_DROPS) afterKikiDrops(s) else RunStep(s)
             // 12 runs no timer: nothing to pause (its Back is Keep going).
             RunEvent.Pause -> if (s.phase in IN_RUN && s.phase != Phase.KIKI_DROPS && !s.paused) RunStep(s.copy(paused = true)) else RunStep(s)
             RunEvent.Resume -> if (s.paused) RunStep(s.copy(paused = false)) else RunStep(s)
@@ -104,14 +126,25 @@ class RunReducer(private val rules: RunRules, private val seeds: SeedSource) {
             score = maxOf(s.score, s.n),
             phaseElapsedMs = 0L,
         )
-        return RunStep(cleared, effects + RunEffect.LevelCleared(s.n))
+        val played = boardPlayed(cleared, cleared = true)
+        return RunStep(played.state, effects + RunEffect.LevelCleared(s.n) + played.effects)
+    }
+
+    /** Daily: the board just ended joins the played list and is saved (one effect per board). */
+    private fun boardPlayed(s: RunState, cleared: Boolean): RunStep {
+        val d = s.daily ?: return RunStep(s)
+        val board = DailyBoard(index = d.index, n = s.n, cleared = cleared, ms = s.timerTotalMs - s.timerLeftMs)
+        return RunStep(
+            s.copy(daily = d.copy(played = d.played + board)),
+            listOf(RunEffect.DailyBoardPlayed(d.dateIso, board)),
+        )
     }
 
     // ---- time -------------------------------------------------------------------------------
 
     private fun tick(s: RunState, deltaMs: Long): RunStep {
         if (deltaMs <= 0L) return RunStep(s)
-        val counting = s.phase != Phase.GAME_OVER && s.phase != Phase.KIKI_DROPS
+        val counting = s.phase != Phase.GAME_OVER && s.phase != Phase.KIKI_DROPS && s.phase != Phase.BUNCH_DONE
         return advance(if (counting) s.copy(durationMs = s.durationMs + deltaMs) else s, deltaMs)
     }
 
@@ -126,7 +159,7 @@ class RunReducer(private val rules: RunRules, private val seeds: SeedSource) {
             Phase.RECALL -> recallTick(s, deltaMs)
             Phase.LEVEL_CLEAR -> timed(s, deltaMs, rules.levelClearMs, ::afterLevelClear)
             Phase.FAIL_REVEAL -> timed(s, deltaMs, rules.failRevealMs, ::afterFailReveal)
-            Phase.KIKI_DROPS, Phase.GAME_OVER -> RunStep(s)
+            Phase.KIKI_DROPS, Phase.GAME_OVER, Phase.BUNCH_DONE -> RunStep(s)
         }
     }
 
@@ -186,10 +219,15 @@ class RunReducer(private val rules: RunRules, private val seeds: SeedSource) {
             stealRevealLeftMs = 0L,
         )
         val first = if (cause == FailCause.WRONG_TAP) RunEffect.Splat(wrongTile!!) else RunEffect.TimeUp
-        return RunStep(failed, listOf(first, Haptic(HapticKind.HEAVY), RunEffect.LifeLost))
+        val played = boardPlayed(failed, cleared = false)
+        return RunStep(played.state, listOf(first, Haptic(HapticKind.HEAVY), RunEffect.LifeLost) + played.effects)
     }
 
     private fun afterFailReveal(s: RunState): RunStep {
+        if (s.daily != null) { // missed: Kiki laughs, the next board starts (or the bunch is done)
+            val next = nextDailyBoard(s)
+            return RunStep(next.state, listOf(RunEffect.KikiLaughs) + next.effects)
+        }
         if (s.lives > 0) { // SAME N, new layout
             val dealt = deal(s, s.n)
             return RunStep(dealt.state, listOf(RunEffect.KikiLaughs) + dealt.effects)
@@ -207,8 +245,35 @@ class RunReducer(private val rules: RunRules, private val seeds: SeedSource) {
                 listOf(RunEffect.KikiDrops(s.mode), Haptic(HapticKind.HEAVY)),
             )
         }
-        val next = nextLevel(s)
+        if (s.daily?.isLastBoard == true) return bunchDone(s) // no next board: no double tick
+        val next = if (s.daily != null) nextDailyBoard(s) else nextLevel(s)
         return RunStep(next.state, listOf(Haptic(HapticKind.DOUBLE_TICK)) + next.effects)
+    }
+
+    /** 12 "Keep going": Endless-style runs go on at N = 10; the Daily's 12 follows board 5, then 15. */
+    private fun afterKikiDrops(s: RunState): RunStep = if (s.daily != null) nextDailyBoard(s) else nextLevel(s)
+
+    /** Daily: the next board of the date (1 life again), or BUNCH_DONE after the 5th. */
+    private fun nextDailyBoard(s: RunState): RunStep {
+        val d = s.daily ?: return RunStep(s)
+        return if (d.isLastBoard) bunchDone(s) else dealDaily(s, d.index + 1)
+    }
+
+    private fun bunchDone(s: RunState): RunStep {
+        val d = s.daily ?: return RunStep(s)
+        return RunStep(
+            s.copy(phase = Phase.BUNCH_DONE, phaseElapsedMs = 0L, ended = true),
+            listOf(RunEffect.BunchDone(d.dateIso)),
+        )
+    }
+
+    private fun dealDaily(s: RunState, index: Int): RunStep {
+        val d = requireNotNull(s.daily)
+        val board: List<Tile> = d.boards[index]
+        // A deal identity, not an RNG seed: every board of the date comes from one SplitMix64.
+        val seed = fnv1a64(d.dateIso) + index
+        val dealt = fresh(s, board.size, seed, board).copy(lives = rules.dailyLivesPerBoard, daily = d.copy(index = index))
+        return RunStep(dealt, listOf(BoardDealt(seed)))
     }
 
     /** N + 1 (clearing the cap replays the cap), new layout, Steal his banana resets. */
@@ -217,11 +282,16 @@ class RunReducer(private val rules: RunRules, private val seeds: SeedSource) {
 
     private fun deal(s: RunState, n: Int): RunStep {
         val seed = seeds.nextSeed()
-        val dealt = s.copy(
+        return RunStep(fresh(s, n, seed, Boards.seeded(seed, n)), listOf(BoardDealt(seed)))
+    }
+
+    /** A new layout in MEMORIZE: nothing peeled, the timer full, no sheet, no reveal, no fail. */
+    private fun fresh(s: RunState, n: Int, seed: Long, board: List<Tile>): RunState =
+        s.copy(
             phase = Phase.MEMORIZE,
             n = n,
             seed = seed,
-            board = Boards.seeded(seed, n),
+            board = board,
             peeled = emptySet(),
             expected = if (s.mode == Mode.REVERSE) n else 1,
             timerTotalMs = rules.recallMs(n),
@@ -232,8 +302,6 @@ class RunReducer(private val rules: RunRules, private val seeds: SeedSource) {
             failCause = null,
             wrongTile = null,
         )
-        return RunStep(dealt, listOf(BoardDealt(seed)))
-    }
 
     // ---- power-ups --------------------------------------------------------------------------
 
@@ -260,6 +328,8 @@ class RunReducer(private val rules: RunRules, private val seeds: SeedSource) {
 
     private fun leave(s: RunState, dateIso: String): RunStep {
         if (s.phase !in IN_RUN) return RunStep(s)
+        // Daily: today's try ends and counts as played; its boards are saved already. No RunResult, no interstitial.
+        s.daily?.let { return RunStep(s.copy(ended = true, paused = false), listOf(RunEffect.DailyLeft(it.dateIso))) }
         if (nothingToLose(s)) return RunStep(s.copy(ended = true, paused = false))
         return end(s.copy(paused = false), dateIso)
     }
