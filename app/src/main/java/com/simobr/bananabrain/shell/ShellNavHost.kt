@@ -16,6 +16,8 @@ import androidx.navigation.toRoute
 import com.simobr.bananabrain.R
 import com.simobr.bananabrain.core.audio.MusicScene
 import com.simobr.bananabrain.core.domain.model.Mode
+import com.simobr.bananabrain.core.designsystem.component.ClearDialogDim
+import com.simobr.bananabrain.feature.closet.ui.ClosetDestination
 import com.simobr.bananabrain.feature.daily.state.DailyDoneRoute
 import com.simobr.bananabrain.feature.daily.state.DailyIntroRoute
 import com.simobr.bananabrain.feature.daily.state.DailyNav
@@ -23,6 +25,9 @@ import com.simobr.bananabrain.feature.daily.state.DailyResultRoute
 import com.simobr.bananabrain.feature.daily.ui.DailyDoneDestination
 import com.simobr.bananabrain.feature.daily.ui.DailyIntroDestination
 import com.simobr.bananabrain.feature.daily.ui.DailyResultDestination
+import com.simobr.bananabrain.feature.modeunlock.state.ModeUnlockNav
+import com.simobr.bananabrain.feature.modeunlock.ui.ModeUnlockDestination
+import com.simobr.bananabrain.feature.peels.ui.PeelsSheetDestination
 import com.simobr.bananabrain.feature.play.state.PlayExit
 import com.simobr.bananabrain.feature.play.state.PlayRoute
 import com.simobr.bananabrain.feature.play.ui.PlayDestination
@@ -46,6 +51,18 @@ class DailyContent(
 )
 
 /**
+ * 17, 18 and 19. Real ones by default; the shell's Back-table test hands in stand-ins (the real
+ * ones need Hilt ViewModels).
+ */
+class ShopContent(
+    val closet: @Composable (onPeels: () -> Unit, bottomBar: @Composable () -> Unit, onShown: () -> Unit) -> Unit =
+        { onPeels, bottomBar, onShown -> ClosetDestination(onPeels, bottomBar, onShown) },
+    val peels: @Composable (onDismiss: () -> Unit) -> Unit = { onDismiss -> PeelsSheetDestination(onDismiss) },
+    val modeUnlock: @Composable (mode: Mode, onNav: (ModeUnlockNav) -> Unit) -> Unit =
+        { mode, onNav -> ModeUnlockDestination(mode, onNav) },
+)
+
+/**
  * Every route of the design with its LOGIC Back behaviour. [leaveApp] finishes the activity
  * (01 and Home when something is under them; at the root, Home lets the system go home so the
  * predictive back-to-home animation plays).
@@ -58,6 +75,7 @@ fun ShellNavHost(
     playContent: @Composable (route: PlayRoute, onExit: (PlayExit) -> Unit, onShown: () -> Unit) -> Unit =
         { route, onExit, onShown -> PlayDestination(route, onExit, onShown) },
     daily: DailyContent = remember { DailyContent() },
+    shop: ShopContent = remember { ShopContent() },
 ) {
     val nav = navController
     NavHost(nav, startDestination = Routes.Home, modifier = modifier) {
@@ -130,29 +148,31 @@ fun ShellNavHost(
             ) {}
         }
         composable<Routes.Closet> {
+            // Back → the Play tab (Home); with the buy dialog open, Back closes the dialog first.
             BackTo(nav, Routes.Home)
-            Placeholder(
-                "17",
-                stringResource(R.string.screen_17),
-                stringResource(R.string.back_to_home),
-                MusicScene.MENU,
-                topBar = { PeelsTopBar(PLACEHOLDER_PEELS, { nav.navigate(Routes.PeelsSheet) }, onSettings = null) },
-                bottomBar = { TabsBar(Tab.CLOSET) { nav.goTab(it) } },
-            ) {}
+            val feedback = LocalFeedback.current
+            shop.closet(
+                {
+                    feedback.uiTap()
+                    nav.navigate(Routes.PeelsSheet)
+                },
+                { TabsBar(Tab.CLOSET) { nav.goTab(it) } },
+                { feedback.setMusicScene(MusicScene.MENU) },
+            )
         }
+        // 18 and 19 draw their own ink scrim over the screen below; Back closes them.
         dialog<Routes.PeelsSheet>(dialogProperties = dialogProps) {
-            DialogPlaceholder("18", stringResource(R.string.screen_18), stringResource(R.string.back_close)) {
-                GoButton("18", stringResource(R.string.btn_watch_ad)) { nav.popBackStack() }
-            }
+            ClearDialogDim()
+            shop.peels { nav.popBackStack() }
         }
         dialog<Routes.ModeUnlock>(dialogProperties = dialogProps) { entry ->
-            val mode = entry.toRoute<Routes.ModeUnlock>().mode
-            DialogPlaceholder("19a / 19b", stringResource(R.string.screen_19, modeName(mode)), stringResource(R.string.back_close)) {
-                GoButton("05", stringResource(R.string.btn_unlock)) { nav.popBackStack() }
-                GoButton("18", stringResource(R.string.btn_get_peels)) {
-                    nav.navigate(Routes.PeelsSheet) { popUpTo<Routes.ModeUnlock> { inclusive = true } }
+            ClearDialogDim()
+            shop.modeUnlock(entry.toRoute<Routes.ModeUnlock>().mode) { to ->
+                when (to) {
+                    // Home selects the unlocked mode (P10); the dialog closes.
+                    is ModeUnlockNav.Unlocked, ModeUnlockNav.Close -> nav.popBackStack()
+                    ModeUnlockNav.Peels -> nav.navigate(Routes.PeelsSheet) { popUpTo<Routes.ModeUnlock> { inclusive = true } }
                 }
-                GoButton("05", stringResource(R.string.btn_not_now)) { nav.popBackStack() }
             }
         }
 
