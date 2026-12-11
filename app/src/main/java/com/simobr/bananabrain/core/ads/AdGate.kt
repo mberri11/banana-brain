@@ -12,6 +12,15 @@ import javax.inject.Singleton
  * here: they are the P03 [com.simobr.bananabrain.core.domain.ads.AdPacing] predicates.
  */
 interface AdGate {
+    /**
+     * UMP privacyOptionsRequirementStatus == REQUIRED: Settings (20a) and About (21) list
+     * "Privacy & consent"; otherwise the row is hidden.
+     */
+    val privacyOptionsRequired: StateFlow<Boolean>
+
+    /** Opens Google's privacy options form (showPrivacyOptionsForm). */
+    fun showPrivacyOptions()
+
     /** A rewarded ad is loaded and could be shown right now. */
     val rewardedLoaded: StateFlow<Boolean>
 
@@ -33,6 +42,8 @@ enum class RewardedResult { EARNED, CLOSED_EARLY, NOT_SHOWN }
 class StubAdGate @Inject constructor() : AdGate {
     private val loaded = MutableStateFlow(false)
     override val rewardedLoaded: StateFlow<Boolean> = loaded.asStateFlow()
+    override val privacyOptionsRequired: StateFlow<Boolean> = MutableStateFlow(false).asStateFlow()
+    override fun showPrivacyOptions() = Unit
     override fun interstitialLoaded(): Boolean = false
     override suspend fun showInterstitial(): Boolean = false
     override suspend fun showRewarded(): RewardedResult = RewardedResult.NOT_SHOWN
