@@ -14,7 +14,9 @@ import com.simobr.bananabrain.core.data.MutableClock
 import com.simobr.bananabrain.core.designsystem.component.PowerUpState
 import com.simobr.bananabrain.core.designsystem.component.TileState
 import com.simobr.bananabrain.core.designsystem.component.TileTransition
+import com.simobr.bananabrain.core.designsystem.component.KikiOutfit
 import com.simobr.bananabrain.core.domain.Logic
+import com.simobr.bananabrain.core.domain.economy.Purchase
 import com.simobr.bananabrain.core.domain.board.Boards
 import com.simobr.bananabrain.core.domain.model.Mode
 import com.simobr.bananabrain.core.domain.model.RunResult
@@ -108,6 +110,18 @@ class PlayViewModelTest {
     }
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+
+    /** P09: every Kiki on the play screens (HUD, sheets, 11, 12) and the 13a share card wears the equipped outfit. */
+    @Test
+    fun outfit_isTheEquippedOne_forKikiAndThe13aShareCard() {
+        runBlocking {
+            env.fund(8)
+            env.ledger.spend(Purchase.Outfit("crown"))
+            env.unlocks.equip("crown")
+        }
+        // The first state uses no outfit until Unlocks is read; then the equipped one.
+        assertEquals(KikiOutfit.Crown, awaitUi(vm()) { it.outfit == KikiOutfit.Crown }.outfit)
+    }
 
     private fun awaitUi(vm: PlayViewModel, cond: (PlayUiState) -> Boolean): PlayUiState {
         val end = System.currentTimeMillis() + 5_000
