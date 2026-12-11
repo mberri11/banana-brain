@@ -157,8 +157,8 @@ private fun HistogramCard(state: RecordsUiState, onFilter: (Mode) -> Unit) {
             counts = counts,
             axisLabels = labels,
             pinkFrom = state.pinkFrom,
-            kikiBin = state.kikiLine,
-            kikiLabel = stringResource(R.string.records_kiki_line, state.kikiLine),
+            kikiBin = state.kikiBin,
+            kikiLabel = stringResource(R.string.records_kiki_line, state.kikiBin),
             description = stringResource(R.string.records_cd_histogram, bars),
         )
     }

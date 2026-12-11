@@ -3,9 +3,10 @@ package com.simobr.bananabrain.core.domain.run
 import com.simobr.bananabrain.core.domain.board.Boards
 import com.simobr.bananabrain.core.domain.board.Tile
 import com.simobr.bananabrain.core.domain.daily.DailyBoard
-import com.simobr.bananabrain.core.domain.rng.fnv1a64
 import com.simobr.bananabrain.core.domain.model.Mode
 import com.simobr.bananabrain.core.domain.model.RunResult
+import com.simobr.bananabrain.core.domain.rng.fnv1a64
+import com.simobr.bananabrain.core.domain.rules.KIKI_BEAT_SCORE
 import com.simobr.bananabrain.core.domain.rules.RunRules
 import com.simobr.bananabrain.core.domain.run.RunEffect.BoardDealt
 import com.simobr.bananabrain.core.domain.run.RunEffect.Haptic
@@ -239,7 +240,7 @@ class RunReducer(private val rules: RunRules, private val seeds: SeedSource) {
     }
 
     private fun afterLevelClear(s: RunState): RunStep {
-        if (s.n == rules.kikiLine && !s.kikiBeatenBefore && !s.kikiBeatenThisRun) {
+        if (s.n == KIKI_BEAT_SCORE && !s.kikiBeatenBefore && !s.kikiBeatenThisRun) {
             return RunStep(
                 s.copy(phase = Phase.KIKI_DROPS, phaseElapsedMs = 0L, kikiBeatenThisRun = true),
                 listOf(RunEffect.KikiDrops(s.mode), Haptic(HapticKind.HEAVY)),

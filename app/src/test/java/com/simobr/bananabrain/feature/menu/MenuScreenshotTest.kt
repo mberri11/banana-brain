@@ -145,7 +145,7 @@ abstract class MenuScreens(private val variant: ScreenVariant) {
             bestStreak = 15,
         )
         RecordsScreen(
-            RecordsUiState(records, Mode.ENDLESS, Logic.run.kikiLine, Logic.run.dailyBoards.size),
+            RecordsUiState(records, Mode.ENDLESS, Logic.run.dailyBoards.size),
             onFilter = {},
             banner = {
                 AdPlaceholder(

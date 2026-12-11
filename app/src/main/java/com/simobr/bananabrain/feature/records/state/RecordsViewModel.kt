@@ -9,32 +9,35 @@ import com.simobr.bananabrain.core.data.repo.RunResultRepository
 import com.simobr.bananabrain.core.domain.model.Mode
 import com.simobr.bananabrain.core.domain.model.localDate
 import com.simobr.bananabrain.core.domain.rules.GameRules
+import com.simobr.bananabrain.core.domain.rules.KIKI_BEAT_SCORE
 import com.simobr.bananabrain.core.domain.stats.Records
 import com.simobr.bananabrain.core.domain.stats.RecordsRules
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import java.time.Clock
-import javax.inject.Inject
 
 /**
  * 16. [records] = every number; [filter] = the segmented button's mode: games played, average
- * score, times you beat Kiki and the histogram follow it ("current mode filter"). [kikiLine] = 9;
- * [dailyBoards] = boards in a bunch (Daily best "5/5"). Bars at or above [pinkFrom] are pink.
+ * score, times you beat Kiki and the histogram follow it ("current mode filter"). [dailyBoards] =
+ * boards in a bunch (Daily best "5/5"). Bars at or above [pinkFrom] are pink.
  */
 @Immutable
 data class RecordsUiState(
     val records: Records,
     val filter: Mode,
-    val kikiLine: Int,
     val dailyBoards: Int,
 ) {
     val stats get() = records.perMode.getValue(filter)
 
-    /** 16 caption: "bars at or above 10 in pink = beat Kiki". */
-    val pinkFrom: Int get() = kikiLine + 1
+    /** Pink = beat Kiki: the bins of scores that count in timesBeatKiki (score ≥ [KIKI_BEAT_SCORE]). */
+    val pinkFrom: Int get() = KIKI_BEAT_SCORE
+
+    /** Kiki's dashed line sits on his bin, labelled "Kiki 9". */
+    val kikiBin: Int get() = KIKI_BEAT_SCORE
 }
 
 /** 16 Records from saved runs and Daily days. No sound, no haptic (16 caption). */
@@ -52,13 +55,12 @@ class RecordsViewModel @Inject constructor(
     val ui: StateFlow<RecordsUiState?> = combine(
         runs.results,
         daily.all,
-        daily.observeKikiDays(rules.run.kikiLine),
+        daily.observeKikiDays(KIKI_BEAT_SCORE),
         filter,
     ) { r, d, kikiDays, f ->
         RecordsUiState(
-            records = RecordsRules.records(r, d, kikiDays, clock.localDate(), rules.run.kikiLine),
+            records = RecordsRules.records(r, d, kikiDays, clock.localDate()),
             filter = Mode.valueOf(f),
-            kikiLine = rules.run.kikiLine,
             dailyBoards = rules.run.dailyBoards.size,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)

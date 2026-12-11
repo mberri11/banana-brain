@@ -17,7 +17,6 @@ data class RunRules(
     val startN: Int,
     val lives: Int,
     val nMax: Int,
-    val kikiLine: Int,
     val timerBaseMs: Long,
     val timerPerNumberMs: Long,
     val tickLastSeconds: Int,

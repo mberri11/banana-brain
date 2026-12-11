@@ -8,6 +8,7 @@ import com.simobr.bananabrain.core.domain.model.LedgerEntry
 import com.simobr.bananabrain.core.domain.model.Mode
 import com.simobr.bananabrain.core.domain.model.RunResult
 import com.simobr.bananabrain.core.domain.rules.GameRules
+import com.simobr.bananabrain.core.domain.rules.KIKI_BEAT_SCORE
 import com.simobr.bananabrain.core.domain.stats.KikiMood
 import java.time.LocalDate
 
@@ -34,8 +35,8 @@ object HomeUiMapper {
             balance = economy.balance(ledger),
             selected = selected,
             best = best,
-            mood = KikiMood.of(best, rules.run.kikiLine),
-            kikiLine = rules.run.kikiLine,
+            mood = KikiMood.of(best),
+            kikiLine = KIKI_BEAT_SCORE,
             outfit = KikiOutfit.fromContentId(equippedOutfit),
             streak = DailyRules.currentStreak(DailyRules.playedDates(daily), today),
             chips = CHIP_ORDER.map { mode ->

@@ -8,6 +8,7 @@ import com.simobr.bananabrain.core.designsystem.component.TileState
 import com.simobr.bananabrain.core.designsystem.component.TileTransition
 import com.simobr.bananabrain.core.domain.model.Mode
 import com.simobr.bananabrain.core.domain.rules.EconomyRules
+import com.simobr.bananabrain.core.domain.rules.KIKI_BEAT_SCORE
 import com.simobr.bananabrain.core.domain.rules.RunRules
 import com.simobr.bananabrain.core.domain.run.FailCause
 import com.simobr.bananabrain.core.domain.run.Phase
@@ -57,7 +58,7 @@ fun RunState.toPlayUi(rules: RunRules, extras: PlayExtras, stealRevealedHere: Bo
     lostLife = if (phase == Phase.FAIL_REVEAL && !paused) lives.coerceIn(0, maxLives(rules) - 1) else null,
     levelClear = if (phase == Phase.LEVEL_CLEAR) {
         val next = nextN(rules)
-        LevelClearUi(n = n, next = next, nextIsKikisNumber = next == rules.kikiLine)
+        LevelClearUi(n = n, next = next, nextIsKikisNumber = next == KIKI_BEAT_SCORE)
     } else {
         null
     },
@@ -84,7 +85,7 @@ fun RunState.toPlayUi(rules: RunRules, extras: PlayExtras, stealRevealedHere: Bo
     kikiDrops = if (phase == Phase.KIKI_DROPS) {
         // The Daily's 12 and card carry the bunch's own date (it keeps it across midnight).
         val date = daily?.let { LocalDate.parse(it.dateIso) } ?: extras.today
-        KikiDropsUi(mode, you = minOf(n + 1, rules.nMax), kiki = rules.kikiLine, reward = extras.economy.beatKiki, date = date)
+        KikiDropsUi(mode, you = minOf(n + 1, rules.nMax), kiki = KIKI_BEAT_SCORE, reward = extras.economy.beatKiki, date = date)
     } else {
         null
     },
@@ -101,7 +102,7 @@ private fun RunState.gameOverUi(rules: RunRules, extras: PlayExtras) = GameOverU
     mode = mode,
     score = score,
     best = maxOf(previousBest, score),
-    kikiLine = rules.kikiLine,
+    kikiLine = KIKI_BEAT_SCORE,
     durationMs = durationMs,
     newBest = isNewBest,
     newBestPeels = extras.economy.newBest,

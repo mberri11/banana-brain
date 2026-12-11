@@ -4,6 +4,7 @@ import com.simobr.bananabrain.core.domain.model.Mode
 import com.simobr.bananabrain.core.domain.rules.AdRules
 import com.simobr.bananabrain.core.domain.rules.EconomyRules
 import com.simobr.bananabrain.core.domain.rules.GameRules
+import com.simobr.bananabrain.core.domain.rules.KIKI_BEAT_SCORE
 import com.simobr.bananabrain.core.domain.rules.LogicOnly
 import com.simobr.bananabrain.core.domain.rules.RunRules
 import kotlin.math.roundToLong
@@ -12,8 +13,12 @@ private const val MS_PER_S = 1_000L
 private const val S_PER_MIN = 60L
 private const val S_PER_H = 3_600L
 
-/** Content → domain rules. Throws when a referenced mode or power-up is missing. */
+/**
+ * Content → domain rules. Throws when a referenced mode or power-up is missing, or when "kikiLine"
+ * is not [KIKI_BEAT_SCORE] (the one Kiki threshold lives in core/domain).
+ */
 fun BananaContent.toGameRules(): GameRules {
+    require(kikiLine == KIKI_BEAT_SCORE) { "kikiLine $kikiLine != KIKI_BEAT_SCORE $KIKI_BEAT_SCORE" }
     val endless = mode(Mode.ENDLESS)
     val steal = powerUp(POWER_UP_STEAL)
     val secondChance = powerUp(POWER_UP_SECOND_CHANCE)
@@ -22,7 +27,6 @@ fun BananaContent.toGameRules(): GameRules {
             startN = requireNotNull(endless.startN) { "ENDLESS.startN" },
             lives = requireNotNull(endless.lives) { "ENDLESS.lives" },
             nMax = grid.nMax,
-            kikiLine = kikiLine,
             timerBaseMs = timer.baseS.toMs(),
             timerPerNumberMs = timer.perNumberS.toMs(),
             tickLastSeconds = timer.tickLastSeconds,

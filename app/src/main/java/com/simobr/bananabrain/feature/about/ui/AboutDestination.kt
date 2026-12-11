@@ -3,9 +3,14 @@ package com.simobr.bananabrain.feature.about.ui
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import androidx.browser.customtabs.CustomTabColorSchemeParams
+import androidx.browser.customtabs.CustomTabsClient
+import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
@@ -13,10 +18,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.simobr.bananabrain.BuildConfig
 import com.simobr.bananabrain.R
+import com.simobr.bananabrain.core.designsystem.theme.BananaColors
 import com.simobr.bananabrain.feature.about.state.AboutViewModel
 
 /**
- * 21 with its ViewModel. Privacy policy → the browser (ACTION_VIEW on privacy_policy_url);
+ * 21 with its ViewModel. Privacy policy → a Custom Tab on privacy_policy_url (ACTION_VIEW when no
+ * browser offers Custom Tabs);
  * Contact support → the email app (ACTION_SENDTO mailto:support_email); Licences → [onLicences].
  */
 @Composable
@@ -38,7 +45,7 @@ fun AboutDestination(onBack: () -> Unit, onLicences: () -> Unit, onShown: () -> 
             },
             onPrivacyPolicy = {
                 vm.onRow()
-                context.startSafely(Intent(Intent.ACTION_VIEW, policyUrl.toUri()))
+                context.openInCustomTab(policyUrl.toUri())
             },
             onPrivacyOptions = vm::onPrivacyOptions,
             onLicences = {
@@ -51,6 +58,24 @@ fun AboutDestination(onBack: () -> Unit, onLicences: () -> Unit, onShown: () -> 
             },
         ),
     )
+}
+
+/**
+ * A Custom Tab with a banana toolbar when a browser supports Custom Tabs; otherwise (or when the
+ * tab cannot start) plain ACTION_VIEW.
+ */
+private fun Context.openInCustomTab(url: Uri) {
+    if (CustomTabsClient.getPackageName(this, null) != null) {
+        val toolbar = CustomTabColorSchemeParams.Builder().setToolbarColor(BananaColors.Banana.toArgb()).build()
+        val tab = CustomTabsIntent.Builder().setDefaultColorSchemeParams(toolbar).setShowTitle(true).build()
+        try {
+            tab.launchUrl(this, url)
+            return
+        } catch (_: ActivityNotFoundException) {
+            // Fall through to a plain browser intent.
+        }
+    }
+    startSafely(Intent(Intent.ACTION_VIEW, url))
 }
 
 /** No browser / email app: nothing happens (no crash). */

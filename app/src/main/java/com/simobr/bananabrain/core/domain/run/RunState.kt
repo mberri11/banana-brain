@@ -32,7 +32,7 @@ data class RunState(
     val previousBest: Int,
     /** True when the ledger already holds beat_kiki_{mode}. */
     val kikiBeatenBefore: Boolean,
-    /** N = kikiLine was cleared in this run for the first time ever in this mode (12 was shown). */
+    /** N = KIKI_BEAT_SCORE was cleared in this run for the first time ever in this mode (12 was shown). */
     val kikiBeatenThisRun: Boolean,
     val seed: Long,
     val board: List<Tile>,
@@ -125,7 +125,7 @@ sealed interface RunEffect {
     data object StealRevealed : RunEffect
 
     /**
-     * First clear of N = kikiLine in this mode: 12 shows, and +5 beat_kiki_{mode} is written now,
+     * First clear of N = KIKI_BEAT_SCORE in this mode: 12 shows, and +5 beat_kiki_{mode} is written now,
      * in its own transaction (not at run end).
      */
     data class KikiDrops(val mode: Mode) : RunEffect

@@ -4,6 +4,13 @@
     <!-- Haptics: predefined vibration effects (tick, double tick, heavy). Install-time permission. -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <!-- 21 privacy policy: see whether a browser offers Custom Tabs (package visibility, API 30+). -->
+    <queries>
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+    </queries>
+
     <application
         android:name=".BananaBrainApp"
         android:enableOnBackInvokedCallback="true"

@@ -4,6 +4,8 @@ import com.simobr.bananabrain.core.domain.daily.DailyRules
 import com.simobr.bananabrain.core.domain.model.DailyState
 import com.simobr.bananabrain.core.domain.model.Mode
 import com.simobr.bananabrain.core.domain.model.RunResult
+import com.simobr.bananabrain.core.domain.rules.KIKI_BEAT_SCORE
+import com.simobr.bananabrain.core.domain.rules.beatsKiki
 import java.time.LocalDate
 
 /**
@@ -39,14 +41,13 @@ object RecordsRules {
     /**
      * [runs] newest first (run_result order). [dailyKikiDays] = Daily days whose N ≥ Kiki's line
      * board was cleared (the Daily keeps no run_result rows, so its "beat Kiki" comes from its
-     * boards). Times you beat Kiki elsewhere = runs with score ≥ [kikiLine] in that mode (P07).
+     * boards). Times you beat Kiki elsewhere = runs that [beatsKiki] (score ≥ [KIKI_BEAT_SCORE]) in that mode.
      */
     fun records(
         runs: List<RunResult>,
         daily: List<DailyState>,
         dailyKikiDays: Int,
         today: LocalDate,
-        kikiLine: Int,
     ): Records {
         val byMode = runs.groupBy { it.mode }
         val perMode = Mode.entries.associateWith { mode ->
@@ -55,7 +56,7 @@ object RecordsRules {
                 stats(newestFirst.map { it.boardsCleared }, dailyKikiDays)
             } else {
                 val scores = byMode[mode].orEmpty().map { it.score }
-                stats(scores, scores.count { it >= kikiLine })
+                stats(scores, scores.count(::beatsKiki))
             }
         }
         val best = Mode.entries.associateWith { mode ->
@@ -101,10 +102,10 @@ enum class KikiMood {
     ;
 
     companion object {
-        fun of(best: Int?, kikiLine: Int): KikiMood = when {
+        fun of(best: Int?): KikiMood = when {
             best == null -> FirstTime
-            best < kikiLine -> Taunt
-            best == kikiLine -> Tied
+            best < KIKI_BEAT_SCORE -> Taunt
+            best == KIKI_BEAT_SCORE -> Tied
             else -> Grumpy
         }
     }

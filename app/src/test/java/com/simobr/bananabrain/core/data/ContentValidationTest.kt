@@ -15,6 +15,7 @@ import com.simobr.bananabrain.core.data.content.toGameRules
 import com.simobr.bananabrain.core.domain.Logic
 import com.simobr.bananabrain.core.domain.board.Grid
 import com.simobr.bananabrain.core.domain.model.Mode
+import com.simobr.bananabrain.core.domain.rules.KIKI_BEAT_SCORE
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -110,7 +111,13 @@ class ContentValidationTest {
     fun timer_kiki_matchLogic() {
         assertEquals(0.25, content.timer.pinkBelowFraction, 0.0)
         assertEquals(9, content.kikiLine)
+        assertEquals(KIKI_BEAT_SCORE, content.kikiLine)
         assertEquals(8, content.nervousFromN)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun kikiLine_otherThanTheDomainConstant_isRejected() {
+        content.copy(kikiLine = KIKI_BEAT_SCORE + 1).toGameRules()
     }
 
     // ---- references resolve -------------------------------------------------------------------
