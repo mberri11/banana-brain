@@ -19,7 +19,7 @@ class ProgressReset @Inject constructor(
     private val unlocks: DataStore<StoredUnlocks>,
 ) {
     suspend fun reset() {
-        withContext(Dispatchers.IO) { db.clearAllTables() } // ledger, run_result, daily_state
+        withContext(Dispatchers.IO) { db.clearAllTables() } // ledger, run_result, daily_state, daily_board
         unlocks.updateData { StoredUnlocks() }
     }
 }

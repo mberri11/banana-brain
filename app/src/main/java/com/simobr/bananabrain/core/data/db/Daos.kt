@@ -2,6 +2,7 @@ package com.simobr.bananabrain.core.data.db
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Upsert
 import com.simobr.bananabrain.core.domain.model.Mode
@@ -52,6 +53,22 @@ interface RunResultDao {
 interface DailyStateDao {
     @Upsert
     suspend fun upsert(state: DailyStateEntity)
+
+    /** The Daily's start: −1 when the date already has a row (played: never a replay). */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIfAbsent(state: DailyStateEntity): Long
+
+    @Query("SELECT * FROM daily_state WHERE dateIso = :dateIso")
+    suspend fun get(dateIso: String): DailyStateEntity?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertBoard(board: DailyBoardEntity): Long
+
+    @Query("SELECT * FROM daily_board WHERE dateIso = :dateIso ORDER BY boardIndex")
+    suspend fun boards(dateIso: String): List<DailyBoardEntity>
+
+    @Query("SELECT * FROM daily_board WHERE dateIso = :dateIso ORDER BY boardIndex")
+    fun observeBoards(dateIso: String): Flow<List<DailyBoardEntity>>
 
     @Query("SELECT * FROM daily_state WHERE dateIso = :dateIso")
     fun observe(dateIso: String): Flow<DailyStateEntity?>
