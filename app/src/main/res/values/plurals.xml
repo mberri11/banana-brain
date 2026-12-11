@@ -41,4 +41,28 @@
         <item quantity="one">%1$d peel</item>
         <item quantity="other">%1$d peels</item>
     </plurals>
+
+    <!-- 14 "Streak: 4 days". -->
+    <plurals name="daily_streak_days">
+        <item quantity="one">Streak: %1$d day</item>
+        <item quantity="other">Streak: %1$d days</item>
+    </plurals>
+
+    <!-- 14 "1 life per board. No continues, no power-ups." -->
+    <plurals name="daily_rule_lives">
+        <item quantity="one">%1$d life per board. No continues, no power-ups.</item>
+        <item quantity="other">%1$d lives per board. No continues, no power-ups.</item>
+    </plurals>
+
+    <!-- 23b streak chip "5 days". -->
+    <plurals name="daily_streak_chip">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+
+    <!-- 13b "12-day streak". -->
+    <plurals name="share_daily_streak">
+        <item quantity="one">%1$d-day streak</item>
+        <item quantity="other">%1$d-day streak</item>
+    </plurals>
 </resources>

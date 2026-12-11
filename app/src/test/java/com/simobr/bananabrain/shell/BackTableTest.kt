@@ -7,12 +7,17 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.simobr.bananabrain.core.audio.Feedback
 import com.simobr.bananabrain.core.audio.MusicScene
 import com.simobr.bananabrain.core.audio.Sfx
 import com.simobr.bananabrain.core.haptics.HapticKind
+import com.simobr.bananabrain.feature.daily.state.DailyDoneRoute
+import com.simobr.bananabrain.feature.daily.state.DailyIntroRoute
+import com.simobr.bananabrain.feature.daily.state.DailyNav
+import com.simobr.bananabrain.feature.daily.state.DailyResultRoute
 import com.simobr.bananabrain.feature.play.state.PlayExit
 import com.simobr.bananabrain.feature.play.state.PlayRoute
 import androidx.compose.runtime.LaunchedEffect
@@ -39,6 +44,8 @@ class BackTableTest {
     private lateinit var nav: NavHostController
     private var leftApp = 0
     private var playExit: ((PlayExit) -> Unit)? = null
+    private var dailyNav: ((DailyNav) -> Unit)? = null
+    private var playEndless: (() -> Unit)? = null
     private val scenes = mutableListOf<MusicScene>()
 
     @Before
@@ -57,10 +64,30 @@ class BackTableTest {
                 CompositionLocalProvider(LocalFeedback provides feedback) {
                     nav = rememberNavController()
                     // The real play screen needs Hilt; here a stand-in hands its exits to the test.
-                    ShellNavHost(nav, leaveApp = { leftApp++ }, playContent = { _, onExit, onShown ->
-                        LaunchedEffect(Unit) { onShown() }
-                        playExit = onExit
-                    })
+                    ShellNavHost(
+                        nav,
+                        leaveApp = { leftApp++ },
+                        playContent = { _, onExit, onShown ->
+                            LaunchedEffect(Unit) { onShown() }
+                            playExit = onExit
+                        },
+                        // The real 14 / 15 / 23b need Hilt too: stand-ins hand their navigation to the test.
+                        daily = DailyContent(
+                            intro = { _, onNav, onShown ->
+                                LaunchedEffect(Unit) { onShown() }
+                                dailyNav = onNav
+                            },
+                            result = { _, onNav, onShown ->
+                                LaunchedEffect(Unit) { onShown() }
+                                dailyNav = onNav
+                            },
+                            done = { _, onNav, onEndless, onShown ->
+                                LaunchedEffect(Unit) { onShown() }
+                                dailyNav = onNav
+                                playEndless = onEndless
+                            },
+                        ),
+                    )
                 }
             }
         }
@@ -148,36 +175,83 @@ class BackTableTest {
         assertEquals(1, stack().size)
     }
 
-    @Test
-    fun kikiDrops12_inDaily_backIsKeepGoing_toTheResult15() {
-        open(Routes.DailyPlay, Routes.KikiDrops(Mode.DAILY))
-        back()
-        assertAt(Routes.DailyResult::class)
-        back()
-        assertAt(Routes.Home::class)
-    }
+    // ---- 14, 15, 23b Daily (Back during the bunch and on its 12 is PlayViewModelTest) -------------
 
-    // ---- 14, 15, 23b Daily -----------------------------------------------------------------------
+    private fun goDaily(to: DailyNav) {
+        rule.runOnUiThread { dailyNav!!(to) }
+        rule.waitForIdle()
+    }
 
     @Test
     fun dailyIntro14_beforeStart_backHome() {
-        open(Routes.DailyIntro)
+        open(DailyIntroRoute())
         back()
         assertAt(Routes.Home::class)
     }
 
     @Test
-    fun dailyInProgress_backConfirmsLeave_dialogBackCloses() {
-        open(Routes.DailyPlay)
+    fun dailyIntro14_start_playsTheDateOn_andLeaves14() {
+        open(DailyIntroRoute())
+        goDaily(DailyNav.Start("2026-12-03"))
+        assertAt(PlayRoute::class)
+        assertEquals(PlayRoute(Mode.DAILY, dateIso = "2026-12-03"), nav.currentBackStackEntry!!.toRoute<PlayRoute>())
+        assertEquals(2, stack().size) // Home, the bunch
+        assertEquals(MusicScene.BOARD, scenes.last())
+    }
+
+    @Test
+    fun dailyBunchOver_15replacesIt_backHome() {
+        open(DailyIntroRoute())
+        goDaily(DailyNav.Start("2026-12-03"))
+        exitPlay(PlayExit.DailyResult("2026-12-03"))
+        assertAt(DailyResultRoute::class)
+        assertEquals(DailyResultRoute("2026-12-03"), nav.currentBackStackEntry!!.toRoute<DailyResultRoute>())
+        assertEquals(2, stack().size) // Home, 15: the bunch is gone
+        assertEquals(MusicScene.MENU, scenes.last())
         back()
-        assertAt(Routes.LeaveDaily::class)
+        assertAt(Routes.Home::class)
+    }
+
+    @Test
+    fun dailyPlayedAlready_playScreenSends23b_backHome() {
+        open(PlayRoute(Mode.DAILY, dateIso = "2026-12-03"))
+        exitPlay(PlayExit.DailyDone("2026-12-03"))
+        assertAt(DailyDoneRoute::class)
+        assertEquals(2, stack().size)
         back()
-        assertAt(Routes.DailyPlay::class)
+        assertAt(Routes.Home::class)
+    }
+
+    @Test
+    fun dailyIntro14_onAPlayedDay_becomes23b_and23bOnADayNotPlayed_becomes14() {
+        open(DailyIntroRoute())
+        goDaily(DailyNav.AlreadyPlayed("2026-12-03"))
+        assertAt(DailyDoneRoute::class)
+        assertEquals(2, stack().size)
+        goDaily(DailyNav.NotPlayed("2026-12-03"))
+        assertAt(DailyIntroRoute::class)
+        assertEquals(2, stack().size)
+    }
+
+    @Test
+    fun daily_topBarIcon_goesHome() {
+        open(DailyResultRoute("2026-12-03"))
+        goDaily(DailyNav.Home)
+        assertAt(Routes.Home::class)
+    }
+
+    @Test
+    fun dailyDone23b_playEndless_replaces23b() {
+        open(DailyDoneRoute())
+        rule.runOnUiThread { playEndless!!() }
+        rule.waitForIdle()
+        assertAt(PlayRoute::class)
+        assertEquals(2, stack().size)
     }
 
     @Test
     fun results15_records16_closet17_dailyDone23b_backHome() {
-        for (route in listOf(Routes.DailyResult, Routes.Records, Routes.Closet, Routes.DailyDone)) {
+        for (route in listOf(DailyResultRoute("2026-12-03"), Routes.Records, Routes.Closet, DailyDoneRoute())) {
             open(route)
             back()
             assertAt(Routes.Home::class)
@@ -242,9 +316,9 @@ class BackTableTest {
         for (entry in ShellScreens.all) {
             rule.runOnUiThread { ShellScreens.open(nav, entry) }
             rule.waitForIdle()
-            val onBoard = entry.path.any { it is PlayRoute || it == Routes.DailyPlay }
+            val onBoard = entry.path.any { it is PlayRoute }
             // The screen under a sheet / dialog is the last one that set a scene.
-            val expected = if (onBoard && entry.path.last() !is Routes.KikiDrops) MusicScene.BOARD else MusicScene.MENU
+            val expected = if (onBoard) MusicScene.BOARD else MusicScene.MENU
             assertEquals(entry.key, expected, scenes.last()) // the scene now in force
         }
         assertFalse(MusicScene.OFF in scenes)

@@ -29,8 +29,8 @@ sealed interface PillUi {
 /** Words over the timer bar. */
 enum class TimerCaption { StartsWhenTheyHide, Paused }
 
-/** 08: "8 cleared!" and "Next: 9. That's Kiki's number." */
-data class LevelClearUi(val n: Int, val next: Int, val nextIsKikisNumber: Boolean)
+/** 08: "8 cleared!" and "Next: 9. That's Kiki's number." [next] null: the Daily's last board. */
+data class LevelClearUi(val n: Int, val next: Int?, val nextIsKikisNumber: Boolean)
 
 /** Rewarded ad offer on the Steal sheet. Ads arrive in P12; until then there is none. */
 sealed interface AdOfferUi {
@@ -71,8 +71,11 @@ sealed interface SecondChanceUi {
  */
 data class KikiDropsUi(val mode: Mode, val you: Int, val kiki: Int, val reward: Int, val date: LocalDate)
 
-/** 23d "Leave this run?": "You're on level 8. Leaving ends the run with a score of 7." */
-data class LeaveUi(val level: Int, val score: Int)
+/**
+ * 23d "Leave this run?": "You're on level 8. Leaving ends the run with a score of 7."
+ * [daily]: 14 caption "Leave the Daily Bunch? Today's try ends and counts as played."
+ */
+data class LeaveUi(val level: Int, val score: Int, val daily: Boolean = false)
 
 @Immutable
 data class PlayUiState(
@@ -91,7 +94,8 @@ data class PlayUiState(
     /** Index of the life lost on this board (09 drop + "−1"), else null. */
     val lostLife: Int?,
     val levelClear: LevelClearUi?,
-    val stealBar: PowerUpState,
+    /** Null in the Daily Bunch: no power-ups, so no bar. */
+    val stealBar: PowerUpState?,
     val stealCost: Int,
     val stealSheet: StealSheetUi?,
     val leave: LeaveUi?,

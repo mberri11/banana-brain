@@ -2,6 +2,7 @@ package com.simobr.bananabrain.core.data
 
 import android.app.Application
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.simobr.bananabrain.core.domain.daily.DailyBoard
 import com.simobr.bananabrain.core.domain.economy.Purchase
 import com.simobr.bananabrain.core.domain.economy.SpendOutcome
 import com.simobr.bananabrain.core.domain.model.LedgerEntry
@@ -52,7 +53,8 @@ class LedgerRepositoryTest {
         assertEquals(0, ledger.balance.first())
         ledger.grantDailyOpenIfDue() // +2
         env.recorder.recordKikiWin(Mode.ENDLESS) // +5
-        ledger.earnDailyComplete() // +3
+        env.dailyRecorder.start("2026-12-09")
+        (0 until 5).forEach { env.dailyRecorder.saveBoard("2026-12-09", DailyBoard(it, 5 + it, cleared = true, ms = 1_000)) } // +3
         ledger.spend(Purchase.Steal) // −2
         assertEquals(8, ledger.balance.first())
         assertEquals(listOf(2, 5, 3, -2), ledger.entries.first().map { it.amount })

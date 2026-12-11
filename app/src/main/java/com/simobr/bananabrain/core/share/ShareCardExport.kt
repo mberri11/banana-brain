@@ -24,7 +24,7 @@ import java.io.File
 import java.time.LocalDate
 
 /**
- * 13a export (BB Screens C): "Rendered off-screen at 1080 × 1920 px (this frame × 3), PNG,
+ * 13a / 13b export (BB Screens C): "Rendered off-screen at 1080 × 1920 px (this frame × 3), PNG,
  * shared with Intent.ACTION_SEND + FileProvider." The file lives in cacheDir/share/; no storage
  * permission is involved.
  */
@@ -47,6 +47,9 @@ object ShareCardExport {
 
     /** "beat_kiki_endless_2026-11-29.png": one file per mode and day, overwritten on a re-share. */
     fun fileName(modeKey: String, date: LocalDate): String = "beat_kiki_${modeKey}_$date.png"
+
+    /** "daily_2026-11-29.png": the 13b card of the bunch of [dateIso], overwritten on a re-share. */
+    fun dailyFileName(dateIso: String): String = "daily_$dateIso.png"
 
     /** Saves [image] to cacheDir/share/[name] and returns its FileProvider URI. */
     suspend fun save(context: Context, image: ImageBitmap, name: String): Uri = withContext(Dispatchers.IO) {

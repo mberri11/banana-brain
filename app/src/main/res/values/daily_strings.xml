@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- P08: 14 Daily Bunch intro, 15 result + streak, 23b already played, 13b Daily share card,
+     and the Daily's leave dialog (14 caption). Copy exactly from the specs / design source. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="daily_title">Daily Bunch</string>
+
+    <!-- 14 -->
+    <!-- "Sunday,\n29 November": %1$s = weekday, %2$s = daily_intro_date_pattern. -->
+    <string name="daily_intro_date">%1$s,\n%2$s</string>
+    <string name="daily_intro_weekday_pattern" translatable="false">EEEE</string>
+    <string name="daily_intro_date_pattern" translatable="false">d MMMM</string>
+    <!-- Week dots, Monday first (the design's M T W T F S S). -->
+    <string-array name="daily_week_initials">
+        <item>M</item>
+        <item>T</item>
+        <item>W</item>
+        <item>T</item>
+        <item>F</item>
+        <item>S</item>
+        <item>S</item>
+    </string-array>
+    <string name="daily_cd_day_done">%1$s, done</string>
+    <string name="daily_cd_day_today">%1$s, today</string>
+    <string name="daily_cd_day_empty">%1$s, not played</string>
+    <!-- "5 boards with 5, 6, 7, 8 and 9 numbers." %2$s = all sizes but the last, joined by daily_list_separator. -->
+    <string name="daily_rule_boards" tools:ignore="PluralsCandidate">%1$d boards with %2$s and %3$d numbers.</string>
+    <string name="daily_list_separator">", "</string>
+    <string name="daily_rule_same">Same boards for everyone today. Works offline.</string>
+    <!-- "+3 peels when you finish all 5." -->
+    <string name="daily_rule_reward" tools:ignore="PluralsCandidate">+%1$d peels when you finish all %2$d.</string>
+    <string name="daily_start">Start bunch</string>
+
+    <!-- 15 -->
+    <string name="daily_result_title">Bunch done!</string>
+    <string name="daily_board_cleared">Cleared</string>
+    <string name="daily_board_missed">Missed</string>
+    <!-- "5.9 s" -->
+    <string name="daily_seconds">%1$s s</string>
+    <string name="daily_result_label">Result</string>
+    <!-- "4/5 · 38.4 s" (%3$s = seconds with one decimal) -->
+    <string name="daily_result_value">%1$d/%2$d · %3$s s</string>
+    <string name="daily_streak_label">Streak</string>
+    <string name="daily_finish_amount">+%1$d</string>
+    <string name="daily_finish_text">for finishing</string>
+    <string name="daily_share">Share</string>
+    <!-- "Next bunch in 9 h 12 m" (%1$s = daily_countdown) -->
+    <string name="daily_next_in">Next bunch in %1$s</string>
+    <string name="daily_countdown">%1$d h %2$d m</string>
+    <string name="daily_cd_close">Close</string>
+    <string name="daily_cd_kiki">Kiki claps</string>
+
+    <!-- 23b -->
+    <string name="daily_done_title">Today\'s bunch is done</string>
+    <string name="daily_done_today">Today</string>
+    <string name="daily_next_label">Next bunch in</string>
+    <string name="daily_next_note">New boards at midnight, your time.</string>
+    <string name="daily_share_result">Share result</string>
+    <string name="daily_play_endless">Play Endless</string>
+
+    <!-- Leave dialog during the bunch (14 caption Back): Leave / Keep playing. -->
+    <string name="daily_leave_title">Leave the Daily Bunch?</string>
+    <string name="daily_leave_body">Today\'s try ends and counts as played.</string>
+
+    <!-- 13b share card -->
+    <!-- "Sunday 29 Nov 2026" (java.time pattern, the bunch's local date). -->
+    <string name="share_daily_date_pattern" translatable="false">EEEE d MMM yyyy</string>
+    <string name="share_daily_score">%1$d/%2$d</string>
+    <!-- Sharesheet text, 13b: "Daily Bunch 29 Nov: 4/5 in 38.4 s. Same boards for everyone today." -->
+    <string name="share_daily_text">Daily Bunch %1$s: %2$d/%3$d in %4$s s. Same boards for everyone today.</string>
+    <string name="share_daily_text_date_pattern" translatable="false">d MMM</string>
+</resources>

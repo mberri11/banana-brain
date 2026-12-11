@@ -27,6 +27,8 @@ data class RunRules(
     val levelClearMs: Long,
     val failRevealMs: Long,
     val dailyBoards: List<Int>,
+    /** Daily Bunch: lives on each board (LOGIC "1 life per board"). */
+    val dailyLivesPerBoard: Int,
     /** Timer bar turns pink below this fraction of time left (LOGIC "Bar turns pink below 25 %"). */
     val pinkBelowFraction: Double,
     /** Kiki is nervous from this N (LOGIC "Reaching N = 8: Kiki is nervous"). */

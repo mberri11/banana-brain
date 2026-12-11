@@ -303,9 +303,12 @@ fun BananaBoard(
 
 // ---- 08 level clear ------------------------------------------------------------------------
 
-/** "8 cleared!" (Luckiest 56 banana, scale .6 → 1.1 → 1 in 300 ms) over the "Next: 9…" pill. */
+/**
+ * "8 cleared!" (Luckiest 56 banana, scale .6 → 1.1 → 1 in 300 ms) over the "Next: 9…" pill.
+ * [next] null: no pill (the Daily Bunch's last board has no next).
+ */
 @Composable
-fun LevelClearBanner(title: String, next: String, modifier: Modifier = Modifier) {
+fun LevelClearBanner(title: String, next: String?, modifier: Modifier = Modifier) {
     val sizes = BananaTheme.sizes
     val motion = BananaTheme.motion
     val scale = remember { Animatable(if (motion.clearTitle == 0) 1f else motion.clearTitleFrom) }
@@ -337,15 +340,17 @@ fun LevelClearBanner(title: String, next: String, modifier: Modifier = Modifier)
                 scaleY = scale.value
             },
         )
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .defaultMinSize(minHeight = sizes.celebratePillMinHeight)
-                .background(BananaColors.Cream, shape)
-                .border(BananaTheme.borders.thick, BananaColors.Ink, shape)
-                .padding(horizontal = sizes.pillPaddingH),
-        ) {
-            Text(next, style = BananaTheme.type.celebratePill, color = BananaColors.Ink, textAlign = TextAlign.Center)
+        if (next != null) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .defaultMinSize(minHeight = sizes.celebratePillMinHeight)
+                    .background(BananaColors.Cream, shape)
+                    .border(BananaTheme.borders.thick, BananaColors.Ink, shape)
+                    .padding(horizontal = sizes.pillPaddingH),
+            ) {
+                Text(next, style = BananaTheme.type.celebratePill, color = BananaColors.Ink, textAlign = TextAlign.Center)
+            }
         }
     }
 }

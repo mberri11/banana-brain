@@ -29,5 +29,12 @@
             android:name=".debug.PlayDebugActivity"
             android:exported="true"
             android:theme="@style/Theme.BananaBrain" />
+
+        <!-- Debug only: the real Daily Bunch for any local date (forgets that date's Daily rows first).
+             Extra date (YYYY-MM-DD): the adb line is in DailyDebugActivity. -->
+        <activity
+            android:name=".debug.DailyDebugActivity"
+            android:exported="true"
+            android:theme="@style/Theme.BananaBrain" />
     </application>
 </manifest>

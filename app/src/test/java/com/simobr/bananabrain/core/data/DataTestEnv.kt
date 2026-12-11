@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.simobr.bananabrain.core.data.db.BananaDatabase
 import com.simobr.bananabrain.core.data.db.toEntity
 import com.simobr.bananabrain.core.data.repo.AdStateRepository
+import com.simobr.bananabrain.core.data.repo.DailyRecorder
 import com.simobr.bananabrain.core.data.repo.DailyStateRepository
 import com.simobr.bananabrain.core.data.repo.LedgerRepository
 import com.simobr.bananabrain.core.data.repo.ProgressReset
@@ -71,6 +72,7 @@ class DataTestEnv(val dir: File, val clock: MutableClock) {
     val adState = AdStateRepository(adStateStore)
     val unlocks = UnlocksRepository(unlocksStore, ledger, economy, Logic.rules)
     val recorder = RunRecorder(db, economy)
+    val dailyRecorder = DailyRecorder(db, economy, Logic.rules)
     val reset = ProgressReset(db, unlocksStore)
     val sessions = SessionTracker(pacing, adState, ledger, clock, appScope)
 

@@ -9,6 +9,7 @@ import com.simobr.bananabrain.core.data.store.StoredAdState
 import com.simobr.bananabrain.core.data.store.StoredSettings
 import com.simobr.bananabrain.core.data.store.StoredUnlocks
 import com.simobr.bananabrain.core.data.store.toStored
+import com.simobr.bananabrain.core.domain.daily.DailyBoard
 import com.simobr.bananabrain.core.domain.economy.Economy
 import com.simobr.bananabrain.core.domain.model.AdState
 import com.simobr.bananabrain.core.domain.model.DailyState
@@ -49,6 +50,9 @@ class DailyStateRepository @Inject constructor(db: BananaDatabase) {
     val all: Flow<List<DailyState>> = dao.observeAll().map { rows -> rows.map { it.toDomain() } }
 
     fun observe(dateIso: String): Flow<DailyState?> = dao.observe(dateIso).map { it?.toDomain() }
+
+    /** The boards behind [dateIso]'s DailyState, in play order. */
+    fun observeBoards(dateIso: String): Flow<List<DailyBoard>> = dao.observeBoards(dateIso).map { rows -> rows.map { it.toDomain() } }
 
     suspend fun save(state: DailyState) = dao.upsert(state.toEntity())
 }

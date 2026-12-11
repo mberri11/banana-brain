@@ -28,4 +28,7 @@
 
     <!-- Play debug route overlay -->
     <string name="debug_play_overlay">N %1$d · recall %2$.1f / %3$.1f s · dropped %4$d</string>
+
+    <!-- Daily debug route overlay: date, N, slots of 1…N -->
+    <string name="debug_daily_overlay">%1$s · N %2$d · slots %3$s</string>
 </resources>

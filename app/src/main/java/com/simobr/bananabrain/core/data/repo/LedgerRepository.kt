@@ -59,6 +59,5 @@ class LedgerRepository @Inject constructor(
     }
 
     // new_best and beat_kiki_{mode} are written with the run that earned them: RunRecorder.
-
-    suspend fun earnDailyComplete(): LedgerEntry = economy.dailyComplete().also { dao.insert(it.toEntity()) }
+    // daily_complete is written with the board that completes the date: DailyRecorder.
 }

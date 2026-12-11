@@ -42,6 +42,15 @@ enum class KikiOutfit {
     Crown,
     /** outfit_bow_tie */
     BowTie,
+    ;
+
+    companion object {
+        /** Content outfit id ("party_hat") → Kiki look; "default" and unknown ids → no outfit. */
+        fun fromContentId(id: String?): KikiOutfit {
+            val name = id?.split('_')?.joinToString("") { part -> part.replaceFirstChar { it.uppercase() } }
+            return entries.firstOrNull { it.name == name } ?: None
+        }
+    }
 }
 
 /** The VectorDrawable for one pose in one look. Never recolour or redraw Kiki. */

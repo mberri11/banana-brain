@@ -90,12 +90,13 @@ class PlayViewModelTest {
         env.close()
     }
 
-    private fun vm(mode: Mode = Mode.ENDLESS, n: Int = 4, seed: Long = 42L): PlayViewModel {
+    private fun vm(mode: Mode = Mode.ENDLESS, n: Int = 4, seed: Long = 42L, route: PlayRoute? = null): PlayViewModel {
         val ads = StubAdGate()
         val vm = PlayViewModel(
-            PlayRoute(mode, startN = n, seed = seed),
+            route ?: PlayRoute(mode, startN = n, seed = seed),
             Logic.rules, env.runs, env.ledger, env.settings, env.unlocks, feedback, env.clock,
             env.recorder,
+            env.dailyRecorder,
             InterstitialCheck(env.adState, env.pacing, ads),
             RewardedAds(env.adState, env.pacing, ads, Logic.rules),
         )
@@ -484,5 +485,151 @@ class PlayViewModelTest {
         idle()
         assertEquals(1, exits.size)
         assertEquals(1, runBlocking { env.runs.results.first() }.size)
+    }
+
+    // ---- Daily Bunch (P08) ----------------------------------------------------------------------
+
+    private val day = "2026-12-03"
+
+    private fun dailyVm(): PlayViewModel = vm(route = PlayRoute(Mode.DAILY, dateIso = day))
+
+    /** A Daily VM on a date that has a row already: it never shows a board. */
+    private fun dailyVmNoBoard(): PlayViewModel {
+        val ads = StubAdGate()
+        val vm = PlayViewModel(
+            PlayRoute(Mode.DAILY, dateIso = day),
+            Logic.rules, env.runs, env.ledger, env.settings, env.unlocks, feedback, env.clock,
+            env.recorder, env.dailyRecorder,
+            InterstitialCheck(env.adState, env.pacing, ads),
+            RewardedAds(env.adState, env.pacing, ads, Logic.rules),
+        )
+        scope.launch { vm.exit.collect { exits += it } }
+        return vm
+    }
+
+    private fun awaitExitOf(expected: PlayExit) {
+        val end = System.currentTimeMillis() + 5_000
+        while (exits.lastOrNull() != expected && System.currentTimeMillis() < end) {
+            idle()
+            Thread.sleep(5)
+        }
+        assertEquals(expected, exits.lastOrNull())
+    }
+
+    private fun clearBoard(vm: PlayViewModel) {
+        tapInOrder(vm, 1..ui(vm).n)
+        frames(vm, 600)
+    }
+
+    private fun missBoard(vm: PlayViewModel) {
+        vm.onTileDown(1)
+        vm.onTileDown(ui(vm).n) // wrong: the one life goes
+        frames(vm, 1_200)
+    }
+
+    private fun savedBoards(): Int = runBlocking { env.dailyRecorder.result(day) }?.boards?.size ?: -1
+
+    private fun awaitSaved(count: Int) {
+        val end = System.currentTimeMillis() + 5_000
+        while (savedBoards() != count && System.currentTimeMillis() < end) {
+            idle()
+            Thread.sleep(5)
+        }
+        assertEquals(count, savedBoards())
+    }
+
+    @Test
+    fun daily_fiveSeededBoards_oneLife_noStealBar_missMovesOn() {
+        val vm = dailyVm()
+        val deal = Boards.daily(day, Logic.rules.run.dailyBoards)
+        assertEquals(5, ui(vm).n)
+        assertEquals(deal[0], ui(vm).tiles.map { it.tile })
+        assertEquals(1, ui(vm).lives)
+        assertNull(ui(vm).stealBar)
+        // The DailyState row exists from the start (crash-proof), with no board yet.
+        assertEquals(0, savedBoards())
+
+        clearBoard(vm)
+        assertEquals(deal[1], ui(vm).tiles.map { it.tile })
+        missBoard(vm) // no game over, no second chance: the next board starts
+        assertEquals(Phase.MEMORIZE, ui(vm).phase)
+        assertNull(ui(vm).gameOver)
+        assertEquals(7, ui(vm).n)
+        assertEquals(deal[2], ui(vm).tiles.map { it.tile })
+        assertEquals(1, ui(vm).lives)
+        awaitSaved(2)
+    }
+
+    @Test
+    fun daily_allFivePlayed_12onBoard5_thenTheResult_complete3once_beatKikiDaily() {
+        val vm = dailyVm()
+        clearBoard(vm)
+        missBoard(vm)
+        clearBoard(vm)
+        clearBoard(vm)
+        clearBoard(vm) // N = 9: Kiki's line
+        assertNotNull(ui(vm).kikiDrops)
+        vm.onKeepGoing()
+        awaitExitOf(PlayExit.DailyResult(day))
+        val result = runBlocking { env.dailyRecorder.result(day) }!!
+        assertEquals(listOf(true, false, true, true, true), result.boards.sortedBy { it.index }.map { it.cleared })
+        assertEquals(4, result.state.boardsCleared)
+        assertTrue(result.state.completed)
+        val rows = runBlocking { env.ledger.all() }.map { it.amount to it.reason }.sortedBy { it.second }
+        assertEquals(listOf(5 to "beat_kiki_daily", 3 to "daily_complete"), rows)
+        // No RunResult and no 11c count for the Daily.
+        assertTrue(runBlocking { env.runs.results.first() }.isEmpty())
+        assertEquals(0, runBlocking { env.adState.adState.first() }.gameOversSinceInterstitial)
+    }
+
+    @Test
+    fun daily_allFiveMissed_isStillComplete_noTwelve() {
+        val vm = dailyVm()
+        repeat(5) { missBoard(vm) }
+        awaitExitOf(PlayExit.DailyResult(day))
+        val result = runBlocking { env.dailyRecorder.result(day) }!!
+        assertEquals(0, result.state.boardsCleared)
+        assertTrue(result.state.completed)
+        assertEquals(listOf(3 to "daily_complete"), runBlocking { env.ledger.all() }.map { it.amount to it.reason })
+    }
+
+    @Test
+    fun daily_leaveEarly_notComplete_noReward_andTheDateIsNotPlayedAgain() {
+        val vm = dailyVm()
+        clearBoard(vm)
+        vm.onTileDown(1)
+        vm.onBack()
+        assertTrue(ui(vm).leave!!.daily)
+        vm.onLeave()
+        awaitExitOf(PlayExit.Home)
+        awaitSaved(1)
+        assertFalse(runBlocking { env.dailyRecorder.result(day) }!!.state.completed)
+        assertTrue(runBlocking { env.ledger.all() }.isEmpty())
+        exits.clear()
+        dailyVmNoBoard()
+        awaitExitOf(PlayExit.DailyDone(day))
+    }
+
+    @Test
+    fun daily_killedMidBunch_nextOpenShowsTheBoardsSoFar_neverAReplay() {
+        val vm = dailyVm()
+        clearBoard(vm)
+        missBoard(vm)
+        awaitSaved(2)
+        // The process dies here (nothing else runs); the app opens the Daily again.
+        dailyVmNoBoard()
+        awaitExitOf(PlayExit.DailyDone(day))
+        assertEquals(2, savedBoards())
+        assertTrue(runBlocking { env.ledger.all() }.isEmpty())
+        assertEquals(1, ui(vm).lives) // the old VM is untouched
+    }
+
+    @Test
+    fun daily_kikiAlreadyBeatenInDaily_board5ClearGoesStraightToTheResult() {
+        runBlocking { env.recorder.recordKikiWin(Mode.DAILY) }
+        val vm = dailyVm()
+        repeat(5) { clearBoard(vm) }
+        assertNull(ui(vm).kikiDrops)
+        awaitExitOf(PlayExit.DailyResult(day))
     }
 }

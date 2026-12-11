@@ -4,6 +4,8 @@ import androidx.annotation.StringRes
 import androidx.navigation.NavController
 import com.simobr.bananabrain.R
 import com.simobr.bananabrain.core.domain.model.Mode
+import com.simobr.bananabrain.feature.daily.state.DailyDoneRoute
+import com.simobr.bananabrain.feature.daily.state.DailyIntroRoute
 import com.simobr.bananabrain.feature.play.state.PlayRoute
 
 /**
@@ -23,12 +25,9 @@ object ShellScreens {
         ScreenEntry("06", "06–09", R.string.mode_endless, listOf(PlayRoute(Mode.ENDLESS))),
         ScreenEntry("23g", "23g", R.string.mode_blitz, listOf(PlayRoute(Mode.BLITZ))),
         ScreenEntry("23h", "23h", R.string.mode_reverse, listOf(PlayRoute(Mode.REVERSE))),
-        ScreenEntry("14", "14", R.string.screen_14, listOf(Routes.DailyIntro)),
-        ScreenEntry("14p", "14 · play", R.string.screen_14_play, listOf(Routes.DailyPlay)),
-        ScreenEntry("14l", "14 · leave", R.string.screen_14_leave, listOf(Routes.DailyPlay, Routes.LeaveDaily)),
-        ScreenEntry("12d", "12", R.string.mode_daily, listOf(Routes.DailyPlay, Routes.KikiDrops(Mode.DAILY))),
-        ScreenEntry("15", "15", R.string.screen_15, listOf(Routes.DailyResult)),
-        ScreenEntry("23b", "23b", R.string.screen_23b, listOf(Routes.DailyDone)),
+        // 14 opens 23b instead on a day already played; the bunch itself (and 15) start from 14's button.
+        ScreenEntry("14", "14", R.string.screen_14, listOf(DailyIntroRoute())),
+        ScreenEntry("23b", "23b", R.string.screen_23b, listOf(DailyDoneRoute())),
         ScreenEntry("16", "16", R.string.screen_16, listOf(Routes.Records)),
         ScreenEntry("17", "17", R.string.screen_17, listOf(Routes.Closet)),
         ScreenEntry("18", "18", R.string.screen_18, listOf(Routes.PeelsSheet)),
