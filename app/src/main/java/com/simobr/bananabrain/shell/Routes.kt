@@ -53,4 +53,7 @@ object Routes {
 
     /** 21 About / privacy. */
     @Serializable data object About
+
+    /** "Open-source licences" from 21 (no design frame: the two font licences). */
+    @Serializable data object Licences
 }

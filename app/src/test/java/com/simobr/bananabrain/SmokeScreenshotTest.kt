@@ -24,6 +24,16 @@ import com.simobr.bananabrain.core.audio.Feedback
 import com.simobr.bananabrain.core.audio.MusicScene
 import com.simobr.bananabrain.core.audio.Sfx
 import com.simobr.bananabrain.core.haptics.HapticKind
+import com.simobr.bananabrain.core.domain.Logic
+import com.simobr.bananabrain.core.domain.economy.Economy
+import com.simobr.bananabrain.core.domain.model.Mode
+import com.simobr.bananabrain.feature.home.state.HomeUiMapper
+import com.simobr.bananabrain.feature.home.ui.HomeActions
+import com.simobr.bananabrain.feature.home.ui.HomeScreen
+import com.simobr.bananabrain.shell.MenuContent
+import java.time.Clock
+import java.time.LocalDate
+import java.time.ZoneOffset
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -47,10 +57,14 @@ class SmokeScreenshotTest {
         override fun event(sound: Sfx?, haptic: HapticKind?, rate: Float) = Unit
     }
 
-    /** The shell at its start destination (05 Home placeholder). */
+    /** The shell at its start destination: the real 05 HomeScreen (first launch state; its ViewModel needs Hilt). */
     @Test
     fun smoke() {
-        composeRule.setContent { BananaBrainRoot(feedback = silent, leaveApp = {}) }
+        val today = LocalDate.of(2026, 12, 11)
+        val clock = Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
+        val home = HomeUiMapper.state(emptyList(), emptyList(), emptyList(), "none", Mode.ENDLESS, today, Logic.rules, Economy(Logic.economy, clock))
+        val menu = MenuContent(home = { _, bottomBar, _ -> HomeScreen(home, HomeActions(), bottomBar) })
+        composeRule.setContent { BananaBrainRoot(feedback = silent, leaveApp = {}, menu = menu) }
         composeRule.onRoot().captureRoboImage("${roborazziSystemPropertyOutputDirectory()}/_smoke.png")
     }
 

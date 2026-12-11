@@ -36,6 +36,7 @@ object ShellScreens {
         ScreenEntry("20a", "20a", R.string.screen_20a, listOf(Routes.Settings)),
         ScreenEntry("20b", "20b", R.string.screen_20b, listOf(Routes.Settings, Routes.ResetConfirm)),
         ScreenEntry("21", "21", R.string.screen_21, listOf(Routes.Settings, Routes.About)),
+        ScreenEntry("licences", "21 →", R.string.about_licences, listOf(Routes.Settings, Routes.About, Routes.Licences)),
     )
 
     fun byKey(key: String): ScreenEntry? = all.firstOrNull { it.key == key }

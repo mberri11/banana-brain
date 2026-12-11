@@ -6,6 +6,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.ViewModelStoreOwner
+import com.simobr.bananabrain.feature.about.ui.AboutDestination
+import com.simobr.bananabrain.feature.about.ui.LicencesScreen
+import com.simobr.bananabrain.feature.home.state.HomeNav
+import com.simobr.bananabrain.feature.home.state.HomeViewModel
+import com.simobr.bananabrain.feature.home.ui.HomeDestination
+import com.simobr.bananabrain.feature.records.ui.RecordsDestination
+import com.simobr.bananabrain.feature.settings.ui.ResetConfirmDestination
+import com.simobr.bananabrain.feature.settings.ui.SettingsDestination
+import com.simobr.bananabrain.feature.settings.ui.SettingsNav
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
@@ -31,9 +41,6 @@ import com.simobr.bananabrain.feature.peels.ui.PeelsSheetDestination
 import com.simobr.bananabrain.feature.play.state.PlayExit
 import com.simobr.bananabrain.feature.play.state.PlayRoute
 import com.simobr.bananabrain.feature.play.ui.PlayDestination
-
-/** Peels shown on placeholder chips until the real screens read the ledger. */
-private const val PLACEHOLDER_PEELS = 0
 
 private val dialogProps = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
 
@@ -63,6 +70,24 @@ class ShopContent(
 )
 
 /**
+ * 05, 16, 20a, 20b, 21 and the licences list. Real ones by default; the shell's Back-table test
+ * hands in stand-ins (the real ones need Hilt ViewModels).
+ */
+class MenuContent(
+    val home: @Composable (onNav: (HomeNav) -> Unit, bottomBar: @Composable () -> Unit, onShown: () -> Unit) -> Unit =
+        { onNav, bottomBar, onShown -> HomeDestination(onNav, bottomBar, onShown) },
+    val records: @Composable (bottomBar: @Composable () -> Unit, onShown: () -> Unit) -> Unit =
+        { bottomBar, onShown -> RecordsDestination(bottomBar, onShown) },
+    val settings: @Composable (nav: SettingsNav, onShown: () -> Unit) -> Unit =
+        { nav, onShown -> SettingsDestination(nav, onShown) },
+    val resetConfirm: @Composable (settingsEntry: ViewModelStoreOwner, onClose: () -> Unit) -> Unit =
+        { entry, onClose -> ResetConfirmDestination(entry, onClose) },
+    val about: @Composable (onBack: () -> Unit, onLicences: () -> Unit, onShown: () -> Unit) -> Unit =
+        { onBack, onLicences, onShown -> AboutDestination(onBack, onLicences, onShown) },
+    val licences: @Composable (onBack: () -> Unit) -> Unit = { onBack -> LicencesScreen(onBack) },
+)
+
+/**
  * Every route of the design with its LOGIC Back behaviour. [leaveApp] finishes the activity
  * (01 and Home when something is under them; at the root, Home lets the system go home so the
  * predictive back-to-home animation plays).
@@ -76,6 +101,7 @@ fun ShellNavHost(
         { route, onExit, onShown -> PlayDestination(route, onExit, onShown) },
     daily: DailyContent = remember { DailyContent() },
     shop: ShopContent = remember { ShopContent() },
+    menu: MenuContent = remember { MenuContent() },
 ) {
     val nav = navController
     NavHost(nav, startDestination = Routes.Home, modifier = modifier) {
@@ -114,38 +140,29 @@ fun ShellNavHost(
             // At the root the system handles Back (leave the app, predictive back-to-home).
             val hasBelow = remember { nav.previousBackStackEntry != null }
             BackHandler(enabled = hasBelow) { leaveApp() }
-            Placeholder(
-                "05",
-                stringResource(R.string.screen_05),
-                stringResource(R.string.back_leave_app),
-                MusicScene.MENU,
-                topBar = { PeelsTopBar(PLACEHOLDER_PEELS, { nav.navigate(Routes.PeelsSheet) }, { nav.navigate(Routes.Settings) }) },
-                bottomBar = { TabsBar(Tab.PLAY) { nav.goTab(it) } },
-            ) {
-                GoButton("06", stringResource(R.string.btn_peel)) { nav.navigate(PlayRoute(Mode.ENDLESS)) }
-                // The Daily chip (P10) opens 14; a day already played shows 23b instead (and 23b → 14 when not).
-                GoButton("14", stringResource(R.string.mode_daily)) { nav.navigate(DailyIntroRoute()) }
-                GoButton("23b", stringResource(R.string.screen_23b)) { nav.navigate(DailyDoneRoute()) }
-                GoButton("19a", stringResource(R.string.screen_19, stringResource(R.string.mode_blitz))) {
-                    nav.navigate(Routes.ModeUnlock(Mode.BLITZ))
-                }
-                GoButton("19a", stringResource(R.string.screen_19, stringResource(R.string.mode_reverse))) {
-                    nav.navigate(Routes.ModeUnlock(Mode.REVERSE))
-                }
-                GoButton("23g", stringResource(R.string.mode_blitz)) { nav.navigate(PlayRoute(Mode.BLITZ)) }
-                GoButton("23h", stringResource(R.string.mode_reverse)) { nav.navigate(PlayRoute(Mode.REVERSE)) }
-            }
+            val feedback = LocalFeedback.current
+            menu.home(
+                { to ->
+                    when (to) {
+                        is HomeNav.Play -> nav.navigate(PlayRoute(to.mode))
+                        // 14 opens 23b instead when today's bunch is played.
+                        HomeNav.Daily -> nav.navigate(DailyIntroRoute())
+                        is HomeNav.Unlock -> nav.navigate(Routes.ModeUnlock(to.mode))
+                        HomeNav.Peels -> nav.navigate(Routes.PeelsSheet)
+                        HomeNav.Settings -> nav.navigate(Routes.Settings)
+                    }
+                },
+                { TabsBar(Tab.PLAY) { nav.goTab(it) } },
+                { feedback.setMusicScene(MusicScene.MENU) },
+            )
         }
         composable<Routes.Records> {
             BackTo(nav, Routes.Home)
-            Placeholder(
-                "16",
-                stringResource(R.string.screen_16),
-                stringResource(R.string.back_to_home),
-                MusicScene.MENU,
-                topBar = { BackTopBar(stringResource(R.string.screen_16)) { nav.backTo(Routes.Home) } },
-                bottomBar = { TabsBar(Tab.RECORDS) { nav.goTab(it) } },
-            ) {}
+            val feedback = LocalFeedback.current
+            menu.records(
+                { TabsBar(Tab.RECORDS) { nav.goTab(it) } },
+                { feedback.setMusicScene(MusicScene.MENU) },
+            )
         }
         composable<Routes.Closet> {
             // Back → the Play tab (Home); with the buy dialog open, Back closes the dialog first.
@@ -169,8 +186,12 @@ fun ShellNavHost(
             ClearDialogDim()
             shop.modeUnlock(entry.toRoute<Routes.ModeUnlock>().mode) { to ->
                 when (to) {
-                    // Home selects the unlocked mode (P10); the dialog closes.
-                    is ModeUnlockNav.Unlocked, ModeUnlockNav.Close -> nav.popBackStack()
+                    // Home selects the unlocked mode; the dialog closes.
+                    is ModeUnlockNav.Unlocked -> {
+                        nav.homeEntryOrNull()?.savedStateHandle?.set(HomeViewModel.KEY_SELECTED, to.mode.name)
+                        nav.popBackStack()
+                    }
+                    ModeUnlockNav.Close -> nav.popBackStack()
                     ModeUnlockNav.Peels -> nav.navigate(Routes.PeelsSheet) { popUpTo<Routes.ModeUnlock> { inclusive = true } }
                 }
             }
@@ -233,33 +254,35 @@ fun ShellNavHost(
         // ---- 20 / 21 Settings, About ------------------------------------------------------------
         composable<Routes.Settings> {
             BackTo(nav, Routes.Home)
-            Placeholder(
-                "20a",
-                stringResource(R.string.screen_20a),
-                stringResource(R.string.back_to_home),
-                MusicScene.MENU,
-                topBar = { BackTopBar(stringResource(R.string.screen_20a)) { nav.backTo(Routes.Home) } },
-            ) {
-                GoButton("02a", stringResource(R.string.btn_replay_tutorial)) { nav.navigate(Routes.TutorialTap1) }
-                GoButton("21", stringResource(R.string.btn_about)) { nav.navigate(Routes.About) }
-                GoButton("20b", stringResource(R.string.btn_reset_progress)) { nav.navigate(Routes.ResetConfirm) }
-            }
+            val feedback = LocalFeedback.current
+            menu.settings(
+                SettingsNav(
+                    back = { nav.backTo(Routes.Home) },
+                    replayTutorial = { nav.navigate(Routes.TutorialTap1) },
+                    about = { nav.navigate(Routes.About) },
+                    reset = { nav.navigate(Routes.ResetConfirm) },
+                ),
+                { feedback.setMusicScene(MusicScene.MENU) },
+            )
         }
+        // 20b draws its own ink scrim over 20a and shares 20a's ViewModel; Back closes it (= Cancel).
         dialog<Routes.ResetConfirm>(dialogProperties = dialogProps) {
-            DialogPlaceholder("20b", stringResource(R.string.screen_20b), stringResource(R.string.back_close)) {
-                GoButton("20a", stringResource(R.string.btn_cancel)) { nav.popBackStack() }
-                GoButton("20a", stringResource(R.string.btn_reset)) { nav.popBackStack() }
-            }
+            ClearDialogDim()
+            val settingsEntry = remember(it) { nav.getBackStackEntry<Routes.Settings>() }
+            menu.resetConfirm(settingsEntry) { nav.popBackStack() }
         }
         composable<Routes.About> {
             BackTo(nav, Routes.Settings)
-            Placeholder(
-                "21",
-                stringResource(R.string.screen_21),
-                stringResource(R.string.back_to_settings),
-                MusicScene.MENU,
-                topBar = { BackTopBar(stringResource(R.string.screen_21)) { nav.backTo(Routes.Settings) } },
-            ) {}
+            val feedback = LocalFeedback.current
+            menu.about(
+                { nav.backTo(Routes.Settings) },
+                { nav.navigate(Routes.Licences) },
+                { feedback.setMusicScene(MusicScene.MENU) },
+            )
+        }
+        composable<Routes.Licences> {
+            BackTo(nav, Routes.About)
+            menu.licences { nav.backTo(Routes.About) }
         }
     }
 }
@@ -289,6 +312,13 @@ fun NavController.backTo(target: Any) {
         val current = currentBackStackEntry?.destination?.id ?: return
         navigate(target) { popUpTo(current) { inclusive = true } }
     }
+}
+
+/** Home's back-stack entry (it is the start destination), or null when it is not in the stack. */
+private fun NavController.homeEntryOrNull() = try {
+    getBackStackEntry<Routes.Home>()
+} catch (_: IllegalArgumentException) {
+    null
 }
 
 /** Back to the Home already in the stack (it is the start destination), or a fresh Home. */
