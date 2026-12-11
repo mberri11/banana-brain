@@ -9,11 +9,16 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.union
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -31,13 +36,10 @@ import androidx.compose.ui.res.stringResource
 import com.simobr.bananabrain.R
 import com.simobr.bananabrain.core.audio.Feedback
 import com.simobr.bananabrain.core.audio.MusicScene
-import com.simobr.bananabrain.core.designsystem.component.SecondaryButton
 import com.simobr.bananabrain.core.designsystem.theme.BananaColors
 import com.simobr.bananabrain.core.designsystem.theme.BananaTheme
 import com.simobr.bananabrain.core.domain.model.Mode
-import com.simobr.bananabrain.core.domain.run.Phase
 import com.simobr.bananabrain.core.haptics.Haptics
-import com.simobr.bananabrain.feature.play.state.PlayExit
 import com.simobr.bananabrain.feature.play.state.PlayRoute
 import com.simobr.bananabrain.feature.play.state.PlayUiState
 import com.simobr.bananabrain.feature.play.state.TimerSnapshot
@@ -49,8 +51,8 @@ import kotlinx.coroutines.isActive
 
 /**
  * Debug only: the real play screen for any mode at any N with a fixed seed, plus an overlay
- * (N, elapsed / allowed recall time, dropped frames). Game over / Leave close it; Kiki drops
- * shows a "Keep going" stand-in for 12 (P07).
+ * (N, elapsed / allowed recall time, dropped frames). 11 and 12 are the real screens: Home and
+ * Leave close it, Play again starts a new run here (at the same debug N).
  *
  * adb shell am start -n com.simobr.bananabrain/.debug.PlayDebugActivity --es mode ENDLESS --ei n 7 --el seed 42
  */
@@ -77,9 +79,9 @@ class PlayDebugActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalFeedback provides feedback) {
                     PlayDestination(
                         route = route,
-                        onExit = { exit -> if (exit !is PlayExit.KikiDrops) finish() },
+                        onExit = { finish() },
                         onShown = { feedback.setMusicScene(MusicScene.BOARD) },
-                        overlay = { state, timer, keepGoing -> DebugOverlay(state, timer, keepGoing) },
+                        overlay = { state, timer -> DebugOverlay(state, timer) },
                     )
                 }
             }
@@ -112,7 +114,8 @@ class PlayDebugActivity : ComponentActivity() {
 
 /** N, recall time used / allowed, frames dropped since launch (a frame later than 1.5 refresh intervals). */
 @Composable
-private fun BoxScope.DebugOverlay(state: PlayUiState, timer: () -> TimerSnapshot, keepGoing: () -> Unit) {
+private fun BoxScope.DebugOverlay(state: PlayUiState, timer: () -> TimerSnapshot) {
+    if (state.gameOver != null || state.kikiDrops != null) return // 11 and 12 stay clean
     val spacing = BananaTheme.spacing
     val view = LocalView.current
     var dropped by remember { mutableIntStateOf(0) }
@@ -134,15 +137,18 @@ private fun BoxScope.DebugOverlay(state: PlayUiState, timer: () -> TimerSnapshot
             ((t.totalMs - t.leftMs) / MS_PER_TENTH) to (t.totalMs / MS_PER_TENTH)
         }
     }
-    Column(
-        verticalArrangement = Arrangement.spacedBy(spacing.s4),
-        horizontalAlignment = Alignment.End,
+    // Top-left, right under the header (status bar + 4 + 48 + 4 dp): the strip above Kiki's timer
+    // row holds no button. Not in the status-bar band (the system clock draws over it), not at the
+    // bottom (the Steal bar).
+    val sizes = BananaTheme.sizes
+    Box(
         modifier = Modifier
-            .align(Alignment.BottomEnd)
-            .safeDrawingPadding()
-            .padding(spacing.s8)
-            .background(BananaColors.Ink.copy(alpha = OVERLAY_ALPHA))
-            .padding(spacing.s4),
+            .align(Alignment.TopStart)
+            .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)))
+            .padding(
+                start = sizes.playHeaderPaddingH,
+                top = sizes.playHeaderPaddingTop + sizes.playHeaderHeight + sizes.playHeaderPaddingBottom,
+            ),
     ) {
         Text(
             stringResource(
@@ -154,10 +160,11 @@ private fun BoxScope.DebugOverlay(state: PlayUiState, timer: () -> TimerSnapshot
             ),
             style = BananaTheme.type.caption,
             color = BananaColors.Cream,
+            maxLines = 1,
+            modifier = Modifier
+                .background(BananaColors.Ink)
+                .padding(horizontal = spacing.s4),
         )
-        if (state.phase == Phase.KIKI_DROPS) {
-            SecondaryButton(title = stringResource(R.string.debug_play_keep_going), onClick = keepGoing, icon = null)
-        }
     }
 }
 
@@ -166,4 +173,3 @@ private const val NANOS_PER_S = 1_000_000_000.0
 private const val LATE_FACTOR = 1.5
 private const val MS_PER_TENTH = 100L
 private const val TENTHS = 10.0
-private const val OVERLAY_ALPHA = 0.7f

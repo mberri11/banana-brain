@@ -9,7 +9,6 @@ import com.simobr.bananabrain.core.domain.economy.LedgerReason
 import com.simobr.bananabrain.core.domain.economy.Purchase
 import com.simobr.bananabrain.core.domain.economy.SpendOutcome
 import com.simobr.bananabrain.core.domain.model.LedgerEntry
-import com.simobr.bananabrain.core.domain.model.Mode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -59,13 +58,7 @@ class LedgerRepository @Inject constructor(
         economy.adReward(previous).also { dao.insert(it.toEntity()) }
     }
 
-    /** +5 the first time Kiki is beaten in [mode]; null if that row already exists. */
-    suspend fun earnBeatKikiOnce(mode: Mode): LedgerEntry? = db.withTransaction {
-        if (dao.exists(LedgerReason.beatKiki(mode))) return@withTransaction null
-        economy.beatKiki(mode).also { dao.insert(it.toEntity()) }
-    }
-
-    suspend fun earnNewBest(): LedgerEntry = economy.newBest().also { dao.insert(it.toEntity()) }
+    // new_best and beat_kiki_{mode} are written with the run that earned them: RunRecorder.
 
     suspend fun earnDailyComplete(): LedgerEntry = economy.dailyComplete().also { dao.insert(it.toEntity()) }
 }

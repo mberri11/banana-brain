@@ -31,6 +31,26 @@ enum class Sfx(@RawRes val resId: Int, val fileName: String, val volume: Float =
     UNLOCK(R.raw.sfx_unlock, "sfx_unlock"),
 }
 
+/**
+ * The stings that take the music off while they play (docs/SOUND.md "Music scenes": 11 game
+ * over, 12 Kiki drops), and the 12 thud the fanfare follows, with their lengths read from the
+ * files (SoundLengthTest checks them).
+ */
+object Stings {
+    const val GAME_OVER_MS = 1_880L
+    const val NEW_BEST_MS = 1_600L
+    const val FANFARE_MS = 2_200L
+    const val BANANA_THUD_MS = 300L
+
+    fun lengthMs(sfx: Sfx): Long = when (sfx) {
+        Sfx.GAME_OVER -> GAME_OVER_MS
+        Sfx.NEW_BEST -> NEW_BEST_MS
+        Sfx.STING_FANFARE -> FANFARE_MS
+        Sfx.BANANA_THUD -> BANANA_THUD_MS
+        else -> 0L
+    }
+}
+
 /** The one music loop. */
 object MusicTrack {
     @RawRes

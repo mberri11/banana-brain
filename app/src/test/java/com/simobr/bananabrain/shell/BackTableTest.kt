@@ -149,33 +149,6 @@ class BackTableTest {
     }
 
     @Test
-    fun play_gameOver_replacesTheRunWith11_backSavesAndGoesHome() {
-        open(PlayRoute(Mode.REVERSE))
-        exitPlay(PlayExit.GameOver(Mode.REVERSE))
-        assertAt(Routes.GameOver::class)
-        assertFalse(stack().any { it?.contains("PlayRoute") == true })
-        back()
-        assertAt(Routes.Home::class)
-        assertEquals(1, stack().size)
-    }
-
-    @Test
-    fun play_kikiDrops_opens12_overTheRun() {
-        open(PlayRoute(Mode.BLITZ))
-        exitPlay(PlayExit.KikiDrops(Mode.BLITZ))
-        assertAt(Routes.KikiDrops::class)
-        back() // = Keep going
-        assertAt(PlayRoute::class)
-    }
-
-    @Test
-    fun kikiDrops12_backIsKeepGoing_backToTheRun() {
-        open(PlayRoute(Mode.ENDLESS), Routes.KikiDrops(Mode.ENDLESS))
-        back()
-        assertAt(PlayRoute::class)
-    }
-
-    @Test
     fun kikiDrops12_inDaily_backIsKeepGoing_toTheResult15() {
         open(Routes.DailyPlay, Routes.KikiDrops(Mode.DAILY))
         back()

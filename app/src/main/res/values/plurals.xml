@@ -29,4 +29,16 @@
         <item quantity="one">Free · %1$d of %2$d today</item>
         <item quantity="other">Free · %1$d of %2$d today</item>
     </plurals>
+
+    <!-- 11a Second chance: "1 life" in "Keep going at 8 with 1 life." -->
+    <plurals name="game_over_lives">
+        <item quantity="one">%1$d life</item>
+        <item quantity="other">%1$d lives</item>
+    </plurals>
+
+    <!-- 11a Second chance pay button: "3 peels". -->
+    <plurals name="game_over_pay_peels">
+        <item quantity="one">%1$d peel</item>
+        <item quantity="other">%1$d peels</item>
+    </plurals>
 </resources>

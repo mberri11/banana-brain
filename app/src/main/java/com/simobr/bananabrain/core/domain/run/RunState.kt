@@ -28,6 +28,8 @@ data class RunState(
     val previousBest: Int,
     /** True when the ledger already holds beat_kiki_{mode}. */
     val kikiBeatenBefore: Boolean,
+    /** N = kikiLine was cleared in this run for the first time ever in this mode (12 was shown). */
+    val kikiBeatenThisRun: Boolean,
     val seed: Long,
     val board: List<Tile>,
     val peeled: Set<Int>,
@@ -51,7 +53,17 @@ data class RunState(
     val ended: Boolean,
 ) {
     val stealRevealing: Boolean get() = stealRevealLeftMs > 0
+
+    /** New personal best in this mode (11b, +1 new_best): the run's score beats the best before it. */
+    val isNewBest: Boolean get() = score > previousBest
 }
+
+/**
+ * What a finished run writes (P07, one transaction): the RunResult and +1 new_best when
+ * [newBest] (at most once per run). beat_kiki_{mode} is not here: it is written the moment 12
+ * shows ([RunEffect.KikiDrops]), so a killed app can never lose it or show 12 twice.
+ */
+data class RunEnd(val result: RunResult, val newBest: Boolean)
 
 data class RunStep(val state: RunState, val effects: List<RunEffect> = emptyList())
 
@@ -93,14 +105,16 @@ sealed interface RunEffect {
     data class LevelCleared(val n: Int) : RunEffect
     data object StealRevealed : RunEffect
 
-    /** First clear of N = kikiLine in this mode: +5 peels, ledger beat_kiki_{mode}. */
+    /**
+     * First clear of N = kikiLine in this mode: 12 shows, and +5 beat_kiki_{mode} is written now,
+     * in its own transaction (not at run end).
+     */
     data class KikiDrops(val mode: Mode) : RunEffect
     data object KikiLaughs : RunEffect
     data object GameOver : RunEffect
-    data class SaveRun(val result: RunResult) : RunEffect
 
-    /** +1 peel, ledger new_best. At most once per run. */
-    data class NewBest(val score: Int) : RunEffect
+    /** The run is over (game over left, or 23d Leave): everything it writes, in one place. */
+    data class RunEnded(val end: RunEnd) : RunEffect
 
     /** Counts as a game over for the interstitial counter, then runs the interstitial check. */
     data class InterstitialCheck(val mode: Mode) : RunEffect

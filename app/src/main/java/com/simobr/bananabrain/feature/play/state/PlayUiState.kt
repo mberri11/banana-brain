@@ -8,6 +8,7 @@ import com.simobr.bananabrain.core.designsystem.component.PowerUpState
 import com.simobr.bananabrain.core.designsystem.component.TileTransition
 import com.simobr.bananabrain.core.domain.model.Mode
 import com.simobr.bananabrain.core.domain.run.Phase
+import java.time.LocalDate
 import kotlin.math.ceil
 
 /** The pill under the timer (06, 09, 23g, 23h). */
@@ -42,6 +43,34 @@ data class StealSheetUi(val cost: Int, val balance: Int, val ad: AdOfferUi, val 
     val canPay: Boolean get() = balance >= cost
 }
 
+/**
+ * 11a / 11b Game over. [best] = the best in this mode including this run ("Best 8 · Kiki 9").
+ * [newBest]: Kiki claps, "New best · +[newBestPeels]".
+ */
+data class GameOverUi(
+    val mode: Mode,
+    val score: Int,
+    val best: Int,
+    val kikiLine: Int,
+    val durationMs: Long,
+    val newBest: Boolean,
+    val newBestPeels: Int,
+    val secondChance: SecondChanceUi,
+)
+
+/** 11a offers Second chance (once per run); 11b says it was used. Never in Daily (no game over there). */
+sealed interface SecondChanceUi {
+    /** "Keep going at [n] with [lives] life." · "[cost] peels" · "Watch ad". */
+    data class Offer(val n: Int, val lives: Int, val cost: Int, val canPay: Boolean, val ad: AdOfferUi) : SecondChanceUi
+    data object Used : SecondChanceUi
+}
+
+/**
+ * 12 Kiki drops his banana, and the 13a card it shares: "[you] vs [kiki]" (the level reached
+ * after clearing 9, vs Kiki's 9), "+[reward] first win in [mode]", the local [date].
+ */
+data class KikiDropsUi(val mode: Mode, val you: Int, val kiki: Int, val reward: Int, val date: LocalDate)
+
 /** 23d "Leave this run?": "You're on level 8. Leaving ends the run with a score of 7." */
 data class LeaveUi(val level: Int, val score: Int)
 
@@ -72,6 +101,10 @@ data class PlayUiState(
     val tileTransition: TileTransition = TileTransition.Snap,
     /** Kiki chews while the recall timer runs (not paused, no sheet, no steal reveal). */
     val kikiChewing: Boolean = false,
+    /** 11a / 11b over everything. */
+    val gameOver: GameOverUi? = null,
+    /** 12 over the frozen board. */
+    val kikiDrops: KikiDropsUi? = null,
 )
 
 /**

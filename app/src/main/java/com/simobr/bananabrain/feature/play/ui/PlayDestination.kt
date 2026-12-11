@@ -30,10 +30,10 @@ import kotlinx.coroutines.isActive
  * The play destination: its ViewModel, the frame clock, lifecycle and Back.
  * - Time: a withFrameNanos loop (monotonic frame time) while the run needs it, never wall-clock.
  * - ON_PAUSE (Home, recents, a call, split screen, screen off) → PAUSED: 23d on return
- *   (LOGIC "app resumed").
- * - Back follows the LOGIC Back table in the ViewModel; no back preview on play screens (23d).
- * [onShown] runs each time the screen comes up (music scene). [overlay] = debug-only extras; its
- * last argument stands in for screen 12's "Keep going" where no 12 is on top.
+ *   (LOGIC "app resumed"). On 11 and 12 nothing runs, so nothing pauses.
+ * - Back follows the LOGIC Back table in the ViewModel (11: save → Home, 12: Keep going); no
+ *   back preview on play screens (23d).
+ * [onShown] runs each time the screen comes up (music scene). [overlay] = debug-only extras.
  */
 @Composable
 fun PlayDestination(
@@ -41,7 +41,7 @@ fun PlayDestination(
     onExit: (PlayExit) -> Unit,
     onShown: () -> Unit,
     modifier: Modifier = Modifier,
-    overlay: (@Composable BoxScope.(PlayUiState, () -> TimerSnapshot, () -> Unit) -> Unit)? = null,
+    overlay: (@Composable BoxScope.(PlayUiState, () -> TimerSnapshot) -> Unit)? = null,
 ) {
     val vm = hiltViewModel<PlayViewModel, PlayViewModel.Factory>(
         key = route.toString(),
@@ -55,7 +55,7 @@ fun PlayDestination(
     LaunchedEffect(Unit) { onShown() }
     LaunchedEffect(vm) { vm.exit.collect { exit(it) } }
 
-    PlayLifecycle(onPaused = vm::onAppPaused, onResumed = vm::onBackFromKikiDrops)
+    PlayLifecycle(onPaused = vm::onAppPaused)
 
     val ticking = vm.needsFrames(state)
     LaunchedEffect(ticking) {
@@ -87,31 +87,30 @@ fun PlayDestination(
                         onStealUsePeels = vm::onStealUsePeels,
                         onStealWatchAd = vm::onStealWatchAd,
                         onStealDismiss = vm::onStealDismiss,
+                        onSecondChancePeels = vm::onSecondChancePeels,
+                        onSecondChanceWatchAd = vm::onSecondChanceWatchAd,
+                        onPlayAgain = vm::onPlayAgain,
+                        onGameOverHome = vm::onGameOverHome,
+                        onKeepGoing = vm::onKeepGoing,
                     )
                 },
             )
-            overlay?.invoke(this, s, timer, vm::onBackFromKikiDrops)
+            overlay?.invoke(this, s, timer)
         }
     }
 }
 
 /**
  * LOGIC "app resumed": the run pauses as soon as the screen loses the foreground (ON_PAUSE, which
- * also comes with calls and split screen), not only when it is hidden (ON_STOP). ON_RESUME is
- * the return from 12 ("Keep going").
+ * also comes with calls and split screen), not only when it is hidden (ON_STOP).
  */
 @Composable
-internal fun PlayLifecycle(onPaused: () -> Unit, onResumed: () -> Unit) {
+internal fun PlayLifecycle(onPaused: () -> Unit) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val paused by rememberUpdatedState(onPaused)
-    val resumed by rememberUpdatedState(onResumed)
     DisposableEffect(lifecycle) {
         val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_PAUSE -> paused()
-                Lifecycle.Event.ON_RESUME -> resumed()
-                else -> Unit
-            }
+            if (event == Lifecycle.Event.ON_PAUSE) paused()
         }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }

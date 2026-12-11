@@ -6,6 +6,8 @@ import com.simobr.bananabrain.core.domain.economy.Purchase
 import com.simobr.bananabrain.core.domain.economy.SpendOutcome
 import com.simobr.bananabrain.core.domain.model.LedgerEntry
 import com.simobr.bananabrain.core.domain.model.Mode
+import com.simobr.bananabrain.core.domain.model.RunResult
+import com.simobr.bananabrain.core.domain.run.RunEnd
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -41,7 +43,7 @@ class LedgerRepositoryTest {
     fun tearDown() = env.close()
 
     /** Earns exactly [peels] with daily_open-free reasons (new_best rows of +1). */
-    private suspend fun fund(peels: Int) = repeat(peels) { ledger.earnNewBest() }
+    private suspend fun fund(peels: Int) = env.fund(peels)
 
     // ---- sums -------------------------------------------------------------------------------
 
@@ -49,7 +51,7 @@ class LedgerRepositoryTest {
     fun balance_isTheSumOfTheRows() = runBlocking {
         assertEquals(0, ledger.balance.first())
         ledger.grantDailyOpenIfDue() // +2
-        ledger.earnBeatKikiOnce(Mode.ENDLESS) // +5
+        env.recorder.recordKikiWin(Mode.ENDLESS) // +5
         ledger.earnDailyComplete() // +3
         ledger.spend(Purchase.Steal) // −2
         assertEquals(8, ledger.balance.first())
@@ -200,14 +202,6 @@ class LedgerRepositoryTest {
         env.clock.now = ZonedDateTime.of(2026, 12, 10, 0, 0, 0, 0, casablanca).toInstant()
         assertEquals(3, ledger.earnAdReward().amount)
         assertEquals(8, ledger.balance.first())
-    }
-
-    @Test
-    fun beatKiki_oncePerMode() = runBlocking {
-        assertNotNull(ledger.earnBeatKikiOnce(Mode.ENDLESS))
-        assertNull(ledger.earnBeatKikiOnce(Mode.ENDLESS))
-        assertNotNull(ledger.earnBeatKikiOnce(Mode.BLITZ))
-        assertEquals(10, ledger.balance.first())
     }
 
     // ---- unlocks: equippedOutfit only, ownership from the ledger ----------------------------

@@ -7,19 +7,24 @@ import com.simobr.bananabrain.core.designsystem.component.PowerUpState
 import com.simobr.bananabrain.core.designsystem.component.TileState
 import com.simobr.bananabrain.core.designsystem.component.TileTransition
 import com.simobr.bananabrain.core.domain.model.Mode
+import com.simobr.bananabrain.core.domain.rules.EconomyRules
 import com.simobr.bananabrain.core.domain.rules.RunRules
 import com.simobr.bananabrain.core.domain.run.FailCause
 import com.simobr.bananabrain.core.domain.run.Phase
 import com.simobr.bananabrain.core.domain.run.RunState
+import java.time.LocalDate
 
-/** What the run state alone does not know. */
+/** What the run state alone does not know. [today] = local date (12 and its share card). */
 data class PlayExtras(
     val balance: Int,
-    val stealCost: Int,
+    val economy: EconomyRules,
     val colourBlind: Boolean,
     val outfit: KikiOutfit,
     val ad: AdOfferUi,
-)
+    val today: LocalDate,
+) {
+    val stealCost: Int get() = economy.stealCost
+}
 
 private const val MS_PER_TENTH = 100L
 
@@ -70,6 +75,29 @@ fun RunState.toPlayUi(rules: RunRules, extras: PlayExtras, stealRevealedHere: Bo
         else -> TileTransition.Snap
     },
     kikiChewing = phase == Phase.RECALL && !paused && !stealSheetOpen && !stealRevealing,
+    gameOver = if (phase == Phase.GAME_OVER) gameOverUi(rules, extras) else null,
+    kikiDrops = if (phase == Phase.KIKI_DROPS) {
+        KikiDropsUi(mode, you = minOf(n + 1, rules.nMax), kiki = rules.kikiLine, reward = extras.economy.beatKiki, date = extras.today)
+    } else {
+        null
+    },
+)
+
+/** 11a / 11b: score = highest N cleared; Second chance once per run, 3 peels or a rewarded ad. */
+private fun RunState.gameOverUi(rules: RunRules, extras: PlayExtras) = GameOverUi(
+    mode = mode,
+    score = score,
+    best = maxOf(previousBest, score),
+    kikiLine = rules.kikiLine,
+    durationMs = durationMs,
+    newBest = isNewBest,
+    newBestPeels = extras.economy.newBest,
+    secondChance = if (secondChanceUsed) {
+        SecondChanceUi.Used
+    } else {
+        val cost = extras.economy.secondChanceCost
+        SecondChanceUi.Offer(n = n, lives = rules.secondChanceLives, cost = cost, canPay = extras.balance >= cost, ad = extras.ad)
+    },
 )
 
 /** Tile looks per LOGIC + captions; while paused the board is covered (nothing to peek at). */

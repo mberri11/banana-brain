@@ -87,15 +87,40 @@ data class PlayActions(
     val onStealUsePeels: () -> Unit = {},
     val onStealWatchAd: () -> Unit = {},
     val onStealDismiss: () -> Unit = {},
+    val onSecondChancePeels: () -> Unit = {},
+    val onSecondChanceWatchAd: () -> Unit = {},
+    val onPlayAgain: () -> Unit = {},
+    val onGameOverHome: () -> Unit = {},
+    val onKeepGoing: () -> Unit = {},
 )
 
 /**
- * 06–10, 23d, 23g–i: header, Kiki's timer, the status pill, the board, the power-up bar; the
- * Steal sheet and the Leave dialog over it. Stateless: [state] + [timer] (read while drawing).
- * [adMarker] draws the design canvas's ad placement box in screenshot tests only.
+ * 06–12, 23d, 23g–i: header, Kiki's timer, the status pill, the board, the power-up bar; the
+ * Steal sheet and the Leave dialog over it; 12 over the frozen board; 11 instead of the board.
+ * Stateless: [state] + [timer] (read while drawing). [adMarker] draws the design canvas's ad
+ * placement box in screenshot tests only.
  */
 @Composable
 fun PlayScreen(
+    state: PlayUiState,
+    timer: () -> TimerSnapshot,
+    actions: PlayActions,
+    modifier: Modifier = Modifier,
+    adMarker: (@Composable () -> Unit)? = null,
+) {
+    val gameOver = state.gameOver
+    if (gameOver != null) {
+        GameOverScreen(gameOver, state.outfit, actions, modifier)
+        return
+    }
+    Box(modifier.fillMaxSize()) {
+        BoardScreen(state, timer, actions, adMarker = adMarker)
+        state.kikiDrops?.let { KikiDropsScreen(it, state.outfit, actions) }
+    }
+}
+
+@Composable
+private fun BoardScreen(
     state: PlayUiState,
     timer: () -> TimerSnapshot,
     actions: PlayActions,

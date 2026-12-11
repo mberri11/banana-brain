@@ -30,6 +30,7 @@ class RunReducer(private val rules: RunRules, private val seeds: SeedSource) {
             score = 0,
             previousBest = previousBest,
             kikiBeatenBefore = kikiBeatenBefore,
+            kikiBeatenThisRun = false,
             seed = 0L,
             board = emptyList(),
             peeled = emptySet(),
@@ -64,8 +65,9 @@ class RunReducer(private val rules: RunRules, private val seeds: SeedSource) {
             RunEvent.CloseSteal -> if (s.stealSheetOpen) RunStep(s.copy(stealSheetOpen = false)) else RunStep(s)
             RunEvent.UseSteal -> useSteal(s)
             RunEvent.SecondChance -> secondChance(s)
-            RunEvent.KeepGoing -> if (s.phase == Phase.KIKI_DROPS) nextLevel(s.copy(kikiBeatenBefore = true)) else RunStep(s)
-            RunEvent.Pause -> if (s.phase in IN_RUN && !s.paused) RunStep(s.copy(paused = true)) else RunStep(s)
+            RunEvent.KeepGoing -> if (s.phase == Phase.KIKI_DROPS) nextLevel(s) else RunStep(s)
+            // 12 runs no timer: nothing to pause (its Back is Keep going).
+            RunEvent.Pause -> if (s.phase in IN_RUN && s.phase != Phase.KIKI_DROPS && !s.paused) RunStep(s.copy(paused = true)) else RunStep(s)
             RunEvent.Resume -> if (s.paused) RunStep(s.copy(paused = false)) else RunStep(s)
             is RunEvent.Finish -> if (s.phase == Phase.GAME_OVER) end(s, event.dateIso) else RunStep(s)
             is RunEvent.Leave -> leave(s, event.dateIso)
@@ -199,9 +201,9 @@ class RunReducer(private val rules: RunRules, private val seeds: SeedSource) {
     }
 
     private fun afterLevelClear(s: RunState): RunStep {
-        if (s.n == rules.kikiLine && !s.kikiBeatenBefore) {
+        if (s.n == rules.kikiLine && !s.kikiBeatenBefore && !s.kikiBeatenThisRun) {
             return RunStep(
-                s.copy(phase = Phase.KIKI_DROPS, phaseElapsedMs = 0L),
+                s.copy(phase = Phase.KIKI_DROPS, phaseElapsedMs = 0L, kikiBeatenThisRun = true),
                 listOf(RunEffect.KikiDrops(s.mode), Haptic(HapticKind.HEAVY)),
             )
         }
@@ -270,12 +272,8 @@ class RunReducer(private val rules: RunRules, private val seeds: SeedSource) {
             livesLeft = s.lives,
             dateIso = dateIso,
         )
-        val effects = buildList {
-            add(RunEffect.SaveRun(result))
-            if (s.score > s.previousBest) add(RunEffect.NewBest(s.score))
-            add(RunEffect.InterstitialCheck(s.mode))
-        }
-        return RunStep(s.copy(ended = true), effects)
+        val end = RunEnd(result, newBest = s.isNewBest)
+        return RunStep(s.copy(ended = true), listOf(RunEffect.RunEnded(end), RunEffect.InterstitialCheck(s.mode)))
     }
 
     private fun startNumber(s: RunState): Int = if (s.mode == Mode.REVERSE) s.n else 1

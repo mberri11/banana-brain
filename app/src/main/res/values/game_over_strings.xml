@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- P07: 11a / 11b game over, 12 Kiki drops his banana, 13a share card (specs + BB Screens B–C). -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="game_over_title">Game over</string>
+    <string name="game_over_score">Score</string>
+    <string name="game_over_best">Best %1$d · Kiki %2$d</string>
+    <!-- "Endless · 1 min 48 s" -->
+    <string name="game_over_meta">%1$s · %2$s</string>
+    <string name="game_over_min_s">%1$d min %2$d s</string>
+    <!-- Under a minute (not on the frames): "48 s". -->
+    <string name="game_over_s">%1$d s</string>
+    <string name="game_over_new_best">New best · +%1$d</string>
+    <string name="game_over_second_chance">Second chance</string>
+    <!-- "Keep going at 8 with 1 life. Once per run." (%2$s = game_over_lives) -->
+    <!-- %1$d is the level N, not a count; the count ("1 life") is the plural %2$s. -->
+    <string name="game_over_second_chance_body" tools:ignore="PluralsCandidate">Keep going at %1$d with %2$s. Once per run.</string>
+    <string name="game_over_watch_ad">Watch ad</string>
+    <!-- 23a: every rewarded button when no ad is loaded. -->
+    <string name="no_ad_right_now">No ad right now</string>
+    <string name="game_over_second_chance_used">Second chance already used this run.</string>
+    <string name="game_over_play_again">Play again</string>
+    <string name="game_over_home">Home</string>
+
+    <string name="kiki_drops_title">You beat Kiki!</string>
+    <string name="kiki_drops_you">you</string>
+    <string name="kiki_drops_kiki">Kiki</string>
+    <string name="kiki_drops_vs">vs</string>
+    <string name="kiki_drops_reward">+%1$d</string>
+    <!-- "first win in Endless" -->
+    <string name="kiki_drops_first_win">first win in %1$s</string>
+    <string name="kiki_drops_share">Share</string>
+    <string name="kiki_drops_keep_going">Keep going</string>
+    <string name="kiki_drops_cd_kiki">Kiki drops his banana</string>
+
+    <string name="share_card_title">I beat Kiki</string>
+    <!-- "Endless · 29 Nov 2026" -->
+    <string name="share_card_meta">%1$s · %2$s</string>
+    <string name="share_card_tagline">Chimp Memory Test · on Google Play</string>
+    <!-- Sharesheet text, 13a: "I beat Kiki: 10 vs 9 in Banana Brain." -->
+    <string name="share_card_text">I beat Kiki: %1$d vs %2$d in Banana Brain.</string>
+    <!-- 13a date: "29 Nov 2026" (java.time pattern, local date). -->
+    <string name="share_card_date_pattern" translatable="false">d MMM yyyy</string>
+</resources>

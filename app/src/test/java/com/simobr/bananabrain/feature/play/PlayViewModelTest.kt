@@ -3,6 +3,9 @@ package com.simobr.bananabrain.feature.play
 import android.app.Application
 import android.os.Looper
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.simobr.bananabrain.core.ads.InterstitialCheck
+import com.simobr.bananabrain.core.ads.RewardedAds
+import com.simobr.bananabrain.core.ads.StubAdGate
 import com.simobr.bananabrain.core.audio.Feedback
 import com.simobr.bananabrain.core.audio.MusicScene
 import com.simobr.bananabrain.core.audio.Sfx
@@ -14,9 +17,14 @@ import com.simobr.bananabrain.core.designsystem.component.TileTransition
 import com.simobr.bananabrain.core.domain.Logic
 import com.simobr.bananabrain.core.domain.board.Boards
 import com.simobr.bananabrain.core.domain.model.Mode
+import com.simobr.bananabrain.core.domain.model.RunResult
+import com.simobr.bananabrain.core.domain.run.RunEnd
 import com.simobr.bananabrain.core.domain.run.Phase
 import com.simobr.bananabrain.core.haptics.HapticKind
+import com.simobr.bananabrain.feature.play.state.AdOfferUi
+import com.simobr.bananabrain.feature.play.state.KikiDropsUi
 import com.simobr.bananabrain.feature.play.state.PlayExit
+import com.simobr.bananabrain.feature.play.state.SecondChanceUi
 import com.simobr.bananabrain.feature.play.state.PlayRoute
 import com.simobr.bananabrain.feature.play.state.PlayUiState
 import com.simobr.bananabrain.feature.play.state.PlayViewModel
@@ -39,6 +47,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.Duration
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
@@ -57,10 +66,16 @@ class PlayViewModelTest {
     data class Event(val sound: Sfx?, val haptic: HapticKind?, val rate: Float)
 
     private val events = mutableListOf<Event>()
+    private val scenes = mutableListOf<MusicScene>()
+    private val stings = mutableListOf<Boolean>()
     private val feedback = object : Feedback {
         override fun uiTap() = Unit
-        override fun setMusicScene(scene: MusicScene) = Unit
-        override fun setStingPlaying(playing: Boolean) = Unit
+        override fun setMusicScene(scene: MusicScene) {
+            scenes += scene
+        }
+        override fun setStingPlaying(playing: Boolean) {
+            stings += playing
+        }
         override fun event(sound: Sfx?, haptic: HapticKind?, rate: Float) {
             events += Event(sound, haptic, rate)
         }
@@ -76,9 +91,13 @@ class PlayViewModelTest {
     }
 
     private fun vm(mode: Mode = Mode.ENDLESS, n: Int = 4, seed: Long = 42L): PlayViewModel {
+        val ads = StubAdGate()
         val vm = PlayViewModel(
             PlayRoute(mode, startN = n, seed = seed),
             Logic.rules, env.runs, env.ledger, env.settings, env.unlocks, feedback, env.clock,
+            env.recorder,
+            InterstitialCheck(env.adState, env.pacing, ads),
+            RewardedAds(env.adState, env.pacing, ads, Logic.rules),
         )
         awaitUi(vm) { true }
         scope.launch { vm.exit.collect { exits += it } }
@@ -166,7 +185,7 @@ class PlayViewModelTest {
     @Test
     fun back_onTheStealSheet_closesIt() {
         val vm = vm()
-        runBlocking { env.ledger.earnNewBest(); env.ledger.earnNewBest() } // 2 peels
+        runBlocking { env.fund(2) } // 2 peels
         awaitUi(vm) { true }
         vm.onTileDown(1)
         awaitUi(vm) { it.stealBar == PowerUpState.Available }
@@ -185,8 +204,7 @@ class PlayViewModelTest {
         vm.onTileDown(1)
         vm.onPause()
         vm.onLeave()
-        idle()
-        assertEquals(PlayExit.Home, exits.last())
+        awaitExit() // after the run is saved
         val best = runBlocking { withTimeout(5_000) { env.runs.observeBest(Mode.ENDLESS).first { it > 0 } } }
         assertEquals(4, best)
     }
@@ -257,7 +275,7 @@ class PlayViewModelTest {
     @Test
     fun steal_usePeels_spends2_revealsAndPlaysStealWithDoubleTick() {
         val vm = vm()
-        runBlocking { repeat(3) { env.ledger.earnNewBest() } }
+        runBlocking { env.fund(3) }
         vm.onTileDown(1)
         awaitUi(vm) { it.stealBar == PowerUpState.Available }
         vm.onStealBar()
@@ -274,7 +292,7 @@ class PlayViewModelTest {
     @Test
     fun stealReveal_fadesOnItsLayout_thenANewLayoutDoesNot() {
         val vm = vm(Mode.BLITZ)
-        runBlocking { repeat(3) { env.ledger.earnNewBest() } }
+        runBlocking { env.fund(3) }
         frames(vm, 700) // Blitz: 0.6 s flash, then recall
         assertEquals(TileTransition.Flip, ui(vm).tileTransition)
         awaitUi(vm) { it.stealBar == PowerUpState.Available }
@@ -289,30 +307,182 @@ class PlayViewModelTest {
         assertEquals(TileTransition.Flip, ui(vm).tileTransition)
     }
 
+    // ---- 12 Kiki drops his banana ---------------------------------------------------------------
+
     @Test
-    fun kikiDrops_firstClearOf9_opens12_plus5Peels_appPauseDoesNotPause_keepGoingN10() {
+    fun kikiDrops_firstClearOf9_shows12_soundTimeline_appPauseDoesNotPause_backIsKeepGoing() {
         val vm = vm(n = 9)
         tapInOrder(vm, 1..9)
         frames(vm, 600)
-        assertEquals(Phase.KIKI_DROPS, ui(vm).phase)
-        assertEquals(PlayExit.KikiDrops(Mode.ENDLESS), exits.last())
-        vm.onAppPaused() // 12 is on top; nothing to pause
+        val twelve = ui(vm).kikiDrops
+        assertEquals(KikiDropsUi(Mode.ENDLESS, you = 10, kiki = 9, reward = 5, date = LocalDate.of(2026, 12, 10)), twelve)
+        assertTrue(exits.isEmpty()) // 12 is drawn by the play screen
+        // heavy + sfx_kiki_shock on the first frame; music off.
+        assertTrue(events.contains(Event(null, HapticKind.HEAVY, 1f)))
+        assertTrue(events.contains(Event(Sfx.KIKI_SHOCK, null, 1f)))
+        assertEquals(MusicScene.MENU, scenes.last())
+        assertEquals(true, stings.last())
+        // the "10" slam (double tick), the thud when the banana lands, the fanfare after it, music back.
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(230 + 500))
+        assertEquals(HapticKind.DOUBLE_TICK, events.last().haptic)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400))
+        assertEquals(Sfx.BANANA_THUD, events.last().sound)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300))
+        assertEquals(Sfx.STING_FANFARE, events.last().sound)
+        assertEquals(true, stings.last())
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(2_200))
+        assertEquals(false, stings.last())
+
+        vm.onAppPaused() // nothing runs on 12
         assertNull(ui(vm).leave)
-        vm.onBackFromKikiDrops()
+        vm.onBack() // = Keep going
         assertEquals(10, ui(vm).n)
-        val peels = runBlocking { withTimeout(5_000) { env.ledger.entries.first { list -> list.any { it.reason == "beat_kiki_endless" } } } }
-        assertEquals(5, peels.single { it.reason == "beat_kiki_endless" }.amount)
+        assertEquals(Phase.MEMORIZE, ui(vm).phase)
+        assertEquals(MusicScene.BOARD, scenes.last())
+        // +5 beat_kiki was written when 12 showed, before any run end (no RunResult yet).
+        assertEquals(listOf(5 to "beat_kiki_endless"), runBlocking { env.ledger.all() }.map { it.amount to it.reason })
+        assertTrue(runBlocking { env.runs.results.first() }.isEmpty())
     }
 
     @Test
-    fun gameOver_lastLife_playsGameOverAndExitsTo11() {
-        val vm = vm()
-        repeat(3) {
-            vm.onTileDown(1)
-            vm.onTileDown(4) // wrong
+    fun runEnd_after12_writesResult_andNewBest_beatKikiAlreadyThere_once() {
+        val vm = vm(n = 9)
+        tapInOrder(vm, 1..9)
+        frames(vm, 600)
+        vm.onKeepGoing()
+        loseAllLives(vm)
+        assertEquals(Phase.GAME_OVER, ui(vm).phase)
+        assertTrue(ui(vm).gameOver!!.newBest)
+        vm.onGameOverHome()
+        awaitExit()
+        val rows = runBlocking { env.ledger.all() }.map { it.amount to it.reason }
+        assertEquals(listOf(5 to "beat_kiki_endless", 1 to "new_best"), rows)
+        assertEquals(9, runBlocking { env.runs.best(Mode.ENDLESS) })
+        // 11c counter: one game over counted (no interstitial: none loaded, first session).
+        assertEquals(1, runBlocking { env.adState.adState.first() }.gameOversSinceInterstitial)
+    }
+
+    @Test
+    fun kikiDrops_notAgain_whenTheLedgerHasTheRow() {
+        runBlocking {
+            env.recorder.recordKikiWin(Mode.ENDLESS)
+        }
+        val vm = vm(n = 9)
+        tapInOrder(vm, 1..9)
+        frames(vm, 600)
+        assertNull(ui(vm).kikiDrops)
+        assertEquals(10, ui(vm).n)
+    }
+
+    // ---- 11 Game over --------------------------------------------------------------------------
+
+    private fun loseAllLives(vm: PlayViewModel) {
+        while (ui(vm).phase != Phase.GAME_OVER) {
+            val start = if (ui(vm).mode == Mode.REVERSE) ui(vm).n else 1
+            if (ui(vm).phase == Phase.MEMORIZE) vm.onTileDown(start)
+            vm.onTileDown(ui(vm).n) // wrong (expects 2)
             frames(vm, 1_200)
         }
-        assertTrue(events.any { it.sound == Sfx.GAME_OVER })
-        assertEquals(PlayExit.GameOver(Mode.ENDLESS), exits.last())
+    }
+
+    private fun awaitExit() {
+        val end = System.currentTimeMillis() + 5_000
+        while (exits.isEmpty() && System.currentTimeMillis() < end) {
+            idle()
+            Thread.sleep(5)
+        }
+        assertEquals(PlayExit.Home, exits.lastOrNull())
+    }
+
+    @Test
+    fun gameOver_11a_laughs_heavy_stingThenMusicBack_secondChanceOffered() {
+        val vm = vm()
+        loseAllLives(vm)
+        val over = ui(vm).gameOver!!
+        assertFalse(over.newBest) // score 0, best 0
+        assertEquals(SecondChanceUi.Offer(n = 4, lives = 1, cost = 3, canPay = false, ad = AdOfferUi.Unavailable), over.secondChance)
+        val last = events.takeLast(3)
+        assertEquals(listOf(Event(null, HapticKind.HEAVY, 1f), Event(Sfx.GAME_OVER, null, 1f), Event(Sfx.KIKI_LAUGH, null, 1f)), last)
+        assertEquals(MusicScene.MENU, scenes.last())
+        assertEquals(true, stings.last())
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1_880))
+        assertEquals(false, stings.last())
+        vm.onAppPaused() // nothing to pause on 11
+        assertNull(ui(vm).leave)
+    }
+
+    @Test
+    fun gameOver_11b_newBest_clapsAndDoubleTicksAfterTheCountUp() {
+        val vm = vm()
+        tapInOrder(vm, 1..4)
+        frames(vm, 600) // score 4 > best 0
+        loseAllLives(vm)
+        assertTrue(ui(vm).gameOver!!.newBest)
+        assertTrue(events.contains(Event(Sfx.NEW_BEST, null, 1f)))
+        assertTrue(events.contains(Event(Sfx.KIKI_CLAP, null, 1f)))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400))
+        assertEquals(Event(null, HapticKind.DOUBLE_TICK, 1f), events.last())
+    }
+
+    @Test
+    fun secondChance_3peels_sameN_oneLife_newLayout_onceThenUsed() {
+        runBlocking { env.fund(3) }
+        val vm = vm()
+        tapInOrder(vm, 1..4)
+        frames(vm, 600) // N = 5
+        loseAllLives(vm)
+        val seed = ui(vm).dealKey
+        vm.onSecondChancePeels()
+        awaitUi(vm) { it.phase == Phase.MEMORIZE }
+        assertEquals(5, ui(vm).n)
+        assertEquals(1, ui(vm).lives)
+        assertTrue(ui(vm).dealKey != seed)
+        assertEquals(MusicScene.BOARD, scenes.last())
+        assertEquals(false, stings.last())
+        assertEquals(listOf(-3 to "second_chance"), runBlocking { env.ledger.all() }.filter { it.amount < 0 }.map { it.amount to it.reason })
+        loseAllLives(vm)
+        assertEquals(SecondChanceUi.Used, ui(vm).gameOver!!.secondChance)
+        vm.onSecondChancePeels() // used: nothing
+        idle()
+        assertEquals(Phase.GAME_OVER, ui(vm).phase)
+    }
+
+    @Test
+    fun secondChance_shortOfPeels_orNoAd_doesNothing() {
+        runBlocking { env.fund(2) }
+        val vm = vm()
+        loseAllLives(vm)
+        vm.onSecondChancePeels()
+        vm.onSecondChanceWatchAd() // stub: never loaded, never pays
+        idle()
+        assertEquals(Phase.GAME_OVER, ui(vm).phase)
+        assertEquals(2, runBlocking { env.ledger.balance.first() })
+    }
+
+    @Test
+    fun playAgain_savesTheRun_thenANewRunHere() {
+        val vm = vm()
+        tapInOrder(vm, 1..4)
+        frames(vm, 600)
+        loseAllLives(vm)
+        vm.onPlayAgain()
+        awaitUi(vm) { it.phase == Phase.MEMORIZE && it.lives == 3 }
+        assertEquals(4, ui(vm).n)
+        assertTrue(exits.isEmpty())
+        assertEquals(4, runBlocking { env.runs.best(Mode.ENDLESS) })
+        assertEquals(MusicScene.BOARD, scenes.last())
+    }
+
+    @Test
+    fun gameOver_back_savesAndGoesHome_once() {
+        val vm = vm()
+        loseAllLives(vm)
+        vm.onBack()
+        vm.onBack()
+        vm.onGameOverHome()
+        awaitExit()
+        idle()
+        assertEquals(1, exits.size)
+        assertEquals(1, runBlocking { env.runs.results.first() }.size)
     }
 }

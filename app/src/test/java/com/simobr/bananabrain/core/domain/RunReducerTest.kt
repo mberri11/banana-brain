@@ -11,6 +11,7 @@ import com.simobr.bananabrain.core.domain.run.RunEffect
 import com.simobr.bananabrain.core.domain.run.RunEvent
 import com.simobr.bananabrain.core.domain.run.RunEvent.Tick
 import com.simobr.bananabrain.core.domain.run.RunEvent.TapTile
+import com.simobr.bananabrain.core.domain.run.RunEnd
 import com.simobr.bananabrain.core.domain.run.RunReducer
 import com.simobr.bananabrain.core.domain.run.RunState
 import com.simobr.bananabrain.core.domain.run.RunStep
@@ -343,6 +344,18 @@ class RunReducerTest {
     }
 
     @Test
+    fun kikiDrops_onceInARun_theRunEndCarriesOnlyResultAndNewBest() {
+        val nine = reducer.clearBoardOnly(start(startN = 9).state)
+        val twelve = reducer.reduce(nine, Tick(600)).state
+        assertTrue(twelve.kikiBeatenThisRun)
+        val ten = reducer.reduce(twelve, RunEvent.KeepGoing).state
+        val left = reducer.reduce(reducer.reduce(ten, RunEvent.Pause).state, RunEvent.Leave("2026-12-10"))
+        assertEquals(RunEnd(RunResult(Mode.ENDLESS, 9, ten.durationMs, ten.lives, "2026-12-10"), newBest = true), left.effects.filterIsInstance<RunEffect.RunEnded>().single().end)
+        val over = reducer.reduce(gameOverFrom(ten), RunEvent.Finish("2026-12-10"))
+        assertEquals(9, over.effects.filterIsInstance<RunEffect.RunEnded>().single().end.result.score)
+    }
+
+    @Test
     fun kikiDrops_perMode() {
         for (mode in listOf(Mode.ENDLESS, Mode.BLITZ, Mode.REVERSE)) {
             val nine = reducer.clearBoardOnly(start(mode, startN = 9).state)
@@ -460,8 +473,7 @@ class RunReducerTest {
         val step = reducer.reduce(s, RunEvent.Finish("2026-12-09"))
         assertEquals(
             listOf(
-                RunEffect.SaveRun(RunResult(Mode.ENDLESS, 4, s.durationMs, 0, "2026-12-09")),
-                RunEffect.NewBest(4),
+                RunEffect.RunEnded(RunEnd(RunResult(Mode.ENDLESS, 4, s.durationMs, 0, "2026-12-09"), newBest = true)),
                 RunEffect.InterstitialCheck(Mode.ENDLESS),
             ),
             step.effects,
@@ -474,8 +486,9 @@ class RunReducerTest {
     fun gameOver_finish_noNewBestWhenScoreIsNotAbovePreviousBest() {
         val s = gameOverFrom(reducer.clear(start(previousBest = 4).state))
         val effects = reducer.reduce(s, RunEvent.Finish("2026-12-09")).effects
-        assertFalse(effects.any { it is RunEffect.NewBest })
-        assertTrue(effects.any { it is RunEffect.SaveRun })
+        val end = effects.filterIsInstance<RunEffect.RunEnded>().single().end
+        assertFalse(end.newBest)
+        assertEquals(4, end.result.score)
     }
 
     @Test
@@ -513,8 +526,7 @@ class RunReducerTest {
         val step = reducer.reduce(s, RunEvent.Leave("2026-12-09"))
         assertEquals(
             listOf(
-                RunEffect.SaveRun(RunResult(Mode.ENDLESS, 4, s.durationMs, 3, "2026-12-09")),
-                RunEffect.NewBest(4),
+                RunEffect.RunEnded(RunEnd(RunResult(Mode.ENDLESS, 4, s.durationMs, 3, "2026-12-09"), newBest = true)),
                 RunEffect.InterstitialCheck(Mode.ENDLESS),
             ),
             step.effects,

@@ -23,8 +23,6 @@ object ShellScreens {
         ScreenEntry("06", "06–09", R.string.mode_endless, listOf(PlayRoute(Mode.ENDLESS))),
         ScreenEntry("23g", "23g", R.string.mode_blitz, listOf(PlayRoute(Mode.BLITZ))),
         ScreenEntry("23h", "23h", R.string.mode_reverse, listOf(PlayRoute(Mode.REVERSE))),
-        ScreenEntry("11", "11a / 11b", R.string.mode_endless, listOf(Routes.GameOver(Mode.ENDLESS))),
-        ScreenEntry("12", "12", R.string.mode_endless, listOf(PlayRoute(Mode.ENDLESS), Routes.KikiDrops(Mode.ENDLESS))),
         ScreenEntry("14", "14", R.string.screen_14, listOf(Routes.DailyIntro)),
         ScreenEntry("14p", "14 · play", R.string.screen_14_play, listOf(Routes.DailyPlay)),
         ScreenEntry("14l", "14 · leave", R.string.screen_14_leave, listOf(Routes.DailyPlay, Routes.LeaveDaily)),
