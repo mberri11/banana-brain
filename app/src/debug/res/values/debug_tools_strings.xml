@@ -33,4 +33,10 @@
 
     <!-- Daily debug route overlay: date, N, slots of 1…N -->
     <string name="debug_daily_overlay">%1$s · N %2$d · slots %3$s</string>
+    <!-- Route list: UMP debug (debug builds only). -->
+    <string name="debug_consent_eea">Consent: debug geography EEA</string>
+    <string name="debug_consent_reset">Reset consent</string>
+    <string name="debug_consent_reset_sub">ConsentInformation.reset() · next start asks again</string>
+    <string name="debug_on">On · applies at the next start</string>
+    <string name="debug_off">Off</string>
 </resources>

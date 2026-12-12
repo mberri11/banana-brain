@@ -1,7 +1,7 @@
 package com.simobr.bananabrain.feature.about.state
 
 import androidx.lifecycle.ViewModel
-import com.simobr.bananabrain.core.ads.AdGate
+import com.simobr.bananabrain.core.ads.AdSdk
 import com.simobr.bananabrain.core.audio.Feedback
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +16,7 @@ data class FontLicence(val asset: String)
  */
 @HiltViewModel
 class AboutViewModel @Inject constructor(
-    private val ads: AdGate,
+    private val ads: AdSdk,
     private val feedback: Feedback,
 ) : ViewModel() {
     val privacyOptions: StateFlow<Boolean> = ads.privacyOptionsRequired

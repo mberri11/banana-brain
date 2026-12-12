@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug only: the test phone's UMP test-device hash (logcat "Ads": "this device = …"). Used only
+     while the route list's "Consent: debug geography EEA" is on. -->
+<resources>
+    <string name="ads_test_device_hash" translatable="false"></string>
+</resources>

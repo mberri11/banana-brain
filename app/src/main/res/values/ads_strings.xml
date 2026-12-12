@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- P12: 03 Ads explainer, and the rewarded / ad states of 23a and 23e (all three placements). -->
+<resources>
+    <string name="explainer_title">Free to play. Paid for by ads.</string>
+    <string name="explainer_row_free">Ads keep Banana Brain free. There is nothing to buy.</string>
+    <string name="explainer_row_tap">Video ads for peels or power-ups only play when you tap to watch one.</string>
+    <string name="explainer_row_never">Never during a game. Next, Google asks how ads may use your data. You can change it any time in Settings.</string>
+    <string name="explainer_continue">Continue</string>
+
+    <!-- 23e: "Next ad in 2:14 · 3 of 5 today" / "5 of 5 today · back tomorrow". -->
+    <string name="ad_next_in">Next ad in %1$s · %2$d of %3$d today</string>
+    <string name="ad_countdown" translatable="false">%1$d:%2$02d</string>
+    <string name="ad_daily_cap">%1$d of %2$d today · back tomorrow</string>
+
+    <!-- 23a: the button was tapped just as the ad failed. -->
+    <string name="ad_snackbar_no_ad">No ad right now, try again later</string>
+    <string name="ad_snackbar_ok">OK</string>
+</resources>

@@ -12,10 +12,16 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.lifecycleScope
+import com.simobr.bananabrain.core.ads.admob.AdMobSdk
 import com.simobr.bananabrain.core.audio.Feedback
 import com.simobr.bananabrain.core.designsystem.theme.BananaMotion
 import com.simobr.bananabrain.core.haptics.Haptics
+import com.simobr.bananabrain.shell.Routes
 import com.simobr.bananabrain.shell.ShellViewModel
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -27,6 +33,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var haptics: Haptics
+
+    @Inject
+    lateinit var ads: AdMobSdk
 
     private val shell: ShellViewModel by viewModels()
 
@@ -56,11 +65,24 @@ class MainActivity : ComponentActivity() {
         }
 
         haptics.attach(window.decorView)
+        ads.attach(this)
+        // Every start of an onboarded player requests consent info again (04 if it became
+        // required). The first launch asks only from 03 Continue: no SDK call before that.
+        if (savedInstanceState == null) {
+            lifecycleScope.launch {
+                if (shell.startRoute.filterNotNull().first() == Routes.Home) ads.onStartup()
+            }
+        }
         val openScreen = if (BuildConfig.DEBUG) intent.getStringExtra(EXTRA_OPEN_SCREEN) else null
         setContent {
             val start by shell.startRoute.collectAsState()
             BananaBrainRoot(feedback = feedback, leaveApp = { finish() }, startRoute = start, openScreenKey = openScreen)
         }
+    }
+
+    override fun onDestroy() {
+        ads.detach(this)
+        super.onDestroy()
     }
 
     companion object {

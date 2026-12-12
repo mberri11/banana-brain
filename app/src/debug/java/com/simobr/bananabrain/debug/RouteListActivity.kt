@@ -17,6 +17,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,6 +64,9 @@ class RouteListActivity : ComponentActivity() {
     @Inject
     lateinit var haptics: Haptics
 
+    @Inject
+    lateinit var debugConsent: DebugConsent
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -100,6 +106,29 @@ class RouteListActivity : ComponentActivity() {
                             size = ButtonSize.Small,
                         )
                     }
+                    // UMP debug: EEA geography (off = normal runs), and reset consent. Applies at the next start.
+                    var eea by remember { mutableStateOf(debugConsent.eea) }
+                    SecondaryButton(
+                        title = stringResource(R.string.debug_consent_eea),
+                        subLabel = stringResource(if (eea) R.string.debug_on else R.string.debug_off),
+                        onClick = {
+                            eea = !eea
+                            debugConsent.eea = eea
+                            feedback.uiTap()
+                        },
+                        icon = null,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    SecondaryButton(
+                        title = stringResource(R.string.debug_consent_reset),
+                        subLabel = stringResource(R.string.debug_consent_reset_sub),
+                        onClick = {
+                            debugConsent.resetConsent()
+                            feedback.uiTap()
+                        },
+                        icon = null,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                     for (entry in ShellScreens.all) {
                         SecondaryButton(
                             title = stringResource(R.string.routes_row, entry.id, stringResource(entry.title)),

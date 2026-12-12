@@ -3,7 +3,7 @@ package com.simobr.bananabrain.feature.settings.state
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.simobr.bananabrain.core.ads.AdGate
+import com.simobr.bananabrain.core.ads.AdSdk
 import com.simobr.bananabrain.core.audio.Feedback
 import com.simobr.bananabrain.core.data.repo.DailyStateRepository
 import com.simobr.bananabrain.core.data.repo.LedgerRepository
@@ -52,7 +52,7 @@ class SettingsViewModel @Inject constructor(
     private val settingsRepo: SettingsRepository,
     ledger: LedgerRepository,
     daily: DailyStateRepository,
-    private val ads: AdGate,
+    private val ads: AdSdk,
     private val progress: ProgressReset,
     private val feedback: Feedback,
     clock: Clock,

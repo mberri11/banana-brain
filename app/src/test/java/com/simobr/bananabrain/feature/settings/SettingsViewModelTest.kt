@@ -3,7 +3,7 @@ package com.simobr.bananabrain.feature.settings
 import android.app.Application
 import android.os.Looper
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.simobr.bananabrain.core.ads.StubAdGate
+import com.simobr.bananabrain.core.ads.FakeAdSdk
 import com.simobr.bananabrain.core.audio.Feedback
 import com.simobr.bananabrain.core.audio.MusicScene
 import com.simobr.bananabrain.core.audio.Sfx
@@ -66,7 +66,7 @@ class SettingsViewModelTest {
     }
 
     private fun vm(): SettingsViewModel {
-        val vm = SettingsViewModel(env.settings, env.ledger, env.daily, StubAdGate(), env.reset, feedback, env.clock)
+        val vm = SettingsViewModel(env.settings, env.ledger, env.daily, FakeAdSdk(), env.reset, feedback, env.clock)
         scope.launch { vm.ui.collect {} }
         await(vm) { true }
         return vm
