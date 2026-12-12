@@ -9,6 +9,7 @@ import com.simobr.bananabrain.core.data.repo.AdStateRepository
 import com.simobr.bananabrain.core.data.repo.DailyRecorder
 import com.simobr.bananabrain.core.data.repo.DailyStateRepository
 import com.simobr.bananabrain.core.data.repo.LedgerRepository
+import com.simobr.bananabrain.core.data.repo.OnboardingRepository
 import com.simobr.bananabrain.core.data.repo.ProgressReset
 import com.simobr.bananabrain.core.data.repo.RunRecorder
 import com.simobr.bananabrain.core.data.repo.RunResultRepository
@@ -69,6 +70,7 @@ class DataTestEnv(val dir: File, val clock: MutableClock) {
     val runs = RunResultRepository(db)
     val daily = DailyStateRepository(db)
     val settings = SettingsRepository(settingsStore, appScope)
+    val onboarding = OnboardingRepository(settingsStore, appScope)
     val adState = AdStateRepository(adStateStore)
     val unlocks = UnlocksRepository(unlocksStore, ledger, economy, Logic.rules)
     val recorder = RunRecorder(db, economy)

@@ -299,6 +299,18 @@ data class BananaTypography(
     val aboutBlurb: TextStyle = bananaTextStyle(TypeFace.Fredoka, 15f, FontWeight.Normal, 22.5f),
     val aboutCardTitle: TextStyle = bananaTextStyle(TypeFace.Fredoka, 16f, FontWeight.Bold, 19.2f),
     val aboutCardBody: TextStyle = bananaTextStyle(TypeFace.Fredoka, 14f, FontWeight.Normal, 21f),
+    /** 01 bubble 600 18px/1.3; headline Luckiest 38px/1.05 (text-wrap: balance); body 400 17px/1.45. */
+    /** 01 "Show me": Luckiest 28px/1. */
+    val onboardButton: TextStyle = bananaTextStyle(TypeFace.Luckiest, 28f, FontWeight.Normal, 28f),
+    val onboardBubble: TextStyle = bananaTextStyle(TypeFace.Fredoka, 18f, FontWeight.SemiBold, 23.4f),
+    val onboardHeadline: TextStyle = bananaTextStyle(TypeFace.Luckiest, 38f, FontWeight.Normal, 39.9f)
+        .copy(lineBreak = LineBreak.Heading),
+    // Greedy line breaks, as the browser lays out "text-wrap: pretty" here (Compose's default balances).
+    val onboardBody: TextStyle = bananaTextStyle(TypeFace.Fredoka, 17f, FontWeight.Normal, 24.65f).copy(lineBreak = LineBreak.Simple),
+    /** 02 "How to play" Luckiest 24px/1; coach 600 17px/1.35; Kiki's tip 500 15px/1.35. */
+    val tutorialTitle: TextStyle = bananaTextStyle(TypeFace.Luckiest, 24f, FontWeight.Normal, 24f),
+    val coach: TextStyle = bananaTextStyle(TypeFace.Fredoka, 17f, FontWeight.SemiBold, 22.95f).copy(lineBreak = LineBreak.Simple),
+    val tutorialTip: TextStyle = bananaTextStyle(TypeFace.Fredoka, 15f, FontWeight.Medium, 20.25f).copy(lineBreak = LineBreak.Simple),
 ) {
     /** Every style by name, for the line-height and font-resolution tests. */
     fun all(): Map<String, TextStyle> = linkedMapOf(
@@ -340,6 +352,8 @@ data class BananaTypography(
         "earnText" to earnText, "spendLine" to spendLine, "historyAmount" to historyAmount,
         "historyText" to historyText, "unlockTitle" to unlockTitle, "unlockBody" to unlockBody,
         "costLine" to costLine, "shortfall" to shortfall,
+        "onboardButton" to onboardButton, "onboardBubble" to onboardBubble, "onboardHeadline" to onboardHeadline, "onboardBody" to onboardBody,
+        "tutorialTitle" to tutorialTitle, "coach" to coach, "tutorialTip" to tutorialTip,
         "homeBest" to homeBest, "dailyBadge" to dailyBadge, "dailyBadgeNew" to dailyBadgeNew,
         "recordsLabel" to recordsLabel, "recordsBest" to recordsBest, "recordsMode" to recordsMode,
         "recordsStat" to recordsStat, "recordsChartTitle" to recordsChartTitle,

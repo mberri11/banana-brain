@@ -26,11 +26,17 @@ data class StoredSettings(
     val music: Boolean = DEFAULT_SETTINGS.music,
     val haptics: Boolean = DEFAULT_SETTINGS.haptics,
     val colourBlindAssist: Boolean = DEFAULT_SETTINGS.colourBlindAssist,
+    /**
+     * First-launch gate (P11; LOGIC has no flag of its own): false → 01 → 02a → 02b → Home;
+     * true → Home. Set when the tutorial finishes or on Skip. A setting, so Reset progress keeps it.
+     */
+    val onboarded: Boolean = false,
 ) {
     fun toDomain() = Settings(sound, music, haptics, colourBlindAssist)
-}
 
-fun Settings.toStored() = StoredSettings(sound, music, haptics, colourBlindAssist)
+    /** The four switches of [s]; everything else in the file (onboarded) is kept. */
+    fun with(s: Settings) = copy(sound = s.sound, music = s.music, haptics = s.haptics, colourBlindAssist = s.colourBlindAssist)
+}
 
 private val DEFAULT_SETTINGS = Settings()
 

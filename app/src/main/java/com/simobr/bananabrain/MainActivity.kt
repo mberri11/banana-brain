@@ -9,6 +9,8 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.simobr.bananabrain.core.audio.Feedback
 import com.simobr.bananabrain.core.designsystem.theme.BananaMotion
@@ -39,8 +41,8 @@ class MainActivity : ComponentActivity() {
             window.isNavigationBarContrastEnforced = false
         }
 
-        // 00: keep the splash until settings, unlocks and the ledger are read (no network wait).
-        splash.setKeepOnScreenCondition { !shell.ready.value }
+        // 00: keep the splash until the settings DataStore (settings + onboarded) is read once.
+        splash.setKeepOnScreenCondition { shell.startRoute.value == null }
         splash.setOnExitAnimationListener { provider ->
             val motion = BananaMotion(reduced = !ValueAnimator.areAnimatorsEnabled())
             provider.iconView.animate()
@@ -56,7 +58,8 @@ class MainActivity : ComponentActivity() {
         haptics.attach(window.decorView)
         val openScreen = if (BuildConfig.DEBUG) intent.getStringExtra(EXTRA_OPEN_SCREEN) else null
         setContent {
-            BananaBrainRoot(feedback = feedback, leaveApp = { finish() }, openScreenKey = openScreen)
+            val start by shell.startRoute.collectAsState()
+            BananaBrainRoot(feedback = feedback, leaveApp = { finish() }, startRoute = start, openScreenKey = openScreen)
         }
     }
 

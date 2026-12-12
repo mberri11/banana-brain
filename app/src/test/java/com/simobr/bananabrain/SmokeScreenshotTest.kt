@@ -31,6 +31,7 @@ import com.simobr.bananabrain.feature.home.state.HomeUiMapper
 import com.simobr.bananabrain.feature.home.ui.HomeActions
 import com.simobr.bananabrain.feature.home.ui.HomeScreen
 import com.simobr.bananabrain.shell.MenuContent
+import com.simobr.bananabrain.shell.Routes
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -64,7 +65,7 @@ class SmokeScreenshotTest {
         val clock = Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
         val home = HomeUiMapper.state(emptyList(), emptyList(), emptyList(), "none", Mode.ENDLESS, today, Logic.rules, Economy(Logic.economy, clock))
         val menu = MenuContent(home = { _, bottomBar, _ -> HomeScreen(home, HomeActions(), bottomBar) })
-        composeRule.setContent { BananaBrainRoot(feedback = silent, leaveApp = {}, menu = menu) }
+        composeRule.setContent { BananaBrainRoot(feedback = silent, leaveApp = {}, startRoute = Routes.Home, menu = menu) }
         composeRule.onRoot().captureRoboImage("${roborazziSystemPropertyOutputDirectory()}/_smoke.png")
     }
 

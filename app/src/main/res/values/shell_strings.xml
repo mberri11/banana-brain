@@ -30,10 +30,6 @@
     <string name="screen_23b">Today\'s bunch is done</string>
 
     <!-- Buttons (design copy) -->
-    <string name="btn_show_me">Show me</string>
-    <string name="btn_skip">Skip</string>
-    <string name="btn_tap_1">Tap 1</string>
-    <string name="btn_tap_3">Tap 3</string>
     <string name="btn_continue">Continue</string>
     <string name="btn_peel">Peel!</string>
 
@@ -45,7 +41,5 @@
     <string name="cd_back">Back</string>
 
     <!-- Back behaviour, shown on each placeholder (LOGIC Back table) -->
-    <string name="back_leave_app">leaves the app</string>
-    <string name="back_to_01">→ 01</string>
     <string name="back_to_02a">→ 02a</string>
 </resources>

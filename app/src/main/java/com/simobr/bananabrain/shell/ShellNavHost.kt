@@ -23,6 +23,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.toRoute
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import com.simobr.bananabrain.feature.onboarding.state.OnboardingNav
+import com.simobr.bananabrain.feature.onboarding.state.OnboardingRoute
+import com.simobr.bananabrain.feature.onboarding.state.TutorialNextRoute
+import com.simobr.bananabrain.feature.onboarding.state.TutorialTapOneRoute
+import com.simobr.bananabrain.feature.onboarding.ui.OnboardingDestination
+import com.simobr.bananabrain.feature.onboarding.ui.TutorialNextDestination
+import com.simobr.bananabrain.feature.onboarding.ui.TutorialTapOneDestination
 import com.simobr.bananabrain.R
 import com.simobr.bananabrain.core.audio.MusicScene
 import com.simobr.bananabrain.core.domain.model.Mode
@@ -70,6 +79,19 @@ class ShopContent(
 )
 
 /**
+ * 01, 02a and 02b. Real ones by default; the shell's Back-table test hands in stand-ins (the real
+ * ones need Hilt ViewModels).
+ */
+class OnboardingContent(
+    val onboarding: @Composable (onNav: (OnboardingNav) -> Unit, onShown: () -> Unit) -> Unit =
+        { onNav, onShown -> OnboardingDestination(onNav, onShown) },
+    val tapOne: @Composable (onNav: (OnboardingNav) -> Unit, onShown: () -> Unit) -> Unit =
+        { onNav, onShown -> TutorialTapOneDestination(onNav, onShown) },
+    val next: @Composable (onNav: (OnboardingNav) -> Unit, onShown: () -> Unit) -> Unit =
+        { onNav, onShown -> TutorialNextDestination(onNav, onShown) },
+)
+
+/**
  * 05, 16, 20a, 20b, 21 and the licences list. Real ones by default; the shell's Back-table test
  * hands in stand-ins (the real ones need Hilt ViewModels).
  */
@@ -89,8 +111,8 @@ class MenuContent(
 
 /**
  * Every route of the design with its LOGIC Back behaviour. [leaveApp] finishes the activity
- * (01 and Home when something is under them; at the root, Home lets the system go home so the
- * predictive back-to-home animation plays).
+ * (01 and Home when something is under them; at the root they let the system go home so the
+ * predictive back-to-home animation plays). [startDestination]: 01 on a first launch, else Home.
  */
 @Composable
 fun ShellNavHost(
@@ -102,33 +124,42 @@ fun ShellNavHost(
     daily: DailyContent = remember { DailyContent() },
     shop: ShopContent = remember { ShopContent() },
     menu: MenuContent = remember { MenuContent() },
+    onboarding: OnboardingContent = remember { OnboardingContent() },
+    startDestination: Any = Routes.Home,
 ) {
     val nav = navController
-    NavHost(nav, startDestination = Routes.Home, modifier = modifier) {
+    NavHost(nav, startDestination = startDestination, modifier = modifier) {
         // ---- 01–03 first run -------------------------------------------------------------------
-        composable<Routes.Onboarding> {
-            BackHandler { leaveApp() }
-            Placeholder("01", stringResource(R.string.screen_01), stringResource(R.string.back_leave_app), MusicScene.MENU) {
-                GoButton("02a", stringResource(R.string.btn_show_me)) { nav.navigate(Routes.TutorialTap1) }
-                GoButton("03", stringResource(R.string.btn_skip)) { nav.navigate(Routes.AdsExplainer) }
-            }
+        composable<OnboardingRoute> {
+            // First launch: 01 is the root and the system leaves the app (predictive back-to-home).
+            val hasBelow = remember { nav.previousBackStackEntry != null }
+            BackHandler(enabled = hasBelow) { leaveApp() }
+            val feedback = LocalFeedback.current
+            onboarding.onboarding({ nav.onboardingNav(it, replay = false) }, { feedback.setMusicScene(MusicScene.MENU) })
         }
-        composable<Routes.TutorialTap1> {
-            BackTo(nav, Routes.Onboarding)
-            Placeholder("02a", stringResource(R.string.screen_02a), stringResource(R.string.back_to_01), MusicScene.MENU) {
-                GoButton("02b", stringResource(R.string.btn_tap_1)) { nav.navigate(Routes.TutorialNext) }
-                GoButton("03", stringResource(R.string.btn_skip)) { nav.navigate(Routes.AdsExplainer) }
-            }
+        composable<TutorialTapOneRoute>(
+            // 02a → 02b swaps at once: 02b turns the same board (1 peels, the others flip).
+            exitTransition = { if (targetState.destination.hasRoute(TutorialNextRoute::class)) ExitTransition.None else null },
+            popEnterTransition = { if (initialState.destination.hasRoute(TutorialNextRoute::class)) EnterTransition.None else null },
+        ) { entry ->
+            val replay = entry.toRoute<TutorialTapOneRoute>().replay
+            // LOGIC: 02a → 01. A replay from Settings goes back to Settings (01 is not in the stack).
+            if (!replay) BackTo(nav, OnboardingRoute)
+            val feedback = LocalFeedback.current
+            onboarding.tapOne({ nav.onboardingNav(it, replay) }, { feedback.setMusicScene(MusicScene.MENU) })
         }
-        composable<Routes.TutorialNext> {
-            BackTo(nav, Routes.TutorialTap1)
-            Placeholder("02b", stringResource(R.string.screen_02b), stringResource(R.string.back_to_02a), MusicScene.MENU) {
-                GoButton("03", stringResource(R.string.btn_tap_3)) { nav.navigate(Routes.AdsExplainer) }
-                GoButton("03", stringResource(R.string.btn_skip)) { nav.navigate(Routes.AdsExplainer) }
-            }
+        composable<TutorialNextRoute>(
+            enterTransition = { if (initialState.destination.hasRoute(TutorialTapOneRoute::class)) EnterTransition.None else null },
+            popExitTransition = { if (targetState.destination.hasRoute(TutorialTapOneRoute::class)) ExitTransition.None else null },
+        ) { entry ->
+            val replay = entry.toRoute<TutorialNextRoute>().replay
+            // LOGIC: 02b → 02a ("restarts the tutorial board").
+            BackTo(nav, TutorialTapOneRoute(replay))
+            val feedback = LocalFeedback.current
+            onboarding.next({ nav.onboardingNav(it, replay) }, { feedback.setMusicScene(MusicScene.MENU) })
         }
         composable<Routes.AdsExplainer> {
-            BackTo(nav, Routes.TutorialTap1)
+            BackTo(nav, TutorialTapOneRoute())
             Placeholder("03", stringResource(R.string.screen_03), stringResource(R.string.back_to_02a), MusicScene.MENU) {
                 // 04 is Google's UMP form drawn over this screen (P12); either way → 05 Home.
                 GoButton("04 → 05", stringResource(R.string.btn_continue)) { nav.goHome() }
@@ -258,7 +289,8 @@ fun ShellNavHost(
             menu.settings(
                 SettingsNav(
                     back = { nav.backTo(Routes.Home) },
-                    replayTutorial = { nav.navigate(Routes.TutorialTap1) },
+                    // Replay: 02a → 02b → back here; touches neither onboarded nor any data.
+                    replayTutorial = { nav.navigate(TutorialTapOneRoute(replay = true)) },
                     about = { nav.navigate(Routes.About) },
                     reset = { nav.navigate(Routes.ResetConfirm) },
                 ),
@@ -339,6 +371,18 @@ fun NavController.goTab(tab: Tab) {
         popUpTo(Routes.Home) { saveState = true }
         launchSingleTop = true
         restoreState = true
+    }
+}
+
+/**
+ * 01 / 02 navigation. Show me → 02a; tapped 1 → 02b (same replay); Done: the first launch goes
+ * Home (the stack is cleared: Back there leaves the app), a replay goes back to Settings.
+ */
+private fun NavController.onboardingNav(to: OnboardingNav, replay: Boolean) {
+    when (to) {
+        OnboardingNav.Tutorial -> navigate(TutorialTapOneRoute(replay = false))
+        OnboardingNav.Next -> navigate(TutorialNextRoute(replay))
+        is OnboardingNav.Done -> if (to.replay) backTo(Routes.Settings) else goHome()
     }
 }
 

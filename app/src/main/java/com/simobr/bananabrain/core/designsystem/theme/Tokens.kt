@@ -129,6 +129,11 @@ object BananaAlpha {
     const val peeledTile = 0.6f
     /** missed life outline: cream @ 60 % (drawn in life_off). Can't-afford outfit card: 70 %. */
     const val cantAffordCard = 0.7f
+    /** 01 page dots: the inactive ones ink @ 30 %. */
+    const val pageDotInactive = 0.3f
+    /** 02a hint ring around 1 (pulses from here to 0); 02b ring on the next tile after 4 s idle. */
+    const val hintRingStart = 0.7f
+    const val hintRingIdle = 0.5f
     /** sheet drag handle: ink @ 45 %. */
     const val sheetHandle = 0.45f
     /** ad placeholder stripes: pink @ 12 % / 4 %. */
@@ -268,6 +273,26 @@ data class BananaMotion(val reduced: Boolean = false) {
     /** 19: M3 dialog, scale .9 → 1 + fade, 250 ms emphasized decelerate. */
     val dialogIn: Int get() = d(250)
 
+    // ---- 01 onboarding / 02 tutorial (captions) ----
+    /** 01: Kiki slides up 24 dp + fades in, 400 ms emphasized decelerate. */
+    val onboardKikiRise: Int get() = d(400)
+    /** 01: bubble scales .6 → 1, 220 ms overshoot, after 300 ms (sfx_kiki_chatter on the pop). */
+    val onboardBubblePop: Int get() = d(220)
+    val onboardBubbleDelay: Int get() = d(ONBOARD_BUBBLE_DELAY_MS)
+    val onboardBubbleFrom: Float get() = 0.6f
+    /** 01: headline fades 200 ms. */
+    val onboardHeadlineFade: Int get() = d(200)
+    /** 02a: ring pulses scale 1 → 1.25, alpha .7 → 0, 900 ms standard, loop (0 = still). */
+    val hintRingPulse: Int get() = d(900)
+    val hintRingPulseScale: Float get() = 1.25f
+    /** 02a: finger bobs 6 dp, 700 ms ease-in-out, loop (0 = still). */
+    val fingerBob: Int get() = d(700)
+    /** 02b: the others flip to hidden 180 ms standard, 30 ms stagger. */
+    val tutorialFlip: Int get() = d(180)
+    val tutorialFlipStagger: Int get() = d(30)
+    /** 02b: coach text cross-fade 150 ms. */
+    val coachFade: Int get() = d(150)
+
     private fun d(ms: Int) = if (reduced) 0 else ms
 
     companion object {
@@ -280,6 +305,9 @@ data class BananaMotion(val reduced: Boolean = false) {
         const val KIKI_DROPS_FLASH_MS = 80
         const val SLAM_AT_MS = 500
         const val BANANA_FALL_MS = 900
+
+        /** 01: the bubble pops (and Kiki chatters) 300 ms in; the sound keeps this time with reduced motion. */
+        const val ONBOARD_BUBBLE_DELAY_MS = 300
 
         /** Snackbars stay 4 s (23a caption: "4 s, M3 snackbar"); 20b "Progress reset." too. */
         const val SNACKBAR_MS = 4_000L
@@ -298,6 +326,8 @@ data class BananaMotion(val reduced: Boolean = false) {
         val emphasizedDecelerate: Easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
         val emphasizedAccelerate: Easing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
         val overshoot: Easing = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
+        /** CSS ease-in-out (02a finger bob). */
+        val easeInOut: Easing = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
         val timer: Easing = LinearEasing
         val spinner: Easing = LinearEasing
 
@@ -793,6 +823,51 @@ object BananaSizes {
     val aboutCardPaddingV: Dp = 12.dp
     val aboutCardPaddingH: Dp = 14.dp
     val aboutCardGap: Dp = 6.dp
+
+    // ---- 00 splash (Theme.SplashScreen: icon 240 dp, 160 dp visible circle) ----
+    val splashIcon: Dp = 240.dp
+    val splashIconCircle: Dp = 160.dp
+
+    // ---- 01 Onboarding (source: padding 32 20 24; Skip row 48, padding 0 12) ----
+    val onboardSkipPaddingH: Dp = 12.dp
+    /** Bubble: margin-top 8, padding 10 16, max-width 240 (content box). */
+    val onboardBubbleTop: Dp = 8.dp
+    val onboardBubblePaddingV: Dp = 10.dp
+    val onboardBubbleMaxWidth: Dp = 240.dp
+    /** Kiki (taunt) 250 × 288, margin-top 4; rises from 24 dp lower. */
+    val onboardKikiTop: Dp = 4.dp
+    val onboardKikiWidth: Dp = 250.dp
+    val onboardKikiHeight: Dp = 288.dp
+    val onboardKikiRise: Dp = 24.dp
+    /** Headline margin-top 8, body margin-top 10. */
+    val onboardHeadlineTop: Dp = 8.dp
+    val onboardBodyTop: Dp = 10.dp
+    /** Page dots: 24 × 8 (current), 8 × 8, radius 4, 8 apart, 16 above the button. */
+    val pageDotCurrent: Dp = 24.dp
+    val pageDot: Dp = 8.dp
+    val pageDotGap: Dp = 8.dp
+    val pageDotsBottom: Dp = 16.dp
+
+    // ---- 02a / 02b Tutorial (source: header 48, Skip padding 0 8; coach margin-top 8, padding 12 16) ----
+    val tutorialSkipPaddingH: Dp = 8.dp
+    val tutorialTitleOptical: Dp = 3.dp
+    val coachTop: Dp = 8.dp
+    val coachPaddingV: Dp = 12.dp
+    val coachPaddingH: Dp = 16.dp
+    /** Board: 320 × 448, margin-top 12. */
+    val tutorialBoardTop: Dp = 12.dp
+    /** Hint ring: 64 dp inside a 3 dp banana border (70 outer), centred on the tile. */
+    val hintRing: Dp = 70.dp
+    /** Finger 42 × 56 at (30, 34) in the tile's 64 dp slot; bobs 6 dp. */
+    val fingerWidth: Dp = 42.dp
+    val fingerHeight: Dp = 56.dp
+    val fingerX: Dp = 30.dp
+    val fingerY: Dp = 34.dp
+    val fingerBob: Dp = 6.dp
+    /** Kiki's tip: Kiki 72 × 83, 10 dp to the text. */
+    val tipKikiWidth: Dp = 72.dp
+    val tipKikiHeight: Dp = 83.dp
+    val tipGap: Dp = 10.dp
 
     // ---- 19 Mode unlock dialog (spec: card [24,190 312x338], tile 62, cost line 38 high) ----
     /** Card top from the top of the frame: not centred (as 23d). */

@@ -53,9 +53,10 @@ enum class TileState { Showing, Hidden, JustPeeled, Peeling, Peeled, Wrong, Miss
 
 /**
  * How a tile goes between [TileState.Showing] and [TileState.Hidden]: [Flip] = 23g Blitz (rotationY
- * 0 → 90 → 0, art swapped at 90°), [Fade] = 10 steal reveal (stickers fade in / out), [Snap] = at once.
+ * 0 → 90 → 0, art swapped at 90°), [FlipStaggered] = 02b (the same flip, 180 ms, 30 ms apart),
+ * [Fade] = 10 steal reveal (stickers fade in / out), [Snap] = at once.
  */
-enum class TileTransition { Snap, Flip, Fade }
+enum class TileTransition { Snap, Flip, FlipStaggered, Fade }
 
 /** Tile art per state: peeling and peeled share the open-flaps art (peeled at 60 %); just peeled is still closed. */
 @DrawableRes
@@ -95,6 +96,8 @@ fun BananaTile(
     forcePressed: Boolean = false,
     transition: TileTransition = TileTransition.Snap,
     onClick: (() -> Unit)? = null,
+    shakeKey: Int = 0,
+    transitionDelayMs: Int = 0,
 ) {
     val sizes = BananaTheme.sizes
     val interaction = remember { MutableInteractionSource() }
@@ -104,7 +107,8 @@ fun BananaTile(
         animationSpec = tween(BananaTheme.motion.press, easing = BananaMotion.standard),
         label = "tileScale",
     )
-    val anim = rememberTileMotion(state, transition)
+    val anim = rememberTileMotion(state, transition, transitionDelayMs)
+    ShakeOn(shakeKey, anim)
     val click = if (onClick != null) {
         Modifier.clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
     } else {
@@ -181,7 +185,7 @@ private class TileMotion(initialAlpha: Float) {
  * Reduced motion: every animation takes 0 ms; the peel's first step is still held.
  */
 @Composable
-private fun rememberTileMotion(state: TileState, transition: TileTransition): TileMotion {
+private fun rememberTileMotion(state: TileState, transition: TileTransition, delayMs: Int): TileMotion {
     val motion = BananaTheme.motion
     val shakeDp = BananaTheme.sizes.splatShake.value
     val m = remember { TileMotion(if (state == TileState.Peeled) BananaAlpha.peeledTile else 1f) }
@@ -237,9 +241,11 @@ private fun rememberTileMotion(state: TileState, transition: TileTransition): Ti
                 val showToHide = fresh && from == TileState.Showing && state == TileState.Hidden
                 val hideToShow = fresh && from == TileState.Hidden && state == TileState.Showing
                 when {
-                    showToHide && currentTransition == TileTransition.Flip -> {
-                        val half = motion.blitzFlip / 2
+                    showToHide && (currentTransition == TileTransition.Flip || currentTransition == TileTransition.FlipStaggered) -> {
+                        val staggered = currentTransition == TileTransition.FlipStaggered
+                        val half = (if (staggered) motion.tutorialFlip else motion.blitzFlip) / 2
                         m.artOverride = TileState.Showing
+                        if (staggered) delay(delayMs.toLong())
                         m.flip.animateTo(QUARTER_TURN, tween(half, easing = BananaMotion.standard))
                         m.artOverride = null
                         m.flip.snapTo(-QUARTER_TURN)
@@ -260,6 +266,25 @@ private fun rememberTileMotion(state: TileState, transition: TileTransition): Ti
         }
     }
     return m
+}
+
+/**
+ * 02b wrong tap: the tile shakes ±6 dp × 3 in 300 ms (the 09 shake, without the splat). Runs each
+ * time [key] grows; 0 = never shaken.
+ */
+@Composable
+private fun ShakeOn(key: Int, m: TileMotion) {
+    val motion = BananaTheme.motion
+    val shakeDp = BananaTheme.sizes.splatShake.value
+    LaunchedEffect(key) {
+        if (key == 0) return@LaunchedEffect
+        val step = motion.splatShake / (motion.splatShakeCount * 2).coerceAtLeast(1)
+        repeat(motion.splatShakeCount) {
+            m.shake.animateTo(shakeDp, tween(step))
+            m.shake.animateTo(-shakeDp, tween(step))
+        }
+        m.shake.animateTo(0f, tween(step))
+    }
 }
 
 /** 90°: the flip's edge-on moment, where the number swaps for the banana. */
