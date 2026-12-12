@@ -10,15 +10,14 @@ import kotlinx.serialization.Serializable
  * over (11) and Kiki drops his banana (12, in every mode, the Daily included), driven by the run
  * state. Feature routes: feature.play.state.PlayRoute (06–12, the Daily's boards),
  * feature.daily.state.DailyIntroRoute (14), DailyResultRoute (15), DailyDoneRoute (23b),
- * feature.onboarding.state.OnboardingRoute (01), TutorialTapOneRoute (02a), TutorialNextRoute (02b).
+ * feature.onboarding.state.OnboardingRoute (01), TutorialTapOneRoute (02a), TutorialNextRoute (02b),
+ * feature.consent.state.AdsExplainerRoute (03).
  * Not routes: 04 (Google's UMP form over 03), 11c / 23f (ads over 11 / Home), 13 (share card
  * image), 22 (widget), 23a (snackbar), 23c / 23e / 23g–j (states of other routes).
  */
 object Routes {
     // 01, 02a, 02b: feature.onboarding.state.OnboardingRoute, TutorialTapOneRoute, TutorialNextRoute.
-
-    /** 03 Ads explainer (04 UMP form is drawn over it by Google). */
-    @Serializable data object AdsExplainer
+    // 03 Ads explainer: feature.consent.state.AdsExplainerRoute (04 is Google's UMP form over it).
 
     /** 05a / 05b / 23c Home, the Play tab. Start destination. */
     @Serializable data object Home

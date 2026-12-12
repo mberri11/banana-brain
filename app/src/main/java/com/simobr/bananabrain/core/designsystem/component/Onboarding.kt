@@ -1,5 +1,6 @@
 package com.simobr.bananabrain.core.designsystem.component
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -184,4 +185,26 @@ fun BoxScope.FingerHint() {
             .requiredSize(sizes.fingerWidth, sizes.fingerHeight)
             .graphicsLayer { translationY = sizes.fingerBob.toPx() * bob },
     )
+}
+
+/**
+ * 03 row: a 44 dp banana tile (radius 12, 2 dp ink border) holding a 24 dp ink icon, and the
+ * row's text 14 dp to its right (Fredoka 400 16/22.4).
+ */
+@Composable
+fun ExplainerRow(@DrawableRes icon: Int, text: String, modifier: Modifier = Modifier) {
+    val sizes = BananaTheme.sizes
+    val shape = rounded(BananaTheme.radii.chip)
+    Row(horizontalArrangement = Arrangement.spacedBy(sizes.explainerIconGap), modifier = modifier.fillMaxWidth()) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(sizes.explainerIconBox)
+                .background(BananaColors.Banana, shape)
+                .border(BananaTheme.borders.thin, BananaColors.Ink, shape),
+        ) {
+            BananaIcon(icon, tint = BananaColors.Ink, size = sizes.explainerIcon)
+        }
+        Text(text, style = BananaTheme.type.explainerRow, color = BananaColors.Ink, modifier = Modifier.weight(1f))
+    }
 }

@@ -14,6 +14,8 @@ import com.simobr.bananabrain.core.audio.Feedback
 import com.simobr.bananabrain.core.audio.MusicScene
 import com.simobr.bananabrain.core.audio.Sfx
 import com.simobr.bananabrain.core.haptics.HapticKind
+import com.simobr.bananabrain.feature.consent.state.AdsExplainerNav
+import com.simobr.bananabrain.feature.consent.state.AdsExplainerRoute
 import com.simobr.bananabrain.feature.daily.state.DailyDoneRoute
 import com.simobr.bananabrain.feature.daily.state.DailyIntroRoute
 import com.simobr.bananabrain.feature.daily.state.DailyNav
@@ -57,6 +59,7 @@ class BackTableTest {
     private var unlockNav: ((ModeUnlockNav) -> Unit)? = null
     private var homeNav: ((HomeNav) -> Unit)? = null
     private var onboardingNav: ((OnboardingNav) -> Unit)? = null
+    private var explainerNav: ((AdsExplainerNav) -> Unit)? = null
     private val scenes = mutableListOf<MusicScene>()
 
     @Before
@@ -138,6 +141,10 @@ class BackTableTest {
                                 LaunchedEffect(Unit) { onShown() }
                                 onboardingNav = onNav
                             },
+                            adsExplainer = { onNav, onShown ->
+                                LaunchedEffect(Unit) { onShown() }
+                                explainerNav = onNav
+                            },
                         ),
                     )
                 }
@@ -203,7 +210,7 @@ class BackTableTest {
     }
 
     @Test
-    fun onboardingNav_showMe_next_done_goHomeWithNothingBelow() {
+    fun onboardingNav_showMe_next_done_03_thenHomeWithNothingBelow() {
         open(OnboardingRoute)
         rule.runOnUiThread { onboardingNav!!(OnboardingNav.Tutorial) }
         rule.waitForIdle()
@@ -212,6 +219,10 @@ class BackTableTest {
         rule.waitForIdle()
         assertAt(TutorialNextRoute::class)
         rule.runOnUiThread { onboardingNav!!(OnboardingNav.Done(replay = false)) }
+        rule.waitForIdle()
+        // First run: the tutorial's end goes to 03, then Home once consent is done.
+        assertAt(AdsExplainerRoute::class)
+        rule.runOnUiThread { explainerNav!!(AdsExplainerNav.Home) }
         rule.waitForIdle()
         assertAt(Routes.Home::class)
         assertEquals(1, nav.currentBackStack.value.count { it.destination.route != null && it.destination.hasRoute(Routes.Home::class) })
@@ -235,11 +246,32 @@ class BackTableTest {
     }
 
     @Test
+    fun skip_on01_goesTo03_thenHome() {
+        open(OnboardingRoute)
+        rule.runOnUiThread { onboardingNav!!(OnboardingNav.Done(replay = false)) }
+        rule.waitForIdle()
+        assertAt(AdsExplainerRoute::class)
+        rule.runOnUiThread { explainerNav!!(AdsExplainerNav.Home) }
+        rule.waitForIdle()
+        assertAt(Routes.Home::class)
+        assertTrue(nav.currentBackStack.value.none { it.destination.hasRoute(AdsExplainerRoute::class) || it.destination.hasRoute(OnboardingRoute::class) })
+    }
+
+    @Test
+    fun replayDone_neverShows03() {
+        open(Routes.Settings, TutorialTapOneRoute(replay = true), TutorialNextRoute(replay = true))
+        rule.runOnUiThread { onboardingNav!!(OnboardingNav.Done(replay = true)) }
+        rule.waitForIdle()
+        assertAt(Routes.Settings::class)
+        assertTrue(nav.currentBackStack.value.none { it.destination.hasRoute(AdsExplainerRoute::class) })
+    }
+
+    @Test
     fun adsExplainer03_backTo02a() {
-        open(OnboardingRoute, TutorialTapOneRoute(), Routes.AdsExplainer)
+        open(OnboardingRoute, TutorialTapOneRoute(), AdsExplainerRoute)
         back()
         assertAt(TutorialTapOneRoute::class)
-        open(Routes.AdsExplainer) // reached straight from 01 via Skip
+        open(AdsExplainerRoute) // reached straight from 01 via Skip
         back()
         assertAt(TutorialTapOneRoute::class)
     }

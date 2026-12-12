@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- P05 shell: placeholder screens. Titles = design frame labels; button copy = design copy.
-     Each placeholder is replaced by its real screen in a later phase. -->
+<!-- P05 shell: route titles (design frame labels, debug route list), modes, tabs, shared copy. -->
 <resources>
-    <string name="shell_placeholder_id">%1$s</string>
-    <string name="shell_placeholder_note">Placeholder · real screen in a later phase</string>
-    <string name="shell_goes_to">→ %1$s · %2$s</string>
-    <string name="shell_back_does">Back: %1$s</string>
 
     <!-- Modes -->
     <string name="mode_endless">Endless</string>
@@ -30,7 +25,6 @@
     <string name="screen_23b">Today\'s bunch is done</string>
 
     <!-- Buttons (design copy) -->
-    <string name="btn_continue">Continue</string>
     <string name="btn_peel">Peel!</string>
 
     <!-- Navigation -->
@@ -39,7 +33,4 @@
     <string name="nav_closet">Closet</string>
     <string name="cd_settings">Settings</string>
     <string name="cd_back">Back</string>
-
-    <!-- Back behaviour, shown on each placeholder (LOGIC Back table) -->
-    <string name="back_to_02a">→ 02a</string>
 </resources>

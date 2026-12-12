@@ -4,6 +4,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
@@ -12,6 +22,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -20,12 +33,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import com.simobr.bananabrain.core.designsystem.modifier.dashedBorder
 import com.simobr.bananabrain.core.designsystem.modifier.rounded
 import com.simobr.bananabrain.core.designsystem.theme.BananaAlpha
 import com.simobr.bananabrain.core.designsystem.theme.BananaColors
+import com.simobr.bananabrain.core.designsystem.theme.BananaMotion
 import com.simobr.bananabrain.core.designsystem.theme.BananaTheme
+import kotlinx.coroutines.delay
 
 /**
  * Kiki's speech bubble: white, 3 dp ink border, radius 20, 600 17 centred. CSS content-box: the
@@ -95,6 +111,28 @@ fun BananaSnackbar(
 }
 
 /**
+ * A snackbar at the bottom of a full-size Box (12 dp in, above the navigation bar) that goes away
+ * after 4 s ([BananaMotion.SNACKBAR_MS]) or on its action. 23a: "No ad right now, try again later" · OK.
+ */
+@Composable
+fun BoxScope.TimedSnackbar(message: String, actionLabel: String, onDismiss: () -> Unit) {
+    val dismiss by rememberUpdatedState(onDismiss)
+    LaunchedEffect(message) {
+        delay(BananaMotion.SNACKBAR_MS)
+        dismiss()
+    }
+    BananaSnackbar(
+        message,
+        Modifier
+            .align(Alignment.BottomCenter)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+            .padding(BananaTheme.spacing.s12),
+        actionLabel = actionLabel,
+        onAction = onDismiss,
+    )
+}
+
+/**
  * Ad placeholder: dashed pink = any ad placement. Marks where Google draws an ad in design
  * frames and screenshot tests; never drawn over a real ad.
  */
@@ -151,3 +189,68 @@ private fun Modifier.diagonalStripes(strong: Color, weak: Color): Modifier = dra
 }
 
 private const val SQRT2 = 1.4142135f
+
+/**
+ * Design canvas only (screenshot tests of 11c and 23f): where Google draws a full-screen ad. Ink
+ * scrim (72 %); a cream card 20 dp in from every edge, pink border; label + note in the middle.
+ */
+@Composable
+fun FullScreenAdPlaceholder(label: String, note: AnnotatedString, modifier: Modifier = Modifier) {
+    val sizes = BananaTheme.sizes
+    val shape = rounded(BananaTheme.radii.pill)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .fillMaxSize()
+            .background(BananaColors.Ink.copy(alpha = BananaAlpha.adCanvasScrim))
+            .padding(sizes.adCanvasInset)
+            .background(BananaColors.Cream, shape)
+            .dashedBorder(BananaTheme.borders.thick, BananaColors.PinkAction, shape)
+            .padding(sizes.adCanvasNotePadding),
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(sizes.adCanvasLabelGap)) {
+            Text(label, style = BananaTheme.type.adLabel, color = BananaColors.ErrorInk, textAlign = TextAlign.Center)
+            Text(note, style = BananaTheme.type.adCanvasNote, color = BananaColors.Ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        }
+    }
+}
+
+/**
+ * Design canvas only (screenshot test of 04): Google's UMP form over 03. Ink scrim (55 %); a
+ * white card with a pink border; label, note, skeleton lines and three button shapes. The real
+ * form is drawn by the UMP SDK: never this.
+ */
+@Composable
+fun ConsentFormPlaceholder(label: String, note: String, modifier: Modifier = Modifier) {
+    val sizes = BananaTheme.sizes
+    val shape = rounded(BananaTheme.radii.chip)
+    Box(modifier.fillMaxSize().background(BananaTheme.scrim())) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(start = sizes.consentFormInsetH, end = sizes.consentFormInsetH, top = sizes.consentFormTop, bottom = sizes.consentFormBottom)
+                .background(BananaColors.White, shape)
+                .dashedBorder(BananaTheme.borders.thick, BananaColors.PinkAction, shape)
+                .padding(sizes.consentFormPadding + BananaTheme.borders.thick),
+        ) {
+            Text(label, style = BananaTheme.type.adLabel, color = BananaColors.ErrorInk)
+            Text(note, style = BananaTheme.type.adCanvasNote, color = BananaColors.Ink, modifier = Modifier.padding(top = sizes.consentNoteTop))
+            Column(verticalArrangement = Arrangement.spacedBy(sizes.consentLineGap), modifier = Modifier.padding(top = sizes.consentLinesTop)) {
+                sizes.consentLineWidths.forEachIndexed { i, w ->
+                    Box(
+                        Modifier
+                            .fillMaxWidth(w)
+                            .height(if (i == 0) sizes.consentLineFirst else sizes.consentLine)
+                            .background(if (i == 0) BananaColors.Divider else BananaColors.Muted, rounded(sizes.consentLineRadius)),
+                    )
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            val button = rounded(sizes.consentButtonRadius)
+            Column(verticalArrangement = Arrangement.spacedBy(sizes.consentButtonGap)) {
+                repeat(2) { Box(Modifier.fillMaxWidth().height(sizes.consentButton).background(BananaColors.Divider, button)) }
+                Box(Modifier.fillMaxWidth().height(sizes.consentButtonOutlined).border(BananaTheme.borders.thin, BananaColors.Divider, button))
+            }
+        }
+    }
+}

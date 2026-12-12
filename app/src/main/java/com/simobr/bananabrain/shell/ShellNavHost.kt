@@ -25,6 +25,9 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.toRoute
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import com.simobr.bananabrain.feature.consent.state.AdsExplainerNav
+import com.simobr.bananabrain.feature.consent.state.AdsExplainerRoute
+import com.simobr.bananabrain.feature.consent.ui.AdsExplainerDestination
 import com.simobr.bananabrain.feature.onboarding.state.OnboardingNav
 import com.simobr.bananabrain.feature.onboarding.state.OnboardingRoute
 import com.simobr.bananabrain.feature.onboarding.state.TutorialNextRoute
@@ -79,7 +82,7 @@ class ShopContent(
 )
 
 /**
- * 01, 02a and 02b. Real ones by default; the shell's Back-table test hands in stand-ins (the real
+ * 01, 02a, 02b and 03. Real ones by default; the shell's Back-table test hands in stand-ins (the real
  * ones need Hilt ViewModels).
  */
 class OnboardingContent(
@@ -89,6 +92,8 @@ class OnboardingContent(
         { onNav, onShown -> TutorialTapOneDestination(onNav, onShown) },
     val next: @Composable (onNav: (OnboardingNav) -> Unit, onShown: () -> Unit) -> Unit =
         { onNav, onShown -> TutorialNextDestination(onNav, onShown) },
+    val adsExplainer: @Composable (onNav: (AdsExplainerNav) -> Unit, onShown: () -> Unit) -> Unit =
+        { onNav, onShown -> AdsExplainerDestination(onNav, onShown) },
 )
 
 /**
@@ -158,12 +163,19 @@ fun ShellNavHost(
             val feedback = LocalFeedback.current
             onboarding.next({ nav.onboardingNav(it, replay) }, { feedback.setMusicScene(MusicScene.MENU) })
         }
-        composable<Routes.AdsExplainer> {
+        composable<AdsExplainerRoute> {
+            // 03 caption: Back → 02a. 04 is Google's form over 03; its Back is Google's.
             BackTo(nav, TutorialTapOneRoute())
-            Placeholder("03", stringResource(R.string.screen_03), stringResource(R.string.back_to_02a), MusicScene.MENU) {
-                // 04 is Google's UMP form drawn over this screen (P12); either way → 05 Home.
-                GoButton("04 → 05", stringResource(R.string.btn_continue)) { nav.goHome() }
-            }
+            val feedback = LocalFeedback.current
+            onboarding.adsExplainer(
+                { to ->
+                    when (to) {
+                        // Consent done (or not needed, or failed): Home; the stack is cleared.
+                        AdsExplainerNav.Home -> nav.goHome()
+                    }
+                },
+                { feedback.setMusicScene(MusicScene.MENU) },
+            )
         }
 
         // ---- 05 Home + tabs ----------------------------------------------------------------------
@@ -376,13 +388,14 @@ fun NavController.goTab(tab: Tab) {
 
 /**
  * 01 / 02 navigation. Show me → 02a; tapped 1 → 02b (same replay); Done: the first launch goes
- * Home (the stack is cleared: Back there leaves the app), a replay goes back to Settings.
+ * to 03 (then Home, the stack cleared: Back there leaves the app); a replay goes back to
+ * Settings and never shows 03.
  */
 private fun NavController.onboardingNav(to: OnboardingNav, replay: Boolean) {
     when (to) {
         OnboardingNav.Tutorial -> navigate(TutorialTapOneRoute(replay = false))
         OnboardingNav.Next -> navigate(TutorialNextRoute(replay))
-        is OnboardingNav.Done -> if (to.replay) backTo(Routes.Settings) else goHome()
+        is OnboardingNav.Done -> if (to.replay) backTo(Routes.Settings) else navigate(AdsExplainerRoute)
     }
 }
 
