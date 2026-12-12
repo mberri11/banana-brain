@@ -13,6 +13,7 @@ import com.simobr.bananabrain.core.domain.Logic
 import com.simobr.bananabrain.core.domain.economy.Purchase
 import com.simobr.bananabrain.core.domain.model.Mode
 import com.simobr.bananabrain.core.haptics.HapticKind
+import com.simobr.bananabrain.feature.home.state.ChipLook
 import com.simobr.bananabrain.feature.home.state.HomeNav
 import com.simobr.bananabrain.feature.home.state.HomeUiState
 import com.simobr.bananabrain.feature.home.state.HomeViewModel
@@ -22,6 +23,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -91,6 +93,29 @@ class HomeViewModelTest {
         idle()
         assertEquals(listOf(HomeNav.Unlock(Mode.BLITZ), HomeNav.Daily, HomeNav.Play(Mode.ENDLESS)), navs)
         assertEquals(3, taps)
+    }
+
+    /**
+     * The splash no longer waits for the ledger or unlocks: Home is null (plain background) until
+     * its first real state, and that first state already has the ledger's balance and unlocks.
+     */
+    @Test
+    fun firstComposedState_isNeverZeroPeels_orALockedChipTheLedgerUnlocks() {
+        runBlocking {
+            env.fund(15)
+            env.ledger.spend(Purchase.UnlockMode(Mode.BLITZ))
+        }
+        val vm = HomeViewModel(handle, Logic.rules, env.ledger, env.runs, env.daily, env.unlocks, env.economy, env.clock, feedback)
+        assertEquals(null, vm.ui.value)
+        val seen = mutableListOf<HomeUiState?>()
+        scope.launch { vm.ui.collect { seen += it } }
+        await(vm) { true }
+        val first = seen.first { it != null }!!
+        assertEquals(5, first.balance)
+        assertEquals(ChipLook.Default, first.chips.first { it.mode == Mode.BLITZ }.look)
+        assertEquals(ChipLook.Locked, first.chips.first { it.mode == Mode.REVERSE }.look)
+        // Every state before it was null: nothing drawn but the background.
+        assertTrue(seen.takeWhile { it !== first }.all { it == null })
     }
 
     @Test

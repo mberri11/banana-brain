@@ -23,6 +23,8 @@ fun HomeDestination(onNav: (HomeNav) -> Unit, bottomBar: @Composable () -> Unit,
     LaunchedEffect(Unit) { onShown() }
     LaunchedEffect(vm) { vm.nav.collect { nav(it) } }
     val state by vm.ui.collectAsStateWithLifecycle()
+    // The splash waits only for the settings read: until the ledger, runs, daily rows and unlocks
+    // have all emitted, Home is the plain background (no peels, no chips), never default values.
     val s = state ?: return Box(Modifier.fillMaxSize().background(BananaColors.Banana))
     val actions = remember(vm) {
         HomeActions(onPeel = vm::onPeel, onChip = vm::onChip, onPeels = vm::onPeels, onSettings = vm::onSettings)
