@@ -1,6 +1,7 @@
 package com.simobr.bananabrain.feature.peels.state
 
 import androidx.compose.runtime.Immutable
+import com.simobr.bananabrain.core.ads.RewardedOffer
 import com.simobr.bananabrain.core.domain.model.Mode
 import java.time.LocalDateTime
 
@@ -25,15 +26,15 @@ sealed interface ReasonUi {
 data class HistoryEntryUi(val amount: Int, val reason: ReasonUi, val at: LocalDateTime, val today: Boolean)
 
 /**
- * 18: balance = SUM of the ledger; the watch-ad amount (+3 first of the day, +2 after) with
- * [adAvailable] false until P12 ("No ad right now", 23a rule); the earn amounts and spend costs
- * from content; the latest rows.
+ * 18: balance = SUM of the ledger; the watch-ad amount (+3 first of the day, +2 after) and its
+ * [ad] state (ready; 23e cooldown / daily cap; 23a "No ad right now"); the earn amounts and spend
+ * costs from content; the latest rows. [adShowing]: the ad is opening; [adSnackbar]: 23a.
  */
 @Immutable
 data class PeelsUiState(
     val balance: Int,
     val adAmount: Int,
-    val adAvailable: Boolean,
+    val ad: RewardedOffer,
     val earnDailyOpen: Int,
     val earnNewBest: Int,
     val earnBeatKiki: Int,
@@ -46,4 +47,8 @@ data class PeelsUiState(
     val spendReverse: Int,
     val spendOutfit: Int,
     val history: List<HistoryEntryUi>,
-)
+    val adShowing: Boolean = false,
+    val adSnackbar: Boolean = false,
+) {
+    val adReady: Boolean get() = ad is RewardedOffer.Ready && !adShowing
+}

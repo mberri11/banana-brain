@@ -1,5 +1,11 @@
 package com.simobr.bananabrain.feature.shop
 
+import com.simobr.bananabrain.core.ads.RewardedOffer
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.fromHtml
+import com.simobr.bananabrain.R
+import com.simobr.bananabrain.core.designsystem.component.FullScreenAdPlaceholder
 import android.app.Application
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -124,7 +130,52 @@ abstract class ShopScreens(private val variant: ScreenVariant) {
     @Test
     fun frame18() = shoot("18_peels-sheet-balance-earn-watch-ad") {
         HomeUnder(23) {
-            PeelsSheet(PeelsUiMapper.state(peelsLedger, Logic.economy, economy, clock, adAvailable = false), onDismiss = {}, onWatchAd = {})
+            PeelsSheet(PeelsUiMapper.state(peelsLedger, Logic.economy, economy, clock, ad = RewardedOffer.NoAd), onDismiss = {}, onWatchAd = {})
+        }
+    }
+
+    /** 23a: no rewarded ad (not loaded / failed / no consent / offline): "+3 Watch ad" disabled, "No ad right now"; the snackbar of a tap that just failed. */
+    @Test
+    fun frame23a() = shoot("23a_edge-no-ad-available") {
+        HomeUnder(23) {
+            PeelsSheet(
+                PeelsUiMapper.state(peelsLedger, Logic.economy, economy, clock, ad = RewardedOffer.NoAd).copy(adSnackbar = true),
+                onDismiss = {},
+                onWatchAd = {},
+            )
+        }
+    }
+
+    /** 26 peels, one peels ad today already (so +2), 3 of 5 used: 46 s after the last one → "Next ad in 2:14 · 3 of 5 today". */
+    private val adLedger = listOf(
+        LedgerEntry(23, "daily_open", at(27, 9, 0)),
+        LedgerEntry(3, "ad_reward", at(29, 14, 28)),
+    )
+
+    /** 23e top: within 3 min of the last rewarded ad (the frame's other button is [frame23eCap]). */
+    @Test
+    fun frame23e() = shoot("23e_edge-rewarded-cooldown-daily-cap") {
+        HomeUnder(23) {
+            PeelsSheet(PeelsUiMapper.state(adLedger, Logic.economy, economy, clock, ad = RewardedOffer.Cooldown(134_000L, 3, 5)), onDismiss = {}, onWatchAd = {})
+        }
+    }
+
+    /** 23e bottom: 5 rewarded ads today. Not a design file name, so design_compare never pairs it. */
+    @Test
+    fun frame23eCap() = shoot("23e-cap_rewarded-daily-cap-state") {
+        HomeUnder(23) {
+            PeelsSheet(PeelsUiMapper.state(adLedger, Logic.economy, economy, clock, ad = RewardedOffer.DailyCap(5)), onDismiss = {}, onWatchAd = {})
+        }
+    }
+
+    /** 23f: Home (05a's state) with the design canvas's "APP-OPEN AD APPEARS HERE" card: Google draws the real ad there. */
+    @Test
+    fun frame23f() = shoot("23f_edge-app-open-ad-appears-here") {
+        HomeUnder(23) {
+            FullScreenAdPlaceholder(
+                stringResource(R.string.marker_app_open),
+                AnnotatedString.fromHtml(stringResource(R.string.marker_app_open_note)),
+            )
         }
     }
 

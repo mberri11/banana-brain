@@ -8,7 +8,7 @@ import com.simobr.bananabrain.core.domain.Logic
 import com.simobr.bananabrain.core.domain.model.Mode
 import com.simobr.bananabrain.core.domain.run.FailCause
 import com.simobr.bananabrain.core.domain.run.Phase
-import com.simobr.bananabrain.feature.play.state.AdOfferUi
+import com.simobr.bananabrain.core.ads.RewardedOffer
 import com.simobr.bananabrain.feature.play.state.GameOverUi
 import com.simobr.bananabrain.feature.play.state.KikiDropsUi
 import com.simobr.bananabrain.feature.play.state.SecondChanceUi
@@ -81,9 +81,9 @@ class PlayUiMapperTest {
     @Test
     fun steal_usedThisLevel_showsUsed_cantAffordAndNoAd_disabled() {
         assertEquals(PowerUpState.Used, DesignBoard.recall().copy(stealUsedThisLevel = true).toPlayUi(rules, extras).stealBar)
-        val broke = extras.copy(balance = 1, ad = AdOfferUi.Unavailable)
+        val broke = extras.copy(balance = 1, ad = RewardedOffer.NoAd)
         assertEquals(PowerUpState.Disabled, DesignBoard.recall().toPlayUi(rules, broke).stealBar)
-        assertEquals(PowerUpState.Available, DesignBoard.recall().toPlayUi(rules, broke.copy(ad = AdOfferUi.Available(0, 5))).stealBar)
+        assertEquals(PowerUpState.Available, DesignBoard.recall().toPlayUi(rules, broke.copy(ad = RewardedOffer.Ready(0, 5))).stealBar)
     }
 
     @Test
@@ -204,13 +204,13 @@ class PlayUiMapperTest {
                 durationMs = 108_000,
                 newBest = false,
                 newBestPeels = 1,
-                secondChance = SecondChanceUi.Offer(n = 8, lives = 1, cost = 3, canPay = true, ad = AdOfferUi.Available(2, 5)),
+                secondChance = SecondChanceUi.Offer(n = 8, lives = 1, cost = 3, canPay = true, ad = RewardedOffer.Ready(2, 5)),
             ),
             ui.gameOver,
         )
         assertNull(ui.kikiDrops)
-        val poor = DesignBoard.gameOver(7, 8, 1, false).toPlayUi(rules, extras.copy(balance = 2, ad = AdOfferUi.Unavailable))
-        assertEquals(SecondChanceUi.Offer(8, 1, 3, canPay = false, ad = AdOfferUi.Unavailable), poor.gameOver!!.secondChance)
+        val poor = DesignBoard.gameOver(7, 8, 1, false).toPlayUi(rules, extras.copy(balance = 2, ad = RewardedOffer.NoAd))
+        assertEquals(SecondChanceUi.Offer(8, 1, 3, canPay = false, ad = RewardedOffer.NoAd), poor.gameOver!!.secondChance)
     }
 
     @Test

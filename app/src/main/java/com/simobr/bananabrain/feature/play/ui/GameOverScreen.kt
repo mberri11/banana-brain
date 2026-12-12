@@ -51,7 +51,8 @@ import com.simobr.bananabrain.core.designsystem.component.UsedLine
 import com.simobr.bananabrain.core.designsystem.theme.BananaColors
 import com.simobr.bananabrain.core.designsystem.theme.BananaMotion
 import com.simobr.bananabrain.core.designsystem.theme.BananaTheme
-import com.simobr.bananabrain.feature.play.state.AdOfferUi
+import com.simobr.bananabrain.core.ads.RewardedOffer
+import com.simobr.bananabrain.core.ads.ui.rewardedUnavailableCaption
 import com.simobr.bananabrain.feature.play.state.GameOverUi
 import com.simobr.bananabrain.feature.play.state.SecondChanceUi
 import kotlinx.coroutines.delay
@@ -69,6 +70,7 @@ fun GameOverScreen(
     outfit: KikiOutfit,
     actions: PlayActions,
     modifier: Modifier = Modifier,
+    adShowing: Boolean = false,
 ) {
     val sizes = BananaTheme.sizes
     val spacing = BananaTheme.spacing
@@ -172,8 +174,8 @@ fun GameOverScreen(
                     ad = SecondChanceOption(
                         label = stringResource(R.string.game_over_watch_ad),
                         onClick = actions.onSecondChanceWatchAd,
-                        enabled = chance.ad is AdOfferUi.Available,
-                        subLabel = if (chance.ad is AdOfferUi.Available) null else stringResource(R.string.no_ad_right_now),
+                        enabled = chance.ad is RewardedOffer.Ready && !adShowing,
+                        subLabel = rewardedUnavailableCaption(chance.ad),
                     ),
                     modifier = slide,
                 )

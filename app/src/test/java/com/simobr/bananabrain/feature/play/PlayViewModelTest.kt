@@ -5,7 +5,12 @@ import android.os.Looper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.simobr.bananabrain.core.ads.InterstitialCheck
 import com.simobr.bananabrain.core.ads.RewardedAds
-import com.simobr.bananabrain.core.ads.StubAdGate
+import com.simobr.bananabrain.core.ads.AdFormat
+import com.simobr.bananabrain.core.ads.AdGate
+import com.simobr.bananabrain.core.ads.RewardedResult
+import com.simobr.bananabrain.core.ads.AdLog
+import com.simobr.bananabrain.core.ads.FakeAdSdk
+import com.simobr.bananabrain.core.data.repo.RunInProgress
 import com.simobr.bananabrain.core.audio.Feedback
 import com.simobr.bananabrain.core.audio.MusicScene
 import com.simobr.bananabrain.core.audio.Sfx
@@ -23,7 +28,7 @@ import com.simobr.bananabrain.core.domain.model.RunResult
 import com.simobr.bananabrain.core.domain.run.RunEnd
 import com.simobr.bananabrain.core.domain.run.Phase
 import com.simobr.bananabrain.core.haptics.HapticKind
-import com.simobr.bananabrain.feature.play.state.AdOfferUi
+import com.simobr.bananabrain.core.ads.RewardedOffer
 import com.simobr.bananabrain.feature.play.state.DailyHeaderUi
 import com.simobr.bananabrain.feature.play.state.KikiDropsUi
 import com.simobr.bananabrain.feature.play.state.PlayExit
@@ -87,6 +92,12 @@ class PlayViewModelTest {
     private val exits = mutableListOf<PlayExit>()
     private val scope = MainScope()
 
+    /** No consent, nothing loaded: every rewarded button is "No ad right now" unless a test says otherwise. */
+    private val ads = FakeAdSdk()
+    private val gate by lazy { AdGate(env.pacing, env.clock) }
+    private val noLog = AdLog { }
+    private val runInProgress = RunInProgress()
+
     @After
     fun tearDown() {
         scope.cancel()
@@ -94,14 +105,14 @@ class PlayViewModelTest {
     }
 
     private fun vm(mode: Mode = Mode.ENDLESS, n: Int = 4, seed: Long = 42L, route: PlayRoute? = null): PlayViewModel {
-        val ads = StubAdGate()
         val vm = PlayViewModel(
             route ?: PlayRoute(mode, startN = n, seed = seed),
             Logic.rules, env.runs, env.ledger, env.settings, env.unlocks, feedback, env.clock,
             env.recorder,
             env.dailyRecorder,
-            InterstitialCheck(env.adState, env.pacing, ads),
-            RewardedAds(env.adState, env.pacing, ads, Logic.rules),
+            InterstitialCheck(env.adState, env.pacing, gate, ads, env.onboarding, noLog),
+            RewardedAds(env.adState, env.pacing, gate, ads, env.onboarding, noLog),
+            runInProgress,
         )
         awaitUi(vm) { true }
         scope.launch { vm.exit.collect { exits += it } }
@@ -324,6 +335,107 @@ class PlayViewModelTest {
         assertEquals(TileTransition.Flip, ui(vm).tileTransition)
     }
 
+    // ---- P12 rewarded ads (10 Steal, 11a Second chance) -----------------------------------------
+
+    /** Onboarded, consent given, a rewarded ad loaded. */
+    private fun adsReady() = runBlocking {
+        env.onboarding.finish()
+        val end = System.currentTimeMillis() + 5_000
+        while (env.onboarding.onboardingActive.value && System.currentTimeMillis() < end) Thread.sleep(5)
+        ads.canRequestAds.value = true
+        ads.loaded.value = setOf(AdFormat.REWARDED)
+    }
+
+    private fun openStealWithAd(vm: PlayViewModel) {
+        vm.onTileDown(1)
+        awaitUi(vm) { it.stealBar == PowerUpState.Available }
+        vm.onStealBar()
+        awaitUi(vm) { it.stealSheet?.ad is RewardedOffer.Ready }
+    }
+
+    @Test
+    fun stealAd_earned_reveals_noPeelsSpent() {
+        adsReady()
+        val vm = vm()
+        openStealWithAd(vm)
+        vm.onStealWatchAd()
+        val after = awaitUi(vm) { it.stealSheet == null }
+        assertEquals(PowerUpState.Used, after.stealBar)
+        assertEquals(0, runBlocking { env.ledger.balance.first() })
+        assertEquals(listOf(AdFormat.REWARDED), ads.shown)
+    }
+
+    @Test
+    fun stealAd_closedEarly_sheetStays_powerUpNotUsed() {
+        adsReady()
+        val vm = vm()
+        openStealWithAd(vm)
+        ads.nextRewarded = RewardedResult.CLOSED_EARLY
+        vm.onStealWatchAd()
+        val after = awaitUi(vm) { !it.adShowing && it.stealSheet?.ad is RewardedOffer.Cooldown }
+        assertTrue(after.stealSheet != null)
+        assertFalse(after.adSnackbar)
+        assertEquals(Phase.RECALL, after.phase)
+    }
+
+    @Test
+    fun stealAd_failedToShow_23aSnackbar_untilDismissed() {
+        adsReady()
+        val vm = vm()
+        openStealWithAd(vm)
+        ads.nextRewarded = RewardedResult.NOT_SHOWN
+        vm.onStealWatchAd()
+        assertTrue(awaitUi(vm) { it.adSnackbar }.stealSheet != null)
+        vm.onAdSnackbarDismiss()
+        awaitUi(vm) { !it.adSnackbar }
+    }
+
+    @Test
+    fun stealAd_onScreen_appPauseIsNot23d() {
+        adsReady()
+        val vm = vm()
+        openStealWithAd(vm)
+        val hold = kotlinx.coroutines.CompletableDeferred<Unit>()
+        ads.holdRewarded = hold
+        vm.onStealWatchAd()
+        awaitUi(vm) { it.adShowing }
+        vm.onAppPaused() // the ad activity covers the screen
+        hold.complete(Unit)
+        val after = awaitUi(vm) { it.stealSheet == null }
+        assertEquals(null, after.leave)
+    }
+
+    @Test
+    fun secondChanceAd_earned_continuesWithOneLife_closedEarly_staysOnGameOver() {
+        adsReady()
+        val vm = vm()
+        loseAllLives(vm)
+        awaitUi(vm) { (it.gameOver?.secondChance as? SecondChanceUi.Offer)?.ad is RewardedOffer.Ready }
+        ads.nextRewarded = RewardedResult.CLOSED_EARLY
+        vm.onSecondChanceWatchAd()
+        awaitUi(vm) { (it.gameOver?.secondChance as? SecondChanceUi.Offer)?.ad is RewardedOffer.Cooldown }
+        assertEquals(Phase.GAME_OVER, ui(vm).phase)
+        env.clock.advanceMs(3 * 60_000L)
+        ads.loaded.value = setOf(AdFormat.REWARDED)
+        ads.nextRewarded = RewardedResult.EARNED
+        // The offer re-reads the clock when AdState or "loaded" change.
+        awaitUi(vm) { (it.gameOver?.secondChance as? SecondChanceUi.Offer)?.ad is RewardedOffer.Ready }
+        vm.onSecondChanceWatchAd()
+        val back = awaitUi(vm) { it.phase == Phase.MEMORIZE }
+        assertEquals(1, back.lives)
+    }
+
+    @Test
+    fun runInProgress_fromTheFirstBoard_untilTheRunIsSaved() {
+        val vm = vm()
+        assertTrue(runInProgress.isActive)
+        loseAllLives(vm)
+        assertTrue(runInProgress.isActive) // 11: the run is not saved yet
+        vm.onGameOverHome()
+        awaitExit()
+        assertFalse(runInProgress.isActive)
+    }
+
     // ---- 12 Kiki drops his banana ---------------------------------------------------------------
 
     @Test
@@ -417,7 +529,7 @@ class PlayViewModelTest {
         loseAllLives(vm)
         val over = ui(vm).gameOver!!
         assertFalse(over.newBest) // score 0, best 0
-        assertEquals(SecondChanceUi.Offer(n = 4, lives = 1, cost = 3, canPay = false, ad = AdOfferUi.Unavailable), over.secondChance)
+        assertEquals(SecondChanceUi.Offer(n = 4, lives = 1, cost = 3, canPay = false, ad = RewardedOffer.NoAd), over.secondChance)
         val last = events.takeLast(3)
         assertEquals(listOf(Event(null, HapticKind.HEAVY, 1f), Event(Sfx.GAME_OVER, null, 1f), Event(Sfx.KIKI_LAUGH, null, 1f)), last)
         assertEquals(MusicScene.MENU, scenes.last())
@@ -511,13 +623,13 @@ class PlayViewModelTest {
 
     /** A Daily VM on a date that has a row already: it never shows a board. */
     private fun dailyVmNoBoard(): PlayViewModel {
-        val ads = StubAdGate()
         val vm = PlayViewModel(
             PlayRoute(Mode.DAILY, dateIso = day),
             Logic.rules, env.runs, env.ledger, env.settings, env.unlocks, feedback, env.clock,
             env.recorder, env.dailyRecorder,
-            InterstitialCheck(env.adState, env.pacing, ads),
-            RewardedAds(env.adState, env.pacing, ads, Logic.rules),
+            InterstitialCheck(env.adState, env.pacing, gate, ads, env.onboarding, noLog),
+            RewardedAds(env.adState, env.pacing, gate, ads, env.onboarding, noLog),
+            runInProgress,
         )
         scope.launch { vm.exit.collect { exits += it } }
         return vm

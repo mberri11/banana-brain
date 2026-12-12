@@ -1,5 +1,6 @@
 package com.simobr.bananabrain.feature.play.state
 
+import com.simobr.bananabrain.core.ads.RewardedOffer
 import com.simobr.bananabrain.core.designsystem.component.BoardTile
 import com.simobr.bananabrain.core.designsystem.component.KikiOutfit
 import com.simobr.bananabrain.core.designsystem.component.KikiPose
@@ -21,8 +22,12 @@ data class PlayExtras(
     val economy: EconomyRules,
     val colourBlind: Boolean,
     val outfit: KikiOutfit,
-    val ad: AdOfferUi,
+    val ad: RewardedOffer,
     val today: LocalDate,
+    /** A rewarded ad is on screen (or opening): its buttons wait. */
+    val adShowing: Boolean = false,
+    /** 23a: the tapped ad failed to show; "No ad right now, try again later" for 4 s. */
+    val adSnackbar: Boolean = false,
 ) {
     val stealCost: Int get() = economy.stealCost
 }
@@ -72,6 +77,8 @@ fun RunState.toPlayUi(rules: RunRules, extras: PlayExtras, stealRevealedHere: Bo
     },
     leave = if (paused) LeaveUi(level = n, score = score, daily = daily != null) else null,
     colourBlind = extras.colourBlind,
+    adShowing = extras.adShowing,
+    adSnackbar = extras.adSnackbar,
     inputEnabled = !paused && !stealSheetOpen && !stealRevealing &&
         (phase == Phase.MEMORIZE || phase == Phase.RECALL),
     // 10: the steal reveal fades in and out; 23g: Blitz flips its tiles to hidden; else at once.
@@ -163,6 +170,6 @@ private fun RunState.pill(rules: RunRules): PillUi? {
 private fun RunState.stealBar(extras: PlayExtras): PowerUpState = when {
     stealUsedThisLevel && phase == Phase.RECALL -> PowerUpState.Used
     phase != Phase.RECALL || paused || stealRevealing -> PowerUpState.Disabled
-    extras.balance >= extras.stealCost || extras.ad is AdOfferUi.Available -> PowerUpState.Available
+    extras.balance >= extras.stealCost || extras.ad is RewardedOffer.Ready -> PowerUpState.Available
     else -> PowerUpState.Disabled
 }

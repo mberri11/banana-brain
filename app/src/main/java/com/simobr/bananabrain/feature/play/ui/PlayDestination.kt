@@ -92,6 +92,7 @@ fun PlayDestination(
                         onPlayAgain = vm::onPlayAgain,
                         onGameOverHome = vm::onGameOverHome,
                         onKeepGoing = vm::onKeepGoing,
+                        onAdSnackbarDismiss = vm::onAdSnackbarDismiss,
                     )
                 },
             )
