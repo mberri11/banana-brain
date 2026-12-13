@@ -123,13 +123,29 @@ class AdsFlowTest {
     }
 
     @Test
-    fun rewarded_closedEarly_paysNothing_butCountsForTheDay() = runBlocking {
+    fun rewarded_closedEarly_paysNothing_countsNothing_butStartsTheCooldown() = runBlocking {
         onboarded()
         sdk.nextRewarded = RewardedResult.CLOSED_EARLY
         assertEquals(RewardedResult.CLOSED_EARLY, rewarded.show("peels") { env.ledger.earnAdReward() })
         assertEquals(0, env.ledger.balance.first())
-        assertEquals(1, state().rewardedTodayCount)
+        assertEquals(0, state().rewardedTodayCount)
         assertEquals(env.clock.millis(), state().lastRewardedMs)
+        sdk.loaded.value = sdk.loaded.value + AdFormat.REWARDED
+        assertEquals(RewardedOffer.Cooldown(3 * 60_000L, 0, 5), rewarded.offer.first())
+    }
+
+    @Test
+    fun rewarded_fiveEarlyCloses_neverReachTheCap() = runBlocking {
+        onboarded()
+        sdk.nextRewarded = RewardedResult.CLOSED_EARLY
+        repeat(5) {
+            sdk.loaded.value = sdk.loaded.value + AdFormat.REWARDED
+            assertEquals(RewardedResult.CLOSED_EARLY, rewarded.show("peels"))
+            env.clock.advanceMs(3 * 60_000L)
+        }
+        sdk.loaded.value = sdk.loaded.value + AdFormat.REWARDED
+        assertEquals(RewardedOffer.Ready(0, 5), rewarded.offer.first())
+        assertEquals(5, sdk.shown.size)
     }
 
     @Test
@@ -139,6 +155,7 @@ class AdsFlowTest {
         assertEquals(RewardedResult.NOT_SHOWN, rewarded.show("steal") { env.ledger.earnAdReward() })
         assertEquals(0, env.ledger.balance.first())
         assertEquals(0, state().rewardedTodayCount)
+        assertEquals(null, state().lastRewardedMs) // nothing closed: no cooldown
     }
 
     @Test

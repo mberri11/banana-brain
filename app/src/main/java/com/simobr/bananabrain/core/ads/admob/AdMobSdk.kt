@@ -125,6 +125,14 @@ class AdMobSdk @Inject constructor(
         }
     }
 
+    /** The "Ads" start line (debug only, through [AdLog]): this session, consent as stored, this phone's hash. */
+    fun logStart(session: Int) {
+        log.d(
+            "start session=$session consent=${consentStatusName()} canRequestAds=${consentInfo.canRequestAds()} " +
+                "testDeviceHash=${consentDebug.testDeviceHash()}",
+        )
+    }
+
     // ---- consent (03 → 04) -------------------------------------------------------------------
 
     override suspend fun gatherConsent() = withContext(Dispatchers.Main) {

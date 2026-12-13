@@ -9,14 +9,14 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
-/** Debug: the "Ads" log tag, and UMP debug settings switched from the route list. */
+/** Debug: the "Ads" log tag (Log.i: some phones drop Log.d), and UMP debug settings switched from the route list. */
 @Module
 @InstallIn(SingletonComponent::class)
 object AdBuildTypeModule {
     private const val TAG = "Ads"
 
     @Provides
-    fun adLog(): AdLog = AdLog { Log.d(TAG, it) }
+    fun adLog(): AdLog = AdLog { Log.i(TAG, it) }
 
     @Provides
     fun consentDebug(debug: DebugConsent): ConsentDebug = debug

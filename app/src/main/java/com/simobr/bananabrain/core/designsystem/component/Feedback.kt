@@ -1,5 +1,9 @@
 package com.simobr.bananabrain.core.designsystem.component
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -252,5 +256,20 @@ fun ConsentFormPlaceholder(label: String, note: String, modifier: Modifier = Mod
                 Box(Modifier.fillMaxWidth().height(sizes.consentButtonOutlined).border(BananaTheme.borders.thin, BananaColors.Divider, button))
             }
         }
+    }
+}
+
+/**
+ * 16: the one banner's slot. 0 height (no empty box) until [visible]; then [content] slides in
+ * ([BananaMotion.bannerIn]) inside [modifier] (the slot's padding).
+ */
+@Composable
+fun BannerSlot(visible: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = expandVertically(tween(BananaTheme.motion.bannerIn), expandFrom = Alignment.Top),
+        exit = ExitTransition.None,
+    ) {
+        Box(modifier) { content() }
     }
 }

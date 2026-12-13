@@ -147,11 +147,11 @@ abstract class MenuScreens(private val variant: ScreenVariant) {
         RecordsScreen(
             RecordsUiState(records, Mode.ENDLESS, Logic.run.dailyBoards.size),
             onFilter = {},
-            banner = {
+            banner = { slot ->
                 AdPlaceholder(
                     label = stringResource(R.string.marker_banner_ad),
                     caption = stringResource(R.string.marker_banner_ad_caption),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = slot.fillMaxWidth(),
                 )
             },
         ) { TabsBar(Tab.RECORDS) {} }

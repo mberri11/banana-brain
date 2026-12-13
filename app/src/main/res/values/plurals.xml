@@ -121,4 +121,14 @@
         <item quantity="one">Last %1$d score</item>
         <item quantity="other">Last %1$d scores</item>
     </plurals>
+
+    <!-- 23e: quantity = rewarded ads per day. -->
+    <plurals name="ad_next_in">
+        <item quantity="one">Next ad in %1$s · %2$d of %3$d today</item>
+        <item quantity="other">Next ad in %1$s · %2$d of %3$d today</item>
+    </plurals>
+    <plurals name="ad_daily_cap">
+        <item quantity="one">%1$d of %2$d today · back tomorrow</item>
+        <item quantity="other">%1$d of %2$d today · back tomorrow</item>
+    </plurals>
 </resources>

@@ -193,6 +193,9 @@ data class BananaMotion(val reduced: Boolean = false) {
     val splatSquashX: Float get() = 1.3f
     val splatShakeCount: Int get() = 3
 
+    /** 16: the banner slides in 200 ms on load. */
+    val bannerIn: Int get() = d(200)
+
     /** 10 sheet: rises 300 ms, scrim 150 ms, drops 200 ms. */
     val sheetRise: Int get() = d(300)
     val sheetScrim: Int get() = d(150)

@@ -1,6 +1,7 @@
 package com.simobr.bananabrain.core.ads.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.simobr.bananabrain.R
 import com.simobr.bananabrain.core.ads.RewardedOffer
@@ -18,13 +19,14 @@ fun rewardedUnavailableCaption(offer: RewardedOffer): String? = when (offer) {
     is RewardedOffer.Ready -> null
     is RewardedOffer.Cooldown -> {
         val seconds = (offer.leftMs + MS_PER_S - 1) / MS_PER_S
-        stringResource(
-            R.string.ad_next_in,
+        pluralStringResource(
+            R.plurals.ad_next_in,
+            offer.perDay,
             stringResource(R.string.ad_countdown, seconds / S_PER_MIN, seconds % S_PER_MIN),
             offer.usedToday,
             offer.perDay,
         )
     }
-    is RewardedOffer.DailyCap -> stringResource(R.string.ad_daily_cap, offer.perDay, offer.perDay)
+    is RewardedOffer.DailyCap -> pluralStringResource(R.plurals.ad_daily_cap, offer.perDay, offer.perDay, offer.perDay)
     RewardedOffer.NoAd -> stringResource(R.string.no_ad_right_now)
 }

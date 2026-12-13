@@ -20,5 +20,5 @@ fun RecordsDestination(bottomBar: @Composable () -> Unit, onShown: () -> Unit) {
     LaunchedEffect(Unit) { onShown() }
     val state by vm.ui.collectAsStateWithLifecycle()
     val s = state ?: return Box(Modifier.fillMaxSize().background(BananaColors.Cream))
-    RecordsScreen(s, onFilter = vm::onFilter, banner = { AnchoredBanner() }, bottomBar = bottomBar)
+    RecordsScreen(s, onFilter = vm::onFilter, banner = { AnchoredBanner(it) }, bottomBar = bottomBar)
 }

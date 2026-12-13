@@ -8,6 +8,7 @@ import com.simobr.bananabrain.core.data.repo.RunInProgress
 import com.simobr.bananabrain.core.data.repo.SessionTracker
 import com.simobr.bananabrain.core.domain.ads.AdPacing
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -33,7 +34,8 @@ class AppOpenAds @Inject constructor(
     @AppScope private val scope: CoroutineScope,
 ) {
     fun start() {
-        scope.launch { sessions.foregrounds.collect { onForeground(it) } }
+        // Subscribed before start() returns: the cold start's foreground is never missed.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { sessions.foregrounds.collect { onForeground(it) } }
     }
 
     suspend fun onForeground(foreground: Foreground): Boolean {

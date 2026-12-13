@@ -6,18 +6,16 @@ import android.provider.Settings
 import androidx.core.content.edit
 import com.google.android.ump.ConsentDebugSettings
 import com.google.android.ump.UserMessagingPlatform
-import com.simobr.bananabrain.R
 import com.simobr.bananabrain.core.ads.AdLog
 import com.simobr.bananabrain.core.ads.ConsentDebug
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
  * Debug only. Route list rows "Consent: debug geography EEA" (off by default: normal runs never
  * get a debug geography) and "Reset consent" (ConsentInformation.reset()). The phone's UMP
- * test-device hash lives in src/debug/res/values/ads_debug.xml.
+ * test-device hash is computed at run time ([TestDeviceHash]).
  */
 @Singleton
 class DebugConsent @Inject constructor(
@@ -31,12 +29,12 @@ class DebugConsent @Inject constructor(
         set(value) = prefs.edit { putBoolean(KEY_EEA, value) }
 
     override fun settings(context: Context): ConsentDebugSettings? {
-        val hash = context.getString(R.string.ads_test_device_hash)
-        log.d("debug geography EEA = $eea, test device hash set = ${hash.isNotEmpty()}, this device = ${deviceHash()}")
+        val hash = testDeviceHash()
+        log.d("debug geography EEA = $eea, test device hash = $hash")
         if (!eea) return null
         return ConsentDebugSettings.Builder(context)
             .setDebugGeography(ConsentDebugSettings.DebugGeography.DEBUG_GEOGRAPHY_EEA)
-            .apply { if (hash.isNotEmpty()) addTestDeviceHashedId(hash) }
+            .apply { if (hash != null) addTestDeviceHashedId(hash) }
             .build()
     }
 
@@ -45,12 +43,10 @@ class DebugConsent @Inject constructor(
         log.d("consent reset")
     }
 
-    /** What Google's SDKs call this device's hashed id: MD5 of ANDROID_ID, upper-case hex. */
+    /** This phone's hashed id (MD5 of ANDROID_ID, upper-case hex); null if the id cannot be read. */
     @SuppressLint("HardwareIds")
-    private fun deviceHash(): String {
-        val id = Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) ?: return "?"
-        return MessageDigest.getInstance("MD5").digest(id.toByteArray()).joinToString("") { "%02X".format(it) }
-    }
+    override fun testDeviceHash(): String? =
+        Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)?.let(TestDeviceHash::of)
 
     private companion object {
         const val PREFS = "ads_debug"

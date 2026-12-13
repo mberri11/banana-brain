@@ -134,6 +134,26 @@ class AdGateTest {
     }
 
     @Test
+    fun rewarded_onlyEarnedRewardsCount_fiveEarlyClosesNeverReachTheCap() {
+        val pacing = AdPacing(Logic.ads, clock)
+        var st = AdState(lastRewardedMs = nowMs - hour)
+        repeat(5) { st = pacing.onRewardedClosed(st, earned = false) }
+        assertEquals(0, pacing.rewardedToday(st))
+        val later = st.copy(lastRewardedMs = nowMs - 3 * min)
+        assertEquals(AdDecision.Allowed, gate.rewarded(later, ok, loaded = true))
+        assertEquals(RewardedOffer.Ready(0, 5), gate.rewardedOffer(later, ok, loaded = true))
+        repeat(5) { st = pacing.onRewardedClosed(st, earned = true) }
+        assertEquals(blocked(AdBlock.REWARDED_DAILY_CAP), gate.rewarded(st, ok, loaded = true))
+    }
+
+    @Test
+    fun rewarded_anEarlyClose_startsTheCooldown() {
+        val st = AdPacing(Logic.ads, clock).onRewardedClosed(AdState(), earned = false)
+        assertEquals(blocked(AdBlock.REWARDED_GAP), gate.rewarded(st, ok, loaded = true))
+        assertEquals(RewardedOffer.Cooldown(3 * min, 0, 5), gate.rewardedOffer(st, ok, loaded = true))
+    }
+
+    @Test
     fun rewarded_notLoadedOrNoConsent_23aNoAdRightNow() {
         assertEquals(RewardedOffer.NoAd, gate.rewardedOffer(AdState(), ok, loaded = false))
         assertEquals(RewardedOffer.NoAd, gate.rewardedOffer(AdState(), ok.copy(canRequestAds = false), loaded = true))

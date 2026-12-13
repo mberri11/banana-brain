@@ -89,7 +89,8 @@ class RewardedAds @Inject constructor(
 
     /**
      * After an explicit tap only. [onEarned] runs from onUserEarnedReward (the peels ad writes its
-     * ledger row there). Every ad that showed counts for the day once it is closed. Returns the
+     * ledger row there). Only an earned reward counts toward the daily cap; any ad that showed starts the
+     * 3 min gap once it is closed; one that failed to show changes nothing. Returns the
      * result: only [RewardedResult.EARNED] may give a power-up; closed early or failed = nothing.
      */
     suspend fun show(placement: String, onEarned: suspend () -> Unit = {}): RewardedResult {
@@ -97,7 +98,7 @@ class RewardedAds @Inject constructor(
         log.d("show rewarded ($placement): ${decision.describe()}")
         if (decision != AdDecision.Allowed) return RewardedResult.NOT_SHOWN
         val result = sdk.showRewarded(onEarned)
-        if (result != RewardedResult.NOT_SHOWN) adState.update(pacing::onRewardedShown)
+        if (result != RewardedResult.NOT_SHOWN) adState.update { pacing.onRewardedClosed(it, earned = result == RewardedResult.EARNED) }
         log.d("rewarded ($placement) ended: $result")
         return result
     }

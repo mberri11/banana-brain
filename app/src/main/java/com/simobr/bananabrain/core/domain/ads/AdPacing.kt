@@ -110,11 +110,18 @@ class AdPacing(private val rules: AdRules, private val clock: Clock) {
         return (last + rules.rewardedGapMs - clock.millis()).coerceAtLeast(0L)
     }
 
-    fun onRewardedShown(s: AdState): AdState {
+    /** A rewarded ad that paid (onUserEarnedReward): counts toward the daily cap and starts the gap. */
+    fun onRewardedShown(s: AdState): AdState = onRewardedClosed(s, earned = true)
+
+    /**
+     * Any rewarded ad that showed and closed starts the 3 min gap; only an earned reward counts
+     * toward the per-day cap (closed early = nothing paid, nothing counted).
+     */
+    fun onRewardedClosed(s: AdState, earned: Boolean): AdState {
         val today = todayIso()
         return s.copy(
             rewardedDateIso = today,
-            rewardedTodayCount = rewardedToday(s) + 1,
+            rewardedTodayCount = rewardedToday(s) + if (earned) 1 else 0,
             lastRewardedMs = clock.millis(),
         )
     }
