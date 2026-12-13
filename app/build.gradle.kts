@@ -21,25 +21,29 @@ val localProps = Properties().apply {
 
 fun localProp(key: String): String? = localProps.getProperty(key)?.trim()?.takeIf { it.isNotEmpty() }
 
-// Google's public TEST ids (https://developers.google.com/admob/android/test-ads).
-val googleTestAdIds = mapOf(
-    "bananabrain.admobAppId" to "ca-app-pub-3940256099942544~3347511713",
-    "bananabrain.bannerId" to "ca-app-pub-3940256099942544/9214589741", // adaptive banner
-    "bananabrain.interstitialId" to "ca-app-pub-3940256099942544/1033173712",
-    "bananabrain.rewardedId" to "ca-app-pub-3940256099942544/5224354917",
-    "bananabrain.appOpenId" to "ca-app-pub-3940256099942544/9257395921",
+// Google's public demo ad ids (https://developers.google.com/admob/android/test-ads). Only the
+// formats LOGIC uses: app-open (23f), anchored adaptive banner (16), interstitial (11c), rewarded.
+val demoAdIds = mapOf(
+    "appId" to "ca-app-pub-3940256099942544~3347511713",
+    "appOpen" to "ca-app-pub-3940256099942544/9257395921",
+    "banner" to "ca-app-pub-3940256099942544/9214589741",
+    "interstitial" to "ca-app-pub-3940256099942544/1033173712",
+    "rewarded" to "ca-app-pub-3940256099942544/5224354917",
 )
 
-// Gradle property, default true: every ad id is a Google TEST id. When false, ids come from
-// local.properties and fall back to the TEST id for any key that is missing.
+// Gradle property, default true: demo ads. When false, release builds read
+// bananabrain.admob.{appId,appOpen,interstitial,rewarded,banner} from local.properties
+// (values never logged). Debug builds always use the demo ids.
 val useTestAds: Boolean = providers.gradleProperty("bananabrain.useTestAds")
     .map { it.trim().toBoolean() }
     .getOrElse(true)
 
-fun adId(key: String): String {
-    val testId = googleTestAdIds.getValue(key)
-    return if (useTestAds) testId else localProp(key) ?: testId
-}
+val releaseAdIds: Map<String, String> =
+    if (useTestAds) demoAdIds else demoAdIds.keys.associateWith { localProp("bananabrain.admob.$it") ?: "" }
+
+/** local.properties keys a release build without test ads still needs (names only). */
+val missingAdKeys: List<String> =
+    if (useTestAds) emptyList() else demoAdIds.keys.map { "bananabrain.admob.$it" }.filter { localProp(it) == null }
 
 fun String.asBuildConfigString(): String = "\"" + replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
@@ -51,6 +55,16 @@ val signingKeys = listOf(
     "bananabrain.keyPassword",
 )
 val hasReleaseSigning = signingKeys.all { localProp(it) != null }
+
+/** The AdMob app id (manifest) and the ad unit ids (BuildConfig) of one build type. */
+fun com.android.build.api.dsl.ApplicationBuildType.adConfig(ids: Map<String, String>, testAds: Boolean) {
+    manifestPlaceholders["admobAppId"] = ids.getValue("appId")
+    buildConfigField("boolean", "USE_TEST_ADS", testAds.toString())
+    buildConfigField("String", "APP_OPEN_AD_UNIT_ID", ids.getValue("appOpen").asBuildConfigString())
+    buildConfigField("String", "BANNER_AD_UNIT_ID", ids.getValue("banner").asBuildConfigString())
+    buildConfigField("String", "INTERSTITIAL_AD_UNIT_ID", ids.getValue("interstitial").asBuildConfigString())
+    buildConfigField("String", "REWARDED_AD_UNIT_ID", ids.getValue("rewarded").asBuildConfigString())
+}
 
 android {
     namespace = "com.simobr.bananabrain"
@@ -65,19 +79,6 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
-
-        manifestPlaceholders["admobAppId"] = adId("bananabrain.admobAppId")
-        buildConfigField("boolean", "USE_TEST_ADS", useTestAds.toString())
-        buildConfigField("String", "BANNER_AD_UNIT_ID", adId("bananabrain.bannerId").asBuildConfigString())
-        buildConfigField("String", "INTERSTITIAL_AD_UNIT_ID", adId("bananabrain.interstitialId").asBuildConfigString())
-        buildConfigField("String", "REWARDED_AD_UNIT_ID", adId("bananabrain.rewardedId").asBuildConfigString())
-        buildConfigField("String", "APP_OPEN_AD_UNIT_ID", adId("bananabrain.appOpenId").asBuildConfigString())
-        // Comma-separated AdMob test device hashes; empty by default.
-        buildConfigField(
-            "String",
-            "TEST_DEVICE_IDS",
-            (localProp("bananabrain.testDeviceIds") ?: "").asBuildConfigString(),
-        )
     }
 
     signingConfigs {
@@ -92,7 +93,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Debug builds always use Google's demo ads.
+            adConfig(demoAdIds, testAds = true)
+        }
         release {
+            adConfig(releaseAdIds, testAds = useTestAds)
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (hasReleaseSigning) signingConfig = signingConfigs.getByName("release")
@@ -167,6 +173,27 @@ val copyContent = tasks.register<Sync>("copyContent") {
 }
 
 tasks.named("preBuild") { dependsOn(copyContent) }
+
+// ---------------------------------------------------------------------------------------------
+// Release guard: demo ads can never ship, and real ads need every key. Runs before any release
+// work (assembleRelease, bundleRelease). Prints key names only, never values.
+// ---------------------------------------------------------------------------------------------
+val checkReleaseAds = tasks.register("checkReleaseAds") {
+    description = "Fails a release build that would ship demo ads or lacks an ad key."
+    val testAds = useTestAds
+    val missing = missingAdKeys
+    doLast {
+        if (testAds) {
+            throw GradleException("release build with test ads: set bananabrain.useTestAds=false (real ids from local.properties).")
+        }
+        if (missing.isNotEmpty()) {
+            throw GradleException("local.properties is missing ${missing.joinToString()} (needed when bananabrain.useTestAds=false).")
+        }
+    }
+}
+tasks.configureEach {
+    if (name == "preReleaseBuild") dependsOn(checkReleaseAds)
+}
 tasks.configureEach {
     if (name.startsWith("merge") && name.endsWith("Assets")) dependsOn(copyContent)
 }

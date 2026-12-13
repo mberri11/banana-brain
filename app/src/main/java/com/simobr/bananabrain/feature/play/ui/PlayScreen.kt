@@ -69,7 +69,9 @@ import com.simobr.bananabrain.core.designsystem.theme.BananaColors
 import com.simobr.bananabrain.core.designsystem.theme.BananaMotion
 import com.simobr.bananabrain.core.designsystem.theme.BananaTheme
 import com.simobr.bananabrain.core.domain.model.Mode
-import com.simobr.bananabrain.feature.play.state.AdOfferUi
+import com.simobr.bananabrain.core.ads.RewardedOffer
+import com.simobr.bananabrain.core.ads.ui.rewardedUnavailableCaption
+import com.simobr.bananabrain.core.designsystem.component.TimedSnackbar
 import com.simobr.bananabrain.feature.play.state.LeaveUi
 import com.simobr.bananabrain.feature.play.state.PillUi
 import com.simobr.bananabrain.feature.play.state.PlayUiState
@@ -93,6 +95,7 @@ data class PlayActions(
     val onPlayAgain: () -> Unit = {},
     val onGameOverHome: () -> Unit = {},
     val onKeepGoing: () -> Unit = {},
+    val onAdSnackbarDismiss: () -> Unit = {},
 )
 
 /**
@@ -110,13 +113,16 @@ fun PlayScreen(
     adMarker: (@Composable () -> Unit)? = null,
 ) {
     val gameOver = state.gameOver
-    if (gameOver != null) {
-        GameOverScreen(gameOver, state.outfit, actions, modifier)
-        return
-    }
     Box(modifier.fillMaxSize()) {
-        BoardScreen(state, timer, actions, adMarker = adMarker)
-        state.kikiDrops?.let { KikiDropsScreen(it, state.outfit, actions) }
+        if (gameOver != null) {
+            GameOverScreen(gameOver, state.outfit, actions, adShowing = state.adShowing)
+        } else {
+            BoardScreen(state, timer, actions, adMarker = adMarker)
+            state.kikiDrops?.let { KikiDropsScreen(it, state.outfit, actions) }
+        }
+        if (state.adSnackbar) {
+            TimedSnackbar(stringResource(R.string.ad_snackbar_no_ad), stringResource(R.string.ad_snackbar_ok), actions.onAdSnackbarDismiss)
+        }
     }
 }
 
@@ -242,7 +248,7 @@ private fun BoardScreen(
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
             val sheet = state.stealSheet
-            if (sheet != null) StealSheet(sheet, state.outfit, actions, adMarker)
+            if (sheet != null) StealSheet(sheet, state.outfit, actions, adMarker, adShowing = state.adShowing)
         }
         state.leave?.let { LeaveRunDialog(it, actions) }
     }
@@ -314,7 +320,13 @@ private fun rememberTileWords(): (BoardTile) -> String {
 
 /** 10: Kiki eating, title + body, "Kiki stops eating…", Use 2 peels, Watch an ad, Not now. */
 @Composable
-private fun StealSheet(sheet: StealSheetUi, outfit: KikiOutfit, actions: PlayActions, adMarker: (@Composable () -> Unit)?) {
+private fun StealSheet(
+    sheet: StealSheetUi,
+    outfit: KikiOutfit,
+    actions: PlayActions,
+    adMarker: (@Composable () -> Unit)?,
+    adShowing: Boolean,
+) {
     val sizes = BananaTheme.sizes
     val type = BananaTheme.type
     val decimal = rememberDecimal()
@@ -368,11 +380,15 @@ private fun StealSheet(sheet: StealSheetUi, outfit: KikiOutfit, actions: PlayAct
             )
             SecondaryButton(
                 title = stringResource(R.string.play_watch_ad),
-                subLabel = (sheet.ad as? AdOfferUi.Available)?.let {
+                subLabel = (sheet.ad as? RewardedOffer.Ready)?.let {
                     pluralStringResource(R.plurals.play_ad_free, it.perDay, it.usedToday, it.perDay)
-                },
+                } ?: rewardedUnavailableCaption(sheet.ad),
                 onClick = actions.onStealWatchAd,
-                state = if (sheet.ad is AdOfferUi.Available) SecondaryButtonState.Default else SecondaryButtonState.Cooldown,
+                state = when {
+                    adShowing -> SecondaryButtonState.Loading
+                    sheet.ad is RewardedOffer.Ready -> SecondaryButtonState.Default
+                    else -> SecondaryButtonState.Cooldown
+                },
                 modifier = Modifier.fillMaxWidth(),
             )
             adMarker?.invoke()

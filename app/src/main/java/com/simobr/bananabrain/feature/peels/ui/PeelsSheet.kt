@@ -16,7 +16,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import com.simobr.bananabrain.core.designsystem.component.TimedSnackbar
 import com.simobr.bananabrain.R
+import com.simobr.bananabrain.core.ads.ui.rewardedUnavailableCaption
 import com.simobr.bananabrain.core.designsystem.component.ButtonSize
 import com.simobr.bananabrain.core.designsystem.component.EarnRow
 import com.simobr.bananabrain.core.designsystem.component.HistoryCard
@@ -34,59 +38,65 @@ import java.time.format.DateTimeFormatter
 import kotlin.math.abs
 
 /**
- * 18 Peels sheet over the screen below: "Your peels" + balance; "+3 Watch ad" (disabled, "No ad
- * right now", until P12); how to earn; what peels buy; the latest ledger rows. Stateless.
+ * 18 Peels sheet over the screen below: "Your peels" + balance; "+3 Watch ad" (disabled with its
+ * 23a / 23e caption when no ad may show); how to earn; what peels buy; the latest ledger rows;
+ * 23a's snackbar when the tapped ad failed. Stateless.
  */
 @Composable
-fun PeelsSheet(state: PeelsUiState, onDismiss: () -> Unit, onWatchAd: () -> Unit) {
+fun PeelsSheet(state: PeelsUiState, onDismiss: () -> Unit, onWatchAd: () -> Unit, onSnackbarDismiss: () -> Unit = {}) {
     val sizes = BananaTheme.sizes
     val type = BananaTheme.type
-    OverlaySheet(onDismiss) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(sizes.sheetGap),
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(
-                    start = sizes.sheetPaddingH + BananaTheme.borders.thick,
-                    end = sizes.sheetPaddingH + BananaTheme.borders.thick,
-                    top = sizes.sheetPaddingTop,
-                ),
-        ) {
-            PeelsBalance(stringResource(R.string.peels_your_peels), state.balance)
-            PrimaryButton(
-                text = stringResource(R.string.peels_watch_ad, state.adAmount),
-                onClick = onWatchAd,
-                enabled = state.adAvailable,
-                size = ButtonSize.Result,
-                subLabel = if (state.adAvailable) null else stringResource(R.string.no_ad_right_now),
-                icon = R.drawable.ic_ad,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(sizes.earnRowGap)) {
-                EarnRow(stringResource(R.string.peels_amount, state.earnDailyOpen), stringResource(R.string.peels_earn_daily_open))
-                EarnRow(stringResource(R.string.peels_amount, state.earnNewBest), stringResource(R.string.peels_earn_new_best))
-                EarnRow(stringResource(R.string.peels_amount, state.earnBeatKiki), stringResource(R.string.peels_earn_beat_kiki))
-                EarnRow(stringResource(R.string.peels_amount, state.earnDaily), stringResource(R.string.peels_earn_daily))
-                EarnRow(
-                    stringResource(R.string.peels_amount_ad, state.earnAdFirst, state.earnAdAfter),
-                    stringResource(R.string.peels_earn_ad),
+    Box(Modifier.fillMaxSize()) {
+        OverlaySheet(onDismiss) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(sizes.sheetGap),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(
+                        start = sizes.sheetPaddingH + BananaTheme.borders.thick,
+                        end = sizes.sheetPaddingH + BananaTheme.borders.thick,
+                        top = sizes.sheetPaddingTop,
+                    ),
+            ) {
+                PeelsBalance(stringResource(R.string.peels_your_peels), state.balance)
+                PrimaryButton(
+                    text = stringResource(R.string.peels_watch_ad, state.adAmount),
+                    onClick = onWatchAd,
+                    enabled = state.adReady,
+                    size = ButtonSize.Result,
+                    subLabel = rewardedUnavailableCaption(state.ad),
+                    icon = R.drawable.ic_ad,
+                    modifier = Modifier.fillMaxWidth(),
                 )
+                Column(verticalArrangement = Arrangement.spacedBy(sizes.earnRowGap)) {
+                    EarnRow(stringResource(R.string.peels_amount, state.earnDailyOpen), stringResource(R.string.peels_earn_daily_open))
+                    EarnRow(stringResource(R.string.peels_amount, state.earnNewBest), stringResource(R.string.peels_earn_new_best))
+                    EarnRow(stringResource(R.string.peels_amount, state.earnBeatKiki), stringResource(R.string.peels_earn_beat_kiki))
+                    EarnRow(stringResource(R.string.peels_amount, state.earnDaily), stringResource(R.string.peels_earn_daily))
+                    EarnRow(
+                        stringResource(R.string.peels_amount_ad, state.earnAdFirst, state.earnAdAfter),
+                        stringResource(R.string.peels_earn_ad),
+                    )
+                }
+                Text(
+                    stringResource(
+                        R.string.peels_spend,
+                        state.spendSteal,
+                        state.spendSecondChance,
+                        state.spendBlitz,
+                        state.spendReverse,
+                        state.spendOutfit,
+                    ),
+                    style = type.spendLine,
+                    color = BananaColors.KikiBrown,
+                )
+                if (state.history.isNotEmpty()) HistoryCard(state.history.map { historyRow(it) })
+                Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
             }
-            Text(
-                stringResource(
-                    R.string.peels_spend,
-                    state.spendSteal,
-                    state.spendSecondChance,
-                    state.spendBlitz,
-                    state.spendReverse,
-                    state.spendOutfit,
-                ),
-                style = type.spendLine,
-                color = BananaColors.KikiBrown,
-            )
-            if (state.history.isNotEmpty()) HistoryCard(state.history.map { historyRow(it) })
-            Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+        }
+        if (state.adSnackbar) {
+            TimedSnackbar(stringResource(R.string.ad_snackbar_no_ad), stringResource(R.string.ad_snackbar_ok), onSnackbarDismiss)
         }
     }
 }

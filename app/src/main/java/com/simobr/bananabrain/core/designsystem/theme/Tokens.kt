@@ -109,6 +109,8 @@ object BananaAlpha {
     const val scrim = 0.55f
     /** scrim over play: ink @ 70 %. */
     const val scrimOverPlay = 0.70f
+    /** 11c / 23f design canvas: ink @ 72 % behind the "AD APPEARS HERE" card (screenshot tests only). */
+    const val adCanvasScrim = 0.72f
     /** icon button on green: cream fill @ 12 %, cream border @ 50 %. */
     const val onGreenFill = 0.12f
     const val onGreenBorder = 0.5f
@@ -190,6 +192,9 @@ data class BananaMotion(val reduced: Boolean = false) {
     val splatSquashY: Float get() = 0.4f
     val splatSquashX: Float get() = 1.3f
     val splatShakeCount: Int get() = 3
+
+    /** 16: the banner slides in 200 ms on load. */
+    val bannerIn: Int get() = d(200)
 
     /** 10 sheet: rises 300 ms, scrim 150 ms, drops 200 ms. */
     val sheetRise: Int get() = d(300)
@@ -282,6 +287,9 @@ data class BananaMotion(val reduced: Boolean = false) {
     val onboardBubbleFrom: Float get() = 0.6f
     /** 01: headline fades 200 ms. */
     val onboardHeadlineFade: Int get() = d(200)
+    /** 03: rows fade + rise 12 dp, 200 ms standard, 60 ms stagger. 04: Google's scrim fades 150 ms (theirs). */
+    val explainerRowIn: Int get() = d(200)
+    val explainerRowStagger: Int get() = d(60)
     /** 02a: ring pulses scale 1 → 1.25, alpha .7 → 0, 900 ms standard, loop (0 = still). */
     val hintRingPulse: Int get() = d(900)
     val hintRingPulseScale: Float get() = 1.25f
@@ -847,6 +855,42 @@ object BananaSizes {
     val pageDot: Dp = 8.dp
     val pageDotGap: Dp = 8.dp
     val pageDotsBottom: Dp = 16.dp
+
+    // ---- 03 Ads explainer (spec: padding 32 20 24; Kiki 150 × 173; title 16 below; rows 20 below) ----
+    val explainerKikiWidth: Dp = 150.dp
+    val explainerKikiHeight: Dp = 173.dp
+    val explainerTitleTop: Dp = 16.dp
+    val explainerRowsTop: Dp = 20.dp
+    val explainerRowGap: Dp = 16.dp
+    /** Row icon: 44 × 44 banana box, radius 12, 2 dp ink border, 24 dp icon; text 14 dp to its right. */
+    val explainerIconBox: Dp = 44.dp
+    val explainerIcon: Dp = 24.dp
+    val explainerIconGap: Dp = 14.dp
+    val explainerRowRise: Dp = 12.dp
+
+    // ---- 04 / 11c / 23f design-canvas full-screen ad markers (screenshot tests only) ----
+    /** 11c / 23f: card 20 dp in from every edge, radius 10, 3 dp pink border; note 11 dp inside. */
+    val adCanvasInset: Dp = 20.dp
+    val adCanvasNotePadding: Dp = 11.dp
+    val adCanvasLabelGap: Dp = 4.dp
+    /** 04: Google's form 16 dp in, from y 96 to 56 above the bottom, radius 12. */
+    val consentFormInsetH: Dp = 16.dp
+    val consentFormTop: Dp = 96.dp
+    val consentFormBottom: Dp = 56.dp
+    val consentFormPadding: Dp = 20.dp
+    val consentNoteTop: Dp = 12.dp
+    val consentLinesTop: Dp = 20.dp
+    /** Skeleton lines: the first 14 high, then 10, 12 apart; widths as fractions of 262. */
+    val consentLineFirst: Dp = 14.dp
+    val consentLine: Dp = 10.dp
+    val consentLineGap: Dp = 12.dp
+    val consentLineRadius: Dp = 4.dp
+    val consentLineWidths: List<Float> = listOf(183f / 262f, 249f / 262f, 236f / 262f, 210f / 262f, 241f / 262f)
+    /** Buttons: two 44 high filled, one 48 high outlined, 10 apart, radius 8. */
+    val consentButton: Dp = 44.dp
+    val consentButtonOutlined: Dp = 48.dp
+    val consentButtonGap: Dp = 10.dp
+    val consentButtonRadius: Dp = 8.dp
 
     // ---- 02a / 02b Tutorial (source: header 48, Skip padding 0 8; coach margin-top 8, padding 12 16) ----
     val tutorialSkipPaddingH: Dp = 8.dp

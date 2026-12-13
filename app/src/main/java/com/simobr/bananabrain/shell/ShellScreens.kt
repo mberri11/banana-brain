@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.navigation.NavController
 import com.simobr.bananabrain.R
 import com.simobr.bananabrain.core.domain.model.Mode
+import com.simobr.bananabrain.feature.consent.state.AdsExplainerRoute
 import com.simobr.bananabrain.feature.daily.state.DailyDoneRoute
 import com.simobr.bananabrain.feature.daily.state.DailyIntroRoute
 import com.simobr.bananabrain.feature.onboarding.state.OnboardingRoute
@@ -23,7 +24,7 @@ object ShellScreens {
         ScreenEntry("01", "01", R.string.screen_01, listOf(OnboardingRoute)),
         ScreenEntry("02a", "02a", R.string.screen_02a, listOf(OnboardingRoute, TutorialTapOneRoute())),
         ScreenEntry("02b", "02b", R.string.screen_02b, listOf(OnboardingRoute, TutorialTapOneRoute(), TutorialNextRoute())),
-        ScreenEntry("03", "03", R.string.screen_03, listOf(OnboardingRoute, TutorialTapOneRoute(), Routes.AdsExplainer)),
+        ScreenEntry("03", "03", R.string.screen_03, listOf(OnboardingRoute, TutorialTapOneRoute(), AdsExplainerRoute)),
         ScreenEntry("05", "05", R.string.screen_05, emptyList()),
         ScreenEntry("06", "06–09", R.string.mode_endless, listOf(PlayRoute(Mode.ENDLESS))),
         ScreenEntry("23g", "23g", R.string.mode_blitz, listOf(PlayRoute(Mode.BLITZ))),

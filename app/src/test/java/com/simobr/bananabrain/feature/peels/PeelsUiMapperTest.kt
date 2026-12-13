@@ -1,5 +1,6 @@
 package com.simobr.bananabrain.feature.peels
 
+import com.simobr.bananabrain.core.ads.RewardedOffer
 import com.simobr.bananabrain.core.domain.Logic
 import com.simobr.bananabrain.core.domain.economy.Economy
 import com.simobr.bananabrain.core.domain.model.LedgerEntry
@@ -32,18 +33,18 @@ class PeelsUiMapperTest {
 
     @Test
     fun balanceIsTheSum_andTheLatestThreeRows_newestFirst() {
-        val s = PeelsUiMapper.state(ledger, Logic.economy, economy, clock, adAvailable = false)
+        val s = PeelsUiMapper.state(ledger, Logic.economy, economy, clock, ad = RewardedOffer.NoAd)
         assertEquals(8, s.balance)
         assertEquals(listOf(1, -2, 5), s.history.map { it.amount })
         assertEquals(listOf(ReasonUi.NewBest, ReasonUi.Steal, ReasonUi.BeatKiki(Mode.ENDLESS)), s.history.map { it.reason })
         assertEquals(14, s.history.first().at.hour)
         assertEquals(true, s.history.first().today)
-        assertFalse(s.adAvailable)
+        assertFalse(s.adReady)
     }
 
     @Test
     fun amountsFromContent() {
-        val s = PeelsUiMapper.state(emptyList(), Logic.economy, economy, clock, adAvailable = false)
+        val s = PeelsUiMapper.state(emptyList(), Logic.economy, economy, clock, ad = RewardedOffer.NoAd)
         assertEquals(listOf(2, 1, 5, 3, 3, 2), listOf(s.earnDailyOpen, s.earnNewBest, s.earnBeatKiki, s.earnDaily, s.earnAdFirst, s.earnAdAfter))
         assertEquals(listOf(2, 3, 10, 10, 8), listOf(s.spendSteal, s.spendSecondChance, s.spendBlitz, s.spendReverse, s.spendOutfit))
         assertEquals(3, s.adAmount)
@@ -51,7 +52,7 @@ class PeelsUiMapperTest {
 
     @Test
     fun adAmount_afterTodaysFirstAd_is2() {
-        val s = PeelsUiMapper.state(listOf(LedgerEntry(3, "ad_reward", at(9, 0))), Logic.economy, economy, clock, adAvailable = false)
+        val s = PeelsUiMapper.state(listOf(LedgerEntry(3, "ad_reward", at(9, 0))), Logic.economy, economy, clock, ad = RewardedOffer.NoAd)
         assertEquals(2, s.adAmount)
     }
 

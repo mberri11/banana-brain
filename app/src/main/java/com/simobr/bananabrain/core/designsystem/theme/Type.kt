@@ -307,6 +307,12 @@ data class BananaTypography(
         .copy(lineBreak = LineBreak.Heading),
     // Greedy line breaks, as the browser lays out "text-wrap: pretty" here (Compose's default balances).
     val onboardBody: TextStyle = bananaTextStyle(TypeFace.Fredoka, 17f, FontWeight.Normal, 24.65f).copy(lineBreak = LineBreak.Simple),
+    /** 03 title Luckiest 34px/1.05; rows 400 16px/1.4. */
+    val explainerTitle: TextStyle = bananaTextStyle(TypeFace.Luckiest, 34f, FontWeight.Normal, 35.7f)
+        .copy(lineBreak = LineBreak.Heading),
+    val explainerRow: TextStyle = bananaTextStyle(TypeFace.Fredoka, 16f, FontWeight.Normal, 22.4f).copy(lineBreak = LineBreak.Simple),
+    /** 04 / 11c / 23f canvas notes (screenshot tests only): label mono 700 13px, note 500 12px/1.35. */
+    val adCanvasNote: TextStyle = bananaTextStyle(TypeFace.Fredoka, 12f, FontWeight.Medium, 16.2f),
     /** 02 "How to play" Luckiest 24px/1; coach 600 17px/1.35; Kiki's tip 500 15px/1.35. */
     val tutorialTitle: TextStyle = bananaTextStyle(TypeFace.Luckiest, 24f, FontWeight.Normal, 24f),
     val coach: TextStyle = bananaTextStyle(TypeFace.Fredoka, 17f, FontWeight.SemiBold, 22.95f).copy(lineBreak = LineBreak.Simple),
@@ -361,5 +367,6 @@ data class BananaTypography(
         "settingsSection" to settingsSection, "dangerButton" to dangerButton,
         "aboutName" to aboutName, "aboutTagline" to aboutTagline, "aboutBlurb" to aboutBlurb,
         "aboutCardTitle" to aboutCardTitle, "aboutCardBody" to aboutCardBody,
+        "explainerTitle" to explainerTitle, "explainerRow" to explainerRow, "adCanvasNote" to adCanvasNote,
     )
 }

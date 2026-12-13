@@ -1,6 +1,7 @@
 package com.simobr.bananabrain.feature.play.state
 
 import androidx.compose.runtime.Immutable
+import com.simobr.bananabrain.core.ads.RewardedOffer
 import com.simobr.bananabrain.core.designsystem.component.BoardTile
 import com.simobr.bananabrain.core.designsystem.component.KikiOutfit
 import com.simobr.bananabrain.core.designsystem.component.KikiPose
@@ -32,14 +33,9 @@ enum class TimerCaption { StartsWhenTheyHide, Paused }
 /** 08: "8 cleared!" and "Next: 9. That's Kiki's number." [next] null: the Daily's last board. */
 data class LevelClearUi(val n: Int, val next: Int?, val nextIsKikisNumber: Boolean)
 
-/** Rewarded ad offer on the Steal sheet. Ads arrive in P12; until then there is none. */
-sealed interface AdOfferUi {
-    data class Available(val usedToday: Int, val perDay: Int) : AdOfferUi
-    data object Unavailable : AdOfferUi
-}
 
 /** 10 Steal his banana sheet. [revealTenths]: "again for 0.8 s" (content steal.revealS). */
-data class StealSheetUi(val cost: Int, val balance: Int, val ad: AdOfferUi, val revealTenths: Int) {
+data class StealSheetUi(val cost: Int, val balance: Int, val ad: RewardedOffer, val revealTenths: Int) {
     val canPay: Boolean get() = balance >= cost
 }
 
@@ -61,7 +57,7 @@ data class GameOverUi(
 /** 11a offers Second chance (once per run); 11b says it was used. Never in Daily (no game over there). */
 sealed interface SecondChanceUi {
     /** "Keep going at [n] with [lives] life." · "[cost] peels" · "Watch ad". */
-    data class Offer(val n: Int, val lives: Int, val cost: Int, val canPay: Boolean, val ad: AdOfferUi) : SecondChanceUi
+    data class Offer(val n: Int, val lives: Int, val cost: Int, val canPay: Boolean, val ad: RewardedOffer) : SecondChanceUi
     data object Used : SecondChanceUi
 }
 
@@ -111,6 +107,10 @@ data class PlayUiState(
     val kikiDrops: KikiDropsUi? = null,
     /** In the Daily Bunch: the header reads "Daily · board [DailyHeaderUi.board] of [DailyHeaderUi.boards]". */
     val dailyHeader: DailyHeaderUi? = null,
+    /** A rewarded ad (Steal / Second chance) is opening or on screen: its button shows "Loading ad…". */
+    val adShowing: Boolean = false,
+    /** 23a snackbar: the tapped ad failed just then. */
+    val adSnackbar: Boolean = false,
 )
 
 /** The Daily's header: board [board] (1-based) of [boards]. */

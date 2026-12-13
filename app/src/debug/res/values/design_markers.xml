@@ -5,4 +5,11 @@
     <string name="marker_rewarded_ad_steal">Loads only after \"Watch an ad\" is tapped. Full-screen, then back to this board with the reveal.</string>
     <string name="marker_banner_ad">ADAPTIVE BANNER · anchored</string>
     <string name="marker_banner_ad_caption">AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width). Only on Records.</string>
+    <!-- 04 / 11c / 23f full-screen markers (design canvas copy; screenshot tests only). -->
+    <string name="marker_consent_form">GOOGLE UMP CONSENT FORM APPEARS HERE</string>
+    <string name="marker_consent_note">Rendered by the User Messaging Platform SDK from the AdMob Privacy &amp; messaging settings. We don\'t draw, restyle or cover it. Wording, buttons and layout come from Google.</string>
+    <string name="marker_interstitial">INTERSTITIAL APPEARS HERE</string>
+    <string name="marker_interstitial_note"><![CDATA[<b>Trigger</b>: player taps Play again, Home or Back on Game over.<br><br><b>Shows only if all true</b>:<br>• game overs since the last interstitial ≥ 3<br>• ≥ 3 min since the last interstitial<br>• not the first session<br>• ≥ 60 s since a rewarded ad closed<br>• an ad is loaded (never wait for one)<br><br>Never on Daily Bunch result. Never over gameplay. On close → continue to where the tap was going.]]></string>
+    <string name="marker_app_open">APP-OPEN AD APPEARS HERE</string>
+    <string name="marker_app_open_note"><![CDATA[<b>Shows on app foreground only if all true</b>:<br>• session count ≥ 3<br>• ≥ 4 h since the last app-open ad<br>• no run in progress (never when resuming mid-game)<br>• not right after a rewarded / interstitial ad closed<br>• ad already loaded (preloaded, expires after 4 h)<br>• ads allowed by consent<br><br>Shown over Home (or over the splash on cold start). On close → Home.]]></string>
 </resources>

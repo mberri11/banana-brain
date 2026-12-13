@@ -50,6 +50,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -361,7 +362,7 @@ fun HistoryCard(rows: List<HistoryRowUi>, modifier: Modifier = Modifier) {
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = sizes.historyRowHeight),
             ) {
-                Text(row.amount, style = type.historyAmount, color = BananaColors.Ink, modifier = Modifier.width(sizes.historyAmountWidth))
+                Text(row.amount, style = type.historyAmount, color = BananaColors.Ink, maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = sizes.historyAmountWidth))
                 Text(row.label, style = type.historyText, color = BananaColors.Ink, modifier = Modifier.weight(1f))
                 Text(row.time, style = type.historyText, color = BananaColors.KikiBrown)
             }

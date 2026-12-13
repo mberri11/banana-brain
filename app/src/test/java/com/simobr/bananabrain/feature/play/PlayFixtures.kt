@@ -8,7 +8,7 @@ import com.simobr.bananabrain.core.domain.run.FailCause
 import com.simobr.bananabrain.core.domain.run.Phase
 import com.simobr.bananabrain.core.domain.run.RunReducer
 import com.simobr.bananabrain.core.domain.run.RunState
-import com.simobr.bananabrain.feature.play.state.AdOfferUi
+import com.simobr.bananabrain.core.ads.RewardedOffer
 import com.simobr.bananabrain.feature.play.state.PlayExtras
 import java.time.LocalDate
 
@@ -72,7 +72,7 @@ object DesignBoard {
         economy = Logic.economy,
         colourBlind = false,
         outfit = KikiOutfit.None,
-        ad = AdOfferUi.Available(2, 5),
+        ad = RewardedOffer.Ready(2, 5),
         today = LocalDate.of(2026, 11, 29),
     )
 }

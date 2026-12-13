@@ -1,5 +1,6 @@
 package com.simobr.bananabrain.feature.peels.state
 
+import com.simobr.bananabrain.core.ads.RewardedOffer
 import com.simobr.bananabrain.core.domain.economy.Economy
 import com.simobr.bananabrain.core.domain.economy.LedgerReason
 import com.simobr.bananabrain.core.domain.model.LedgerEntry
@@ -15,12 +16,12 @@ object PeelsUiMapper {
     /** The design shows the latest three rows. */
     const val HISTORY_ROWS = 3
 
-    fun state(ledger: List<LedgerEntry>, rules: EconomyRules, economy: Economy, clock: Clock, adAvailable: Boolean): PeelsUiState {
+    fun state(ledger: List<LedgerEntry>, rules: EconomyRules, economy: Economy, clock: Clock, ad: RewardedOffer): PeelsUiState {
         val today = LocalDateTime.now(clock).toLocalDate()
         return PeelsUiState(
             balance = economy.balance(ledger),
             adAmount = economy.adRewardAmount(ledger),
-            adAvailable = adAvailable,
+            ad = ad,
             earnDailyOpen = rules.dailyOpen,
             earnNewBest = rules.newBest,
             earnBeatKiki = rules.beatKiki,

@@ -45,15 +45,16 @@ private val MODES = listOf(Mode.ENDLESS, Mode.DAILY, Mode.BLITZ, Mode.REVERSE)
 
 /**
  * 16 Records, a tab: "Records"; best per mode; games played, average score, times you beat Kiki,
- * Daily streak; the last 50 scores of the filtered mode; the banner ([banner], above the tabs:
- * null until P12 binds AdMob, and when there is no fill: no empty box); the tabs ([bottomBar]). The cards
+ * Daily streak; the last 50 scores of the filtered mode; the banner ([banner], above the tabs; it
+ * gets the slot's padding as a modifier so no fill or no consent leaves 0 height, no empty box);
+ * the tabs ([bottomBar]). The cards
  * scroll when they do not fit; the banner and the tabs stay.
  */
 @Composable
 fun RecordsScreen(
     state: RecordsUiState,
     onFilter: (Mode) -> Unit,
-    banner: (@Composable () -> Unit)?,
+    banner: (@Composable (slot: Modifier) -> Unit)?,
     bottomBar: @Composable () -> Unit,
 ) {
     val sizes = BananaTheme.sizes
@@ -77,13 +78,11 @@ fun RecordsScreen(
             Stats(state)
             HistogramCard(state, onFilter)
         }
-        if (banner != null) {
-            Column(
-                Modifier
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-                    .padding(start = sizes.recordsPaddingH, end = sizes.recordsPaddingH, top = sizes.recordsGap, bottom = sizes.recordsBannerBottom),
-            ) { banner() }
-        }
+        banner?.invoke(
+            Modifier
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                .padding(start = sizes.recordsPaddingH, end = sizes.recordsPaddingH, top = sizes.recordsGap, bottom = sizes.recordsBannerBottom),
+        )
         bottomBar()
     }
 }

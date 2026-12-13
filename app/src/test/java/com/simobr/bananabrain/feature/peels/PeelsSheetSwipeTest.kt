@@ -1,5 +1,6 @@
 package com.simobr.bananabrain.feature.peels
 
+import com.simobr.bananabrain.core.ads.RewardedOffer
 import android.app.Application
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -33,7 +34,7 @@ class PeelsSheetSwipeTest {
     val composeRule = createComposeRule()
 
     private val clock = Clock.fixed(Instant.parse("2026-12-11T10:00:00Z"), ZoneOffset.UTC)
-    private val state = PeelsUiMapper.state(emptyList(), Logic.economy, Economy(Logic.economy, clock), clock, adAvailable = false)
+    private val state = PeelsUiMapper.state(emptyList(), Logic.economy, Economy(Logic.economy, clock), clock, ad = RewardedOffer.NoAd)
 
     private fun show(onDismiss: () -> Unit) {
         composeRule.setContent {

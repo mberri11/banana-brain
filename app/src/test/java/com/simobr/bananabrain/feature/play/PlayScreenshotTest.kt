@@ -4,7 +4,12 @@ import android.app.Application
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.fromHtml
+import com.simobr.bananabrain.core.designsystem.component.FullScreenAdPlaceholder
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -46,11 +51,22 @@ abstract class PlayScreens(private val variant: ScreenVariant) {
 
     private fun timer(leftMs: Long) = TimerSnapshot(leftMs = leftMs, totalMs = total, pinkBelow = rules.pinkBelowFraction)
 
-    private fun shoot(frame: String, state: PlayUiState, leftMs: Long, adMarker: (@Composable () -> Unit)? = null) {
+    private fun shoot(
+        frame: String,
+        state: PlayUiState,
+        leftMs: Long,
+        adMarker: (@Composable () -> Unit)? = null,
+        overlay: (@Composable () -> Unit)? = null,
+    ) {
         val t = timer(leftMs)
         composeRule.setContent {
             BananaTheme(reduceMotion = true) {
-                variant.Wrap { PlayScreen(state = state, timer = { t }, actions = PlayActions(), adMarker = adMarker) }
+                variant.Wrap {
+                    Box(Modifier.fillMaxSize()) {
+                        PlayScreen(state = state, timer = { t }, actions = PlayActions(), adMarker = adMarker)
+                        overlay?.invoke()
+                    }
+                }
             }
         }
         composeRule.onRoot().captureRoboImage(variant.path(frame))
@@ -116,6 +132,23 @@ abstract class PlayScreens(private val variant: ScreenVariant) {
         "11b_game-over-new-best-kiki-clapping",
         ui(DesignBoard.gameOver(score = 8, previousBest = 7, durationMs = 132_000, secondChanceUsed = true)),
         0,
+    )
+
+    /**
+     * 11c: Game over (score 6, best 8, Endless · 1 min 20 s, Second chance used) with the design
+     * canvas's "INTERSTITIAL APPEARS HERE" card over it: Google draws the real ad there.
+     */
+    @Test
+    fun frame11c() = shoot(
+        "11c_game-over-interstitial-appears-here",
+        ui(DesignBoard.gameOver(score = 6, previousBest = 8, durationMs = 80_000, secondChanceUsed = true)),
+        0,
+        overlay = {
+            FullScreenAdPlaceholder(
+                stringResource(R.string.marker_interstitial),
+                AnnotatedString.fromHtml(stringResource(R.string.marker_interstitial_note)),
+            )
+        },
     )
 
     /** 12: first clear of 9 in Endless, everything settled (motion reduced). */

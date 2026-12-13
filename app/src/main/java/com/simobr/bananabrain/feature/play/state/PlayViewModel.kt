@@ -7,6 +7,8 @@ import com.simobr.bananabrain.BuildConfig
 import com.simobr.bananabrain.core.ads.InterstitialCheck
 import com.simobr.bananabrain.core.ads.RewardedAds
 import com.simobr.bananabrain.core.ads.RewardedOffer
+import com.simobr.bananabrain.core.ads.RewardedResult
+import com.simobr.bananabrain.core.data.repo.RunInProgress
 import com.simobr.bananabrain.core.audio.Feedback
 import com.simobr.bananabrain.core.audio.MusicScene
 import com.simobr.bananabrain.core.audio.PlaySounds
@@ -89,6 +91,7 @@ class PlayViewModel @AssistedInject constructor(
     private val dailyRecorder: DailyRecorder,
     private val interstitial: InterstitialCheck,
     private val rewarded: RewardedAds,
+    private val runInProgress: RunInProgress,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -107,8 +110,13 @@ class PlayViewModel @AssistedInject constructor(
 
     private val run = MutableStateFlow<RunState?>(null)
     private val extras = MutableStateFlow(
-        PlayExtras(0, rules.economy, colourBlind = false, outfit = KikiOutfit.None, ad = AdOfferUi.Unavailable, today = clock.localDate()),
+        PlayExtras(0, rules.economy, colourBlind = false, outfit = KikiOutfit.None, ad = RewardedOffer.NoAd, today = clock.localDate()),
     )
+
+    /** A rewarded ad is opening / on screen ([AdUi.showing]); 23a snackbar after a failed one. */
+    private data class AdUi(val showing: Boolean = false, val snackbar: Boolean = false)
+
+    private val adUi = MutableStateFlow(AdUi())
 
     private val _ui = MutableStateFlow<PlayUiState?>(null)
 
@@ -138,8 +146,17 @@ class PlayViewModel @AssistedInject constructor(
     init {
         start()
         viewModelScope.launch {
-            combine(ledger.balance, settings.settings, unlocks.unlocks, rewarded.offer) { peels, s, u, ad ->
-                PlayExtras(peels, rules.economy, s.colourBlindAssist, KikiOutfit.fromContentId(u.equippedOutfit), ad.toUi(), clock.localDate())
+            combine(ledger.balance, settings.settings, unlocks.unlocks, rewarded.offer, adUi) { peels, s, u, ad, a ->
+                PlayExtras(
+                    peels,
+                    rules.economy,
+                    s.colourBlindAssist,
+                    KikiOutfit.fromContentId(u.equippedOutfit),
+                    ad,
+                    clock.localDate(),
+                    adShowing = a.showing,
+                    adSnackbar = a.snackbar,
+                )
             }.collect { e ->
                 extras.value = e
                 publish()
@@ -218,7 +235,11 @@ class PlayViewModel @AssistedInject constructor(
      * the Sharesheet): PAUSED, 23d on return (LOGIC "app resumed"). Not on 11 or 12: nothing runs
      * there (the reducer ignores it).
      */
-    fun onAppPaused() = dispatch(RunEvent.Pause)
+    fun onAppPaused() {
+        // A rewarded ad the player asked for covers the screen: not a pause (no 23d after it).
+        if (adUi.value.showing) return
+        dispatch(RunEvent.Pause)
+    }
 
     // ---- 11 Game over --------------------------------------------------------------------------
 
@@ -232,15 +253,29 @@ class PlayViewModel @AssistedInject constructor(
         }
     }
 
-    /** "Watch ad" (explicit tap): only a reward that paid out gives the Second chance. */
+    /**
+     * "Watch ad" (explicit tap): only a reward that paid out (onUserEarnedReward) gives the Second
+     * chance; closed early = nothing used; failed to show = 23a snackbar.
+     */
     fun onSecondChanceWatchAd() {
-        if (!canStartSecondChance()) return
+        if (!canStartSecondChance() || extras.value.ad !is RewardedOffer.Ready) return
         busy = true
         viewModelScope.launch {
-            if (rewarded.show()) secondChance()
+            if (watchAd(PLACEMENT_SECOND_CHANCE) == RewardedResult.EARNED) secondChance()
             busy = false
         }
     }
+
+    /** One rewarded ad from a tap; 23d is not opened by the pause the ad causes. */
+    private suspend fun watchAd(placement: String): RewardedResult {
+        adUi.update { it.copy(showing = true, snackbar = false) }
+        val result = rewarded.show(placement)
+        adUi.update { AdUi(showing = false, snackbar = result == RewardedResult.NOT_SHOWN) }
+        return result
+    }
+
+    /** 23a snackbar: OK, or its 4 s ran out. */
+    fun onAdSnackbarDismiss() = adUi.update { it.copy(snackbar = false) }
 
     /** "Play again": save the run, interstitial check, then a new run (START). */
     fun onPlayAgain() = endRun(RunEvent.Finish(clock.localDateIso())) { start() }
@@ -299,8 +334,17 @@ class PlayViewModel @AssistedInject constructor(
         }
     }
 
-    /** "Watch an ad": rewarded ads come in P12 (only after this explicit tap). */
-    fun onStealWatchAd() = Unit
+    /**
+     * "Watch an ad" (explicit tap): the reveal only after onUserEarnedReward; closed early = the
+     * sheet stays, nothing used; failed to show = 23a snackbar. The timer stays paused meanwhile.
+     */
+    fun onStealWatchAd() {
+        if (run.value?.stealSheetOpen != true || adUi.value.showing || extras.value.ad !is RewardedOffer.Ready) return
+        viewModelScope.launch {
+            val earned = watchAd(PLACEMENT_STEAL) == RewardedResult.EARNED
+            if (earned && run.value?.stealSheetOpen == true) dispatch(RunEvent.UseSteal)
+        }
+    }
 
     // ---- reducer -------------------------------------------------------------------------------
 
@@ -333,6 +377,8 @@ class PlayViewModel @AssistedInject constructor(
 
     private fun apply(step: RunStep, before: RunState?) {
         run.value = step.state
+        // 23f: no app-open ad while a run is under way (until it is saved).
+        runInProgress.set(this, !step.state.ended)
         // Before publishing, so the reveal's first frame already fades in.
         if (RunEffect.StealRevealed in step.effects) stealRevealSeed = step.state.seed
         publish()
@@ -456,6 +502,7 @@ class PlayViewModel @AssistedInject constructor(
 
     override fun onCleared() {
         feedback.setStingPlaying(false)
+        runInProgress.set(this, false)
     }
 
     /** 09: sfx_kiki_laugh 300 ms after the splat (or the timeout). */
@@ -481,9 +528,8 @@ class PlayViewModel @AssistedInject constructor(
 
         private val TIMED = setOf(Phase.MEMORIZE, Phase.RECALL, Phase.LEVEL_CLEAR, Phase.FAIL_REVEAL)
 
-        private fun RewardedOffer.toUi(): AdOfferUi = when (this) {
-            is RewardedOffer.Ready -> AdOfferUi.Available(usedToday, perDay)
-            RewardedOffer.NoAd -> AdOfferUi.Unavailable
-        }
+        /** Placement names for the debug "Ads" log. */
+        private const val PLACEMENT_STEAL = "steal"
+        private const val PLACEMENT_SECOND_CHANCE = "second chance"
     }
 }
